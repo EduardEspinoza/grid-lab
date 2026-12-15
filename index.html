@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Lab — simulador de grids de futuros</title>
+<script>window.addEventListener('error',function(e){var d=document.getElementById('bootErr'); if(d){d.style.display='block'; d.textContent='⚠ '+(e.message||'error')+' @'+(e.lineno||'?');}});</script>
+<style>
+.v-open{background:#e6f7ef!important;border:2px solid var(--grn)!important;color:#0d5c42!important;font-size:17px!important}
+.v-warn{background:#fff6e5!important;border:2px solid #e0a832!important;color:#7a5200!important;font-size:17px!important}
+.v-no{background:#fdecea!important;border:2px solid var(--red)!important;color:#8c1f1a!important;font-size:17px!important}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:13.5px}
+.chk b{font-family:sans-serif}
+.chk-ok{color:var(--grn)} .chk-no{color:var(--red)} .chk-warn{color:#c07d00}
+.pbox{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;font-size:13px;line-height:1.7}
+:root{--bg:#f4f6fa;--card:#ffffff;--card2:#eef2f8;--line:#dbe2ee;--tx:#1b2330;--mut:#5b6675;--acc:#2f6fdb;--grn:#178a64;--red:#c94b45;--org:#b96a10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,'Segoe UI',Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:13px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 8px 0 0}
+header .src{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header label{color:var(--mut);font-size:12px;display:flex;gap:5px;align-items:center}
+#status{margin-left:auto;font-size:12.5px;color:var(--mut);max-width:46%}
+.tabs{display:flex;gap:6px;padding:12px 20px 0;max-width:1400px;margin:0 auto}
+.tab{background:transparent;color:var(--mut);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:8px 14px;cursor:pointer;font-size:13.5px}
+.tab.on{color:var(--tx);background:var(--card);border-color:var(--acc)}
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;padding:16px 20px 30px;max-width:1400px;margin:0 auto;align-items:start}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.card h4{margin:14px 0 6px;font-size:13px;color:var(--mut)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}
+.field label{color:var(--mut);font-size:12.5px}
+.field .val{display:flex;align-items:center;gap:5px}
+input,select{background:#f8fafd;border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:5px 8px;font-size:13px;width:120px}
+input.wide{width:170px}
+input[type=checkbox]{width:auto;accent-color:var(--acc)}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:13.5px;cursor:pointer}
+button.sec{background:var(--card2);border:1px solid var(--line)}
+button.mini{padding:3px 8px;font-size:12px;border-radius:6px}
+button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--mut);font-weight:600}
+tbody tr:hover{background:#eef4fd}
+tr.sel{background:#dce9ff!important}
+.pos{color:var(--grn)} .neg{color:var(--red)} .muted{color:var(--mut)}
+.small{font-size:12px;color:var(--mut)}
+canvas{width:100%;height:260px;display:block}
+#tooltip{position:fixed;background:var(--card);color:var(--tx);border:1px solid var(--line);padding:6px 9px;border-radius:6px;font-size:12px;pointer-events:none;display:none;z-index:9;white-space:pre;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card2);border-radius:8px;padding:9px 11px}
+.kpi b{display:block;font-size:15px;margin-top:2px}
+.kpi span{color:var(--mut);font-size:11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.scroll{overflow:auto;max-height:420px}
+.bar{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+.chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+.chip.bad{border-color:var(--red)}
+details summary{cursor:pointer;color:var(--mut);font-size:12.5px}
+code{background:var(--card2);padding:1px 5px;border-radius:4px;font-size:12px}
+.cfgrow{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.cfgrow input,.cfgrow select{width:auto}
+ul{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+</style>
+</head>
+<body>
+<div id="bootErr" class="small neg" style="display:none;background:#fdecea;border:1px solid var(--red);padding:4px 8px;border-radius:6px;margin:6px 20px"></div>
+<header>
+  <h1>Grid Lab <span id="verTag" class="small pos">v13·b2</span></h1>
+  <div id="errBanner" class="small neg" style="display:none;background:#fdecea;border:1px solid var(--red);padding:4px 8px;border-radius:6px"></div>
+  <div class="src">
+    <label>Símbolo <input id="symbol" value="BNBUSDT" class="wide"></label>
+    <label>Servidor
+      <select id="baseSel">
+        <option value="https://fapi.binance.com">fapi.binance.com</option>
+        <option value="custom">Otro…</option>
+      </select>
+      <input id="baseUrl" placeholder="https://…" style="display:none;width:190px">
+    </label>
+    <button class="sec mini" id="demoBtn" title="Genera datos sintéticos para probar sin internet">Modo demo</button>
+    <button class="sec mini" id="advBtn" title="Mostrar u ocultar el laboratorio completo">avanzado ⚙</button>
+  </div>
+    <span id="vBanner" class="small pos"></span>
+    <div id="status"></div>
+</header>
+
+<nav class="tabs" id="mainNav" style="display:none">
+  <button class="tab" data-tab="operar">Operar ahora</button>
+  <button class="tab" data-tab="sim">Simulador</button>
+  <button class="tab" data-tab="batch">Crashes históricos</button>
+  <button class="tab" data-tab="proy">Proyección</button>
+  <button class="tab" data-tab="retro">Retro-prueba</button>
+  <button class="tab" data-tab="lab">Laboratorio</button>
+  <button class="tab" data-tab="test">Pruebas de control</button>
+  <button class="tab" data-tab="docs">Cómo funciona</button>
+</nav>
+
+<div class="wrap">
+  <!-- ======== parámetros comunes ======== -->
+  <aside id="sidebar">
+    <div class="card">
+      <h3>Parámetros del grid</h3>
+      <div class="field"><label>Intervalo de velas</label><select id="p_itv">
+        <option value="15m">15 min</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option></select></div>
+      <div class="field"><label>Rango</label><select id="p_rmode">
+        <option value="abs">Absoluto (USDT)</option><option value="pct">% del precio de entrada</option></select></div>
+      <div class="field absf"><label>Límite inferior</label><input id="p_lo" type="number" value="405" step="0.5"></div>
+      <div class="field absf"><label>Límite superior</label><input id="p_hi" type="number" value="520" step="0.5"></div>
+      <div class="field pctf" style="display:none"><label>Inferior (%)</label><input id="p_lopct" type="number" value="-10.4" step="0.1"></div>
+      <div class="field pctf" style="display:none"><label>Superior (%)</label><input id="p_hipct" type="number" value="15" step="0.1"></div>
+      <div class="field"><label>Número de grids</label><input id="p_n" type="number" value="23" min="2" max="500"></div>
+      <div class="field"><label>Modo</label><select id="p_mode">
+        <option value="neutral">Neutro</option><option value="long">Largo</option><option value="short">Corto</option></select></div>
+      <div class="field"><label>Apalancamiento</label><input id="p_lev" type="number" value="3" min="1" max="125" step="0.5"></div>
+      <div class="field"><label>Margen (USDT)</label><input id="p_margin" type="number" value="200" min="1"></div>
+      <div class="field"><label title="Tamaño de cada orden. Binance (medido con datos reales de la app): margen×apalancamiento/(2×N) — la posición máxima usa la mitad del nominal, igual que en Binance. Los otros dos son variantes para comparar sensibilidad.">Tamaño por orden</label>
+        <select id="p_sizing">
+        <option value="binance" selected>Binance (medido): M×A/(2×N)</option><option value="equal">Repartido: M×A/N</option><option value="side">Lado completo: M×A/nB</option></select></div>
+      <div class="field"><label>Cerrar al salir del rango</label><input id="p_close" type="checkbox" checked></div>
+      <div class="field"><label title="Cierra todo el bot si el patrimonio cae ese % por debajo del margen; corta la cola antes de llegar a la liquidación">SL (% del margen)</label><input id="p_sl" type="number" value="50" min="0" max="95"></div>
+      <div class="field"><label title="Cierra con ganancia si el patrimonio sube ese % sobre el margen (0 = desactivado)">TP (% del margen)</label><input id="p_tp" type="number" value="0" min="0"></div>
+      <div class="field"><label>Comisión maker %</label><input id="p_maker" type="number" value="0.018" step="0.001"></div>
+      <div class="field"><label>Comisión taker %</label><input id="p_taker" type="number" value="0.045" step="0.001"></div>
+      <div class="field"><label>MMR % (margen de liquidación)</label><input id="p_mmr" type="number" value="1" step="0.1"></div>
+      <div id="pinfo" class="small" style="margin-top:10px"></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ======== OPERAR AHORA ======== -->
+    <section id="tab-operar" style="display:none">
+      <div class="card">
+        <h3>¿Abro un grid ahora?</h3>
+        <div class="small">El módulo aplica el perfil validado (largo · grids anchos 0.6×ATR · SL −50% · 2x · margen 200 aislado · horizonte 7 días) y sus filtros de entrada, decididos por el historial de simulaciones — no por intuición.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
+          <div class="field" style="margin:0"><label>Activo (perp de Binance)</label>
+            <input id="op_sym" list="op_syms" value="BNBUSDT" class="wide">
+            <datalist id="op_syms">
+              <option value="BNBUSDT"><option value="SOLUSDT"><option value="BTCUSDT"><option value="ETHUSDT">
+              <option value="XRPUSDT"><option value="LTCUSDT"><option value="DOGEUSDT"><option value="ADAUSDT">
+              <option value="AVAXUSDT"><option value="LINKUSDT"><option value="DOTUSDT"><option value="MATICUSDT">
+            </datalist>
+          </div>
+          <button id="opRun">Analizar ahora</button>
+        </div>
+        <div id="opDiag" class="small" style="margin-top:6px"></div>
+      </div>
+      <div id="opOut"></div>
+      <div class="card">
+        <h3>¿Qué moneda conviene ahora? — Escáner del top 100</h3>
+        <div class="small">Analiza los 100 perps de USDT con más volumen con los mismos filtros del perfil validado. 🟢 validado y pasa · 🟠 pasa la puerta pero sin validación OOS (se puede calibrar con "Sugerencia" en avanzado) · 🔴 no pasa la puerta. Los datos se guardan en caché local: re-escanear es rápido.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <button id="opScan">Escanear el top 100</button>
+          <button class="sec" id="opScanStop" style="display:none">Detener</button>
+        </div>
+        <div class="bar" style="margin-top:10px"><i id="opScanProg"></i></div>
+        <div id="opScanOut" style="margin-top:10px"></div>
+      </div>
+    </section>
+    <!-- ======== SIMULADOR ======== -->
+    <section id="tab-sim">
+      <div class="card">
+        <h3>Simulación única</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div class="field" style="margin:0"><label>Inicio</label>
+            <select id="s_startmode"><option value="days">Hace N días</option><option value="date">Fecha (UTC)</option><option value="last">Terminando hoy</option></select></div>
+          <div id="s_daywrap" class="field" style="margin:0"><label>N días</label><input id="s_days" type="number" value="7" min="1" style="width:70px"></div>
+          <input id="s_date" type="datetime-local" style="display:none;width:190px">
+          <div class="field" style="margin:0"><label>Horizonte (días)</label><input id="s_horizon" type="number" value="7" min="1" max="365" style="width:70px"></div>
+          <label class="small" style="display:flex;gap:5px;align-items:center"><input id="sim_rec" type="checkbox" checked> usar la recomendación actual (recalcula modo, rango y grids con 0.6×ATR)</label>
+          <button id="runSim">Ejecutar simulación</button>
+        </div>
+      </div>
+      <div id="simOut"></div>
+    </section>
+
+    <!-- ======== BATCH ======== -->
+    <section id="tab-batch" style="display:none">
+      <div class="card">
+        <h3>Prueba sobre crashes históricos</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div class="field" style="margin:0"><label>Caída ≥ %</label><input id="b_thr" type="number" value="20" style="width:65px"></div>
+          <div class="field" style="margin:0"><label>en días</label><input id="b_days" type="number" value="5" style="width:55px"></div>
+          <div class="field" style="margin:0"><label>agrupar ≤ días</label><input id="b_merge" type="number" value="15" style="width:65px"></div>
+          <div class="field" style="margin:0"><label>abrir D días después</label><input id="b_delay" type="number" value="7" style="width:60px"></div>
+          <div class="field" style="margin:0"><label>inferior %</label><input id="b_lopct" type="number" value="-10.4" step="0.1" style="width:70px"></div>
+          <div class="field" style="margin:0"><label>superior %</label><input id="b_hipct" type="number" value="15" step="0.1" style="width:70px"></div>
+          <div class="field" style="margin:0"><label>horizonte (días)</label><input id="b_horizon" type="number" value="60" style="width:60px"></div>
+        </div>
+        <div class="small" style="margin:6px 0 10px">El rango se ajusta al precio de entrada de cada episodio (−10,4% / +15% replica el análisis del 12/12/2026). El resto de parámetros sale de la barra izquierda.</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="sec" id="btnDetect">Detectar crashes</button>
+          <button id="btnRun" disabled>Ejecutar pruebas</button>
+          <button class="sec" id="btnCsv" disabled>Exportar CSV</button>
+        </div>
+        <div id="epList" class="small" style="margin-top:8px"></div>
+        <div class="bar"><i id="prog"></i></div>
+      </div>
+      <div class="card">
+        <h3>Configuraciones a comparar</h3>
+        <div id="cfgList"></div>
+        <button class="sec mini" id="addCfg">+ añadir configuración</button>
+      </div>
+      <div id="batchOut"></div>
+    </section>
+
+    <!-- ======== PROYECCIÓN ======== -->
+    <section id="tab-proy" style="display:none">
+      <div class="card">
+        <h3>Proyección referenciada en BTC</h3>
+        <div class="small">Método (sin IA): se estima la beta de BNB respecto a BTC con velas horarias recientes, se remuestrean (bootstrap) los retornos horarios de BTC y los residuos, y se generan miles de rutas del horizonte. Las bandas son percentiles de esas rutas. El símbolo operado es el del encabezado; BTC solo sirve de referencia.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <div class="field" style="margin:0"><label>Horizonte (días)</label><input id="p_days" type="number" value="7" min="1" max="30" style="width:60px"></div>
+          <div class="field" style="margin:0"><label>Lookback (días)</label><input id="p_look" type="number" value="60" min="14" style="width:60px"></div>
+          <div class="field" style="margin:0"><label title="Reescala los retornos remuestreados para que su volatilidad coincida con los últimos N días">Días de vol. reciente</label><input id="p_voldays" type="number" value="7" min="1" style="width:55px"></div>
+          <div class="field" style="margin:0"><label>Rutas</label><input id="r_paths" type="number" value="2000" min="100" max="5000" style="width:80px"></div>
+          <div class="field" style="margin:0"><label>Semilla</label><input id="p_seed" type="number" value="20261213" style="width:100px"></div>
+          <label class="small" style="display:flex;gap:5px;align-items:center"><input id="p_volscale" type="checkbox" checked> ajustar vol. reciente</label>
+          <label class="small" style="display:flex;gap:5px;align-items:center"><input id="p_auton" type="checkbox" checked> recomendar nº de grids (ATR×1,3)</label>
+          <div class="field" style="margin:0"><label>Apalancamiento</label><select id="p_levmode">
+            <option value="conf" selected>según confianza del caso</option><option value="cap">tope fijo</option></select></div>
+          <div class="field" style="margin:0"><label>Filtro de régimen</label><select id="p_reg">
+            <option value="aligned">alineado con tendencia</option><option value="aligned-skip">alineado; sin tendencia = no operar</option><option value="none" selected>ninguno (probado: empeora)</option></select></div>
+          <div class="field" style="margin:0"><label title="Nº de grids = multiplicador × rango / ATR">Multiplicador ATR</label><input id="p_atrmul" type="number" value="1.3" step="0.1" style="width:60px"></div>
+          <div class="field" style="margin:0"><label>Apal. máx. a recomendar</label><input id="r_levcap" type="number" value="12" min="1" style="width:60px"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <button id="btnProj">Proyectar ahora</button>
+        </div>
+        <div id="projOut" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- ======== RETRO-PRUEBA ======== -->
+    <section id="tab-retro" style="display:none">
+      <div class="card">
+        <h3>Parámetros de la retro-prueba</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div class="field" style="margin:0"><label>Temporalidad (velas)</label><select id="r_itv">
+            <option value="15m">15 min</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option></select></div>
+          <div class="field" style="margin:0"><label>Horizonte (días)</label><input id="r_days" type="number" value="7" min="1" max="30" style="width:60px"></div>
+          <div class="field" style="margin:0"><label>Días anteriores (lookback)</label><input id="r_look" type="number" value="60" min="7" style="width:60px"></div>
+          <div class="field" style="margin:0" ><label title="Reescala la volatilidad de los remuestreos a los últimos N días">Días de vol. reciente</label><input id="r_voldays" type="number" value="7" min="1" style="width:55px"></div>
+          <div class="field" style="margin:0"><label>Rutas</label><input id="r_paths2" type="number" value="2000" min="100" max="5000" style="width:80px"></div>
+          <div class="field" style="margin:0"><label>Semilla</label><input id="r_seed2" type="number" value="20261213" style="width:100px"></div>
+          <label class="small" style="display:flex;gap:5px;align-items:center"><input id="r_volscale2" type="checkbox" checked> ajustar vol. reciente</label>
+          <label class="small" style="display:flex;gap:5px;align-items:center"><input id="r_auton" type="checkbox" checked> recomendar nº de grids (ATR×1,3)</label>
+          <div class="field" style="margin:0"><label title="Nº de grids = multiplicador × rango / ATR">Multiplicador ATR</label><input id="r_atrmul" type="number" value="1.3" step="0.1" style="width:60px"></div>
+          <div class="field" style="margin:0"><label>Apalancamiento</label><select id="r_levmode">
+            <option value="fixed">fijo (perfil validado)</option><option value="conf">según confianza del caso</option><option value="cap">tope fijo</option></select></div>
+          <div class="field" style="margin:0"><label>Filtro de régimen</label><select id="r_reg">
+            <option value="long">largo fijo (perfil validado)</option>
+            <option value="aligned">alineado con tendencia</option><option value="aligned-skip">alineado; sin tendencia = no operar</option><option value="none" selected>ninguno (probado: empeora)</option></select></div>
+          <div class="field" style="margin:0"><label>Apal. máx. a recomendar</label><input id="r_levcap2" type="number" value="12" min="1" style="width:60px"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <div class="field" style="margin:0"><label>Margen (USDT)</label><input id="r_margin" type="number" value="200" min="1" style="width:70px"></div>
+          <div class="field" style="margin:0"><label title="Solo se usa si desactivas «recomendar nº de grids»">Grids fijos</label><input id="r_nfix" type="number" value="23" min="2" style="width:60px"></div>
+          <div class="field" style="margin:0"><label>Tamaño por orden</label><select id="r_sizing">
+            <option value="binance" selected>Binance: M×A/(2×N)</option><option value="equal">M×A/N</option><option value="side">M×A/nB</option></select></div>
+          <div class="field" style="margin:0"><label>Maker %</label><input id="r_maker2" type="number" value="0.018" step="0.001" style="width:65px"></div>
+          <div class="field" style="margin:0"><label>Taker %</label><input id="r_taker2" type="number" value="0.045" step="0.001" style="width:65px"></div>
+          <div class="field" style="margin:0"><label>MMR %</label><input id="r_mmr2" type="number" value="1" step="0.1" style="width:55px"></div>
+          <label class="small" style="display:flex;gap:5px;align-items:center"><input id="r_close2" type="checkbox" checked> cerrar al salir del rango</label>
+          <div class="field" style="margin:0"><label title="Cierra el bot si el patrimonio cae ese % bajo el margen">SL %</label><input id="r_sl" type="number" value="50" min="0" max="95" style="width:55px"></div>
+          <div class="field" style="margin:0"><label title="Cierra con ganancia si el patrimonio sube ese % (0 = off)">TP %</label><input id="r_tp" type="number" value="0" min="0" style="width:55px"></div>
+        </div>
+        <div class="small" style="margin-top:6px">Valores por defecto elegidos por mí: velas de 1 hora, horizonte de observación de 7 días, 60 días de historial, 2.000 rutas, margen aislado de 200 USDT. El fin del bot no es rígido: cierra por <b>SL (−50% del margen)</b>, por <b>salida del rango</b>, por <b>TP</b> si lo activas, o se mide al llegar al horizonte. Esta pestaña no depende de la barra izquierda.</div>
+      </div>
+      <div class="card">
+        <h3>Retro-prueba de una fecha</h3>
+        <div class="small">Elige la fecha de inicio del grid: el script mira solo los días anteriores a esa fecha, recomienda configuración, proyecta el horizonte y lo compara con lo que realmente pasó.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <div class="field" style="margin:0"><label>Fecha de inicio (UTC)</label><input id="r_date" type="date" class="wide"></div>
+          <button id="btnProjDate">Analizar fecha</button>
+        </div>
+        <div id="retroDateOut" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Retro-proyección diaria — valida el proyector sobre fechas recientes</h3>
+        <div class="small">Toma cada uno de los últimos N días, proyecta el horizonte usando solo datos previos a esa fecha, y lo compara con lo que realmente pasó: % de cierres dentro de las bandas (P5–P95 ideal ≈90%, P25–P75 ≈50%), si el precio se mantuvo en el rango recomendado, acierto de dirección, y el P&L del bot con la configuración de arriba.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <div class="field" style="margin:0"><label>Días hacia atrás</label><input id="proj_k" type="number" value="30" min="5" max="200" style="width:60px"></div>
+          <button id="projDailyBtn">Ejecutar retro-proyección diaria</button>
+        </div>
+        <div id="projDailyOut" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Retro-prueba en lote (muchas fechas)</h3>
+        <div class="small">Repite la retro-prueba anterior en ventanas espaciadas del pasado para medir la calibración del modelo y el resultado del bot recomendado. Con «fechas aleatorias» los inicios se sortean en todo el periodo disponible (semilla fija → reproducible) como prueba de control sin sesgo de espaciado.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <div class="field" style="margin:0"><label>Ventanas</label><input id="r_win" type="number" value="52" min="5" max="120" style="width:60px"></div>
+          <div class="field" style="margin:0"><label>Cada X días</label><input id="r_step" type="number" value="7" min="1" style="width:55px"></div>
+          <label class="small" style="display:flex;gap:5px;align-items:center"><input id="r_rand" type="checkbox" checked> fechas aleatorias</label>
+          <button id="btnRetro">Ejecutar lote</button>
+        </div>
+        <div id="retroOut" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- ======== LABORATORIO ======== -->
+    <section id="tab-lab" style="display:none">
+      <div class="card">
+        <h3>Laboratorio masivo — 2024 a hoy, velas de 1h</h3>
+        <div class="small">Descarga una vez (BNB + BTC + funding, caché persistente en este navegador) y ejecuta decenas de miles de grids con la configuración recomendada en fechas y horas aleatorias. Reglas idénticas a la retro-prueba (SL −50%, cierre al salir, sizing Binance, funding real); las bandas de la recomendación se calculan con la distribución histórica en vez de Monte Carlo para poder escalar a 50K. Resultado: análisis consolidado, factores de éxito/fracaso y CSV de éxitos y fracasos.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <button id="labLoad">Descargar / cargar datos</button>
+          <button class="sec" id="labClear">Borrar caché</button>
+          <button class="sec" id="labOos" title="Corre el perfil validado (largo · 0.6×ATR · SL −50% · 2x) sobre 2020–2023, un periodo que no participó en su diseño">Validar fuera de muestra 2020–2023</button>
+          <span id="labCache" class="small"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Validación cruzada del perfil validado (BTC · ETH · SOL · LTC · XRP)</h3>
+        <div class="small">Corre el perfil validado (largo · 0.6×ATR · SL −50% · 2x · margen 200) sobre cinco activos, cada uno en un rango de fechas escalonado distinto: BTC 2020-03→2022-02 · ETH 2021-06→2023-05 · SOL 2022-06→2024-05 · LTC 2023-06→2025-05 · XRP 2024-06→2026-06. Se juzga por el POOL de todos, no por los mejores.</div>
+        <div style="margin-top:8px"><button id="labCross">Ejecutar validación cruzada</button></div>
+        <div id="labCrossOut" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Sugerencia de parámetros por activo</h3>
+        <div class="small">Calibra las 6 variantes (3 modos × 2 densidades, SL −50%, 2x) en la primera mitad del rango y valida la mejor fuera de muestra en la segunda mitad. Devuelve los parámetros sugeridos con su desempeño real OOS.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <div class="field" style="margin:0"><label>Activo</label><input id="sug_sym" value="ETHUSDT" class="wide"></div>
+          <div class="field" style="margin:0"><label>Desde</label><input id="sug_from" type="date" value="2021-01-01"></div>
+          <div class="field" style="margin:0"><label>Hasta</label><input id="sug_to" type="date" value="2023-12-31"></div>
+          <div class="field" style="margin:0"><label>Ventanas por fase</label><input id="sug_n" type="number" value="400" min="100" style="width:70px"></div>
+          <button id="labSug">Calibrar y validar</button>
+        </div>
+        <div id="labSugOut" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Ejecución masiva</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div class="field" style="margin:0"><label>Nº de rangos a probar</label><input id="lab_n" type="number" value="2000" min="100" max="50000" style="width:110px"></div>
+          <div class="field" style="margin:0"><label>Margen (USDT)</label><input id="lab_margin" type="number" value="200" min="1" style="width:80px"></div>
+          <div class="field" style="margin:0"><label>Apalancamiento</label><input id="lab_lev" type="number" value="20" min="1" style="width:60px"></div>
+          <div class="field" style="margin:0"><label title="Cierra con ganancia cuando el patrimonio sube este importe">TP ($)</label><input id="lab_tp" type="number" value="4" step="0.5" style="width:60px"></div>
+          <div class="field" style="margin:0"><label title="Cierra cuando el patrimonio cae este importe">SL ($)</label><input id="lab_sl" type="number" value="4" step="0.5" style="width:60px"></div>
+          <div class="field" style="margin:0"><label title="Nº de grids = multiplicador × rango / ATR. Menor = grids más anchos y menos comisiones">Multiplicador ATR</label><input id="lab_atrmul" type="number" value="1.3" step="0.1" style="width:60px"></div>
+          <label class="small" style="display:flex;gap:5px;align-items:center"><input id="lab_vol" type="checkbox"> solo si vol &gt; media 30d</label>
+          <div class="field" style="margin:0"><label title="0 = sin comisiones (contrafactual)">Maker %</label><input id="lab_maker" type="number" value="0.018" step="0.001" style="width:60px"></div>
+          <div class="field" style="margin:0"><label>Taker %</label><input id="lab_taker" type="number" value="0.045" step="0.001" style="width:60px"></div>
+          <label class="small" style="display:flex;gap:5px;align-items:center"><input id="lab_close" type="checkbox" checked> cerrar al salir</label>
+          <button id="labRun">Ejecutar</button>
+        </div>
+        <div class="bar" style="margin-top:10px"><i id="labProg"></i></div>
+        <div id="labStatus" class="small"></div>
+      </div>
+      <div id="labOut"></div>
+    </section>
+
+    <!-- ======== TESTS ======== -->
+    <section id="tab-test" style="display:none">
+      <div class="card">
+        <h3>Pruebas de control del motor</h3>
+        <div class="small" style="margin-bottom:10px">Estas pruebas replican las que se usaron para validar el motor antes de fiarse de sus resultados. Una de ellas detectó un error de contabilidad en una versión anterior del simulador. No dependen de datos externos: usan series sintéticas reproducibles (semilla fija).</div>
+        <button id="runTests">Ejecutar pruebas</button>
+        <div id="testOut" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ======== DOCS ======== -->
+    <section id="tab-docs" style="display:none">
+      <div class="card">
+        <h3>Cómo funciona el motor</h3>
+        <ul>
+          <li><b>Niveles:</b> <code>lo + i·(hi − lo)/N</code>, i = 0…N, modo <b>aritmético</b> (paso constante, como el que usas; no hay geométrico). El nivel más cercano al precio de entrada queda sin orden inicial.</li>
+          <li><b>Órdenes iniciales:</b> compra en todos los niveles por debajo del precio, venta en todos los por encima.</li>
+          <li><b>Mecánica tras cada ejecución:</b> si se ejecuta una compra en el nivel i, se coloca una venta en i+1; si se ejecuta una venta en el nivel i, se coloca una compra en i−1. Así cada par compra-venta gana exactamente un paso del grid (menos comisiones).</li>
+          <li><b>Tamaño por orden:</b> medido con la app real (13-dic-2026): <code>q = margen × apalancamiento / (2 × N × precio entrada)</code> — la posición máxima usa la mitad del nominal disponible (apalancamiento efectivo L/2), igual que en Binance. Variantes legadas para comparar sensibilidad: repartido <code>M×A/N</code> y lado completo <code>M×A/nB</code>.</li>
+          <li><b>Modo largo:</b> igual que el neutro más una posición base inicial de <code>nAbove × q</code> al precio de entrada (comisión taker), que cubre las ventas superiores. Es equivalente a «grid neutro + posición larga constante».</li>
+          <li><b>Modo corto:</b> simétrico: base corta inicial de <code>nBelow × q</code> que cubre las compras inferiores. Equivale a «grid neutro + posición corta constante».</li>
+          <li><b>Recorrido dentro de cada vela:</b> heurística con OHLC — vela alcista: apertura → mínimo → máximo → cierre; vela bajista: apertura → máximo → mínimo → cierre. En cada tramo se ejecutan las órdenes pendientes cruzadas.</li>
+          <li><b>Patrimonio:</b> <code>margen + flujo de caja + posición × q × precio − comisiones</code>. Es independiente del emparejamiento, así que un error de contabilidad no altera el P&L total (la prueba de control lo verifica de dos formas).</li>
+          <li><b>Liquidación:</b> en margen aislado, cuando <code>patrimonio ≤ |posición| × q × precio × MMR</code>. A partir de ahí el P&L se aproxima a −margen.</li>
+          <li><b>Filtro de régimen (opcional):</b> regresión de tendencia sobre las últimas 168 h (estadístico t): tendencia alcista → grid largo; bajista → corto; sin tendencia clara (|t| &lt; 2) → neutro, o «no operar» si se elige. La confianza del apalancamiento también usa la fuerza de la tendencia.</li>
+          <li><b>SL/TP por patrimonio:</b> con SL (por defecto −50% del margen) el bot se cierra a mercado en cuanto el patrimonio cae a ese nivel — corta la cola antes de la liquidación; TP opcional al alza (0 = desactivado). El horizonte es solo la ventana de observación, no una salida rígida.</li>
+          <li><b>Salir del rango:</b> el bot deja de operar fuera de los límites y se queda con la posición abierta. Con «cerrar al salir» se cierra en el primer cierre horario fuera del rango, pagando comisión taker sobre la posición.</li>
+        </ul>
+        <h4>Limitaciones honestas</h4>
+        <ul>
+          <li>El recorrido dentro de la vela es una aproximación (OHLC no dice el orden real de las operaciones). Con velas de 1 hora y pasos de grid de ~1% el error es pequeño.</li>
+          <li><b>Funding:</b> incluido, con las tasas históricas reales de Binance descargadas del API (se aplica al flujo de caja según la posición neta de cada momento; en modo demo no hay funding). Margen aislado, como usas siempre.</li>
+          <li>La MMR y las comisiones son supuestos editables; tu nivel real de comisiones puede ser distinto.</li>
+          <li>La fórmula de tamaño por orden de Binance no está documentada: usa el precio de liquidación que muestra Binance al crear el bot como verificación final.</li>
+          <li>Los resultados históricos son escenarios, no predicciones.</li>
+        </ul>
+        <h4>Datos</h4>
+        <ul>
+          <li>Velas de futuros USDⓈ-M de Binance, API pública (<code>/fapi/v1/klines</code>), descargadas en tu navegador. Nada se envía a ningún servidor ni modelo de IA: todo el cálculo corre en esta página.</li>
+          <li>Si tu región bloquea el API, usa «Otro…» con un dominio alternativo o el modo demo (datos sintéticos con semilla fija).</li>
+        </ul>
+        <h4>Proyección y retro-prueba</h4>
+        <ul>
+          <li><b>Método:</b> regresión horaria de BNB sobre BTC (beta) en la ventana de lookback; el retorno futuro de BNB se genera como <code>beta × retorno de BTC + residuo</code>, ambos remuestreados (bootstrap) del histórico. Opcionalmente se reescala la volatilidad a los últimos N días. Las bandas son los percentiles P5/P25/P50/P75/P95 de miles de rutas. No hay IA ni entrada de noticias.</li>
+          <li><b>Reglas de recomendación:</b> rango = P10 de los mínimos proyectados a P90 de los máximos; modo = largo si P(alza al cierre) ≥ 55%, corto si ≤ 45%, neutro en medio; apalancamiento = el mayor que deja el precio de liquidación estimado fuera del escenario P5 de mínimos (y P95 de máximos para el lado corto), y luego <b>escalado por la confianza del caso</b> (P de que el rango se mantenga + fuerza del sesgo direccional) entre 2x y el tope — o tope fijo si se elige en el desplegable; nº de grids = 1,3 × rango / ATR (velas del intervalo elegido), acotado 5–150 — o el fijo de la barra izquierda si se desactiva la casilla.</li>
+          <li><b>Importante:</b> el apalancamiento recomendado se dimensiona para el horizonte de la proyección (p. ej. 4 días). Si piensas dejar el bot mucho más tiempo, usa la evidencia de la pestaña «Crashes históricos» y baja el apalancamiento.</li>
+          <li><b>Calibración en la retro-prueba:</b> si el modelo está bien calibrado, ~90% de los cierres reales deben caer dentro de P5–P95 y ~50% dentro de P25–P75. Eso valida la coherencia estadística de las bandas, no predice un evento concreto.</li>
+          <li><b>Limitaciones:</b> los pares (BTC, residuo) se remuestrean juntos para preservar el co-movimiento (crashes donde ambos caen), pero el bootstrap no inventa regímenes nuevos ni sucesos de noticias; la beta cambia con el tiempo; las bandas se re-estiman en cada ventana.</li>
+        </ul>
+        <h4>Replicación del análisis del 12/12/2026</h4>
+        <ul>
+          <li>Parámetros por defecto = el análisis: BNBUSDT, 1h, rango 405–520, 23 grids, neutro, 3x, 200 USDT, comisiones 0,018%/0,045% (tarifa VIP 0 con el descuento de 10% por pagar en BNB; si pagas en USDT usa 0,02%/0,05%), MMR 1%.</li>
+          <li>Pestaña «Crashes históricos»: caída ≥ 20% en 5 días (cierres diarios), señales agrupadas a menos de 15 días, bot abierto 7 días después del último día de caída, rango −10,4%/+15% respecto al precio de entrada, horizonte 60 días.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="tooltip"></div>
+
+<script>
+'use strict';
+/* ================= utilidades ================= */
+const $ = id => document.getElementById(id);
+const DAY = 86400000;
+const INT_MS = {'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5};
+const CPD = {'15m':96,'1h':24,'4h':6,'1d':1};
+const pr = v => nf(v*100,0)+'%';
+const dmy = t => { const d=new Date(t); return String(d.getUTCDate()).padStart(2,'0')+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+d.getUTCFullYear(); };
+const dmyHM = t => dmy(t)+' '+String(new Date(t).getUTCHours()).padStart(2,'0')+':'+String(new Date(t).getUTCMinutes()).padStart(2,'0');
+const nf = (v,d=2)=> new Intl.NumberFormat('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const fmtU = v => nf(v,2)+' USDT';
+const iso = t => new Date(t).toISOString().slice(0,10);
+const isoDT = t => new Date(t).toISOString().slice(0,16).replace('T',' ');
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const med = a => { if(!a.length) return null; const b=[...a].sort((x,y)=>x-y); return b[Math.floor(b.length/2)]; };
+const pctCls = v => v>0.001?'pos':(v<-0.001?'neg':'muted');
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};}
+const THEME={mut:'#5b6675',grid:'rgba(0,0,0,.07)',grid2:'rgba(0,0,0,.045)',legendTx:'#333c4c',hline:'rgba(0,0,0,.35)'};
+function setStatus(html){ $('status').innerHTML = html; }
+function showError(msg){ setStatus('<span class="neg">⚠ '+msg+'</span>'); }
+
+/* ================= datos ================= */
+const state = { demo:false, base:'https://fapi.binance.com', daily:null, dailySym:'', hourly:new Map() };
+
+async function api(path, tries=3){
+  for(let k=0;k<tries;k++){
+    let r;
+    try { r = await fetch(state.base + path); }
+    catch(e){ if(k===tries-1) throw new Error('sin conexión: '+e.message); await sleep(1200); continue; }
+    if(r.ok) return r.json();
+    if(r.status===429||r.status===418){ await sleep(1500*(k+1)); continue; }
+    const txt = await r.text().catch(()=> '');
+    throw new Error('HTTP '+r.status+(txt?(' '+txt.slice(0,120)):''));
+  }
+  throw new Error('agotados los reintentos (429)');
+}
+function demoSlice(itv,startMs,endMs){
+  const H = state.demoH || (state.demoH = demoHourly());
+  let src = H;
+  if(itv!=='1h'){
+    const k = Math.round(INT_MS[itv]/36e5), out=[];
+    for(let i=0;i+k<=H.length;i+=k){ const s=H.slice(i,i+k);
+      out.push({t:s[0].t,o:s[0].o,h:Math.max(...s.map(x=>x.h)),l:Math.min(...s.map(x=>x.l)),c:s[s.length-1].c}); }
+    src=out;
+  }
+  return src.filter(x=> x.t>=startMs && x.t<=endMs);
+}
+async function fetchRange(sym, itv, startMs, endMs, maxCandles=20000){
+  if(state.demo) return demoSlice(itv,startMs,endMs);
+  const key = sym+'|'+itv+'|'+startMs;
+  if(state.hourly.has(key)) return state.hourly.get(key);
+  const intMs = INT_MS[itv];
+  let out=[], cur=startMs;
+  while(cur<=endMs && out.length<maxCandles){
+    const a = await api('/fapi/v1/klines?symbol='+sym+'&interval='+itv+'&startTime='+cur+'&limit=1500');
+    if(!Array.isArray(a)||!a.length) break;
+    let cut=false;
+    for(const k of a){ if(k[0]>endMs || out.length>=maxCandles){ cut=true; break; } out.push({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}); }
+    if(cut) break;
+    const last=a[a.length-1][0];
+    if(a.length<1500) break;
+    cur = last + intMs;
+  }
+  state.hourly.set(key,out);
+  return out;
+}
+async function loadDaily(sym){
+  if(state.daily && state.dailySym===sym) return state.daily;
+  if(state.demo){ [state.daily,state.dailySym]=demoDaily(); return state.daily; }
+  let cached=null;
+  try{ const raw=localStorage.getItem('gl:daily|'+sym); if(raw){ const o=JSON.parse(raw); if(Date.now()-o.ts<6*3600e3) cached=o.rows; } }catch(e){}
+  if(cached && cached.length){ state.daily=cached; state.dailySym=sym; return cached; }
+  let rows=[], cur=Date.UTC(2020,0,1);
+  let n=0;
+  while(n<8){
+    n++;
+    setStatus('Cargando velas diarias… '+rows.length);
+    const a = await api('/fapi/v1/klines?symbol='+sym+'&interval=1d&startTime='+cur+'&limit=1000');
+    if(!Array.isArray(a)||!a.length) break;
+    for(const k of a) rows.push({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]});
+    if(a.length<1000) break;
+    cur = a[a.length-1][0] + DAY;
+  }
+  if(!rows.length) throw new Error('sin datos diarios para '+sym);
+  try{ localStorage.setItem('gl:daily|'+sym, JSON.stringify({ts:Date.now(),rows})); }catch(e){}
+  state.daily=rows; state.dailySym=sym;
+  return rows;
+}
+
+/* --------- datos demo (sintéticos, semilla fija) --------- */
+function demoHourly(){
+  const rnd=mulberry32(20261213);
+  const g=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const N=21600, out=[]; let t=Date.now()-N*36e5; t-= t%36e5; let p=300;
+  const crashes=[[6000,36,-0.007],[12000,30,-0.008],[18000,40,-0.006]];
+  for(let i=0;i<N;i++){
+    const o=p;
+    let r=0.00012+g()*0.0032;
+    for(const [s,len,d] of crashes) if(i>=s&&i<s+len) r=d+g()*0.004;
+    p=Math.max(1,p*(1+r));
+    const wick=Math.abs(g())*0.0025*p;
+    out.push({t:t+i*36e5,o,h:Math.max(o,p)+wick,l:Math.min(o,p)-wick,c:p});
+  }
+  return out;
+}
+function demoDaily(){
+  const H = state.demoH || (state.demoH = demoHourly()), rows=[];
+  for(let i=0;i<H.length;i+=24){
+    const s=H.slice(i,i+24);
+    rows.push({t:s[0].t,o:s[0].o,h:Math.max(...s.map(x=>x.h)),l:Math.min(...s.map(x=>x.l)),c:s[s.length-1].c});
+  }
+  return [rows,'DEMO'];
+}
+
+/* ================= motor de simulación ================= */
+/* idéntico a la lógica validada en el análisis del 12/12/2026 */
+function simulate(C, p){
+  if(!C||!C.length||C[0]===undefined){ const er=new Error('simulate: velas vacías (len '+(C?C.length:'null')+')'); console.error('SIM-DIAG', er.stack); throw er; }
+  const M=p.margin, L=p.leverage, N=p.N, fee=p.maker, taker=p.taker, MMR=p.mmr;
+  const cpd = CPD[p.itv]||24;
+  const P0=C[0].o;
+  const lo=p.lo, hi=p.hi;
+  const step=(hi-lo)/N;
+  const lev=Array.from({length:N+1},(_,i)=>lo+i*step);
+  const nBelow=lev.filter(x=>x<P0).length;
+  const nAbove=lev.length-nBelow;
+  const q = p.sizing==='side' ? (M*L)/(Math.max(nBelow,1)*P0) : (p.sizing==='binance' ? (M*L)/(2*N*P0) : (M*L)/(N*P0));
+  const ord=lev.map(x=> x<P0?1:-1);
+  let ni=0; for(let i=1;i<lev.length;i++) if(Math.abs(lev[i]-P0)<Math.abs(lev[ni]-P0)) ni=i;
+  ord[ni]=0;
+  const base = p.mode==='long' ? nAbove : (p.mode==='short' ? -nBelow : 0);
+  let gpos=0, pos=base, cash=-base*q*P0, fees=Math.abs(base)*q*P0*taker, realized=0, pairs=0, fills=0;
+  const longs=[], shorts=[]; let liq=-1, exIdx=-1, exUp=null, exPnl=null, touchIdx=-1, minEq=M, maxEq=M, auditMax=0, slIdx=-1, slPnl=null, tpIdx=-1, tpPnl=null;
+  const eq=[], trades=[];
+  const equity = P => M + cash + pos*q*P - fees;
+  const doBuy = i => { const pr=lev[i]; gpos++; pos++; cash-=q*pr; fees+=q*pr*fee; fills++; ord[i]=0; if(i+1<lev.length) ord[i+1]=-1;
+    if(gpos>0) longs.push(pr); else { realized += q*(shorts.pop()-pr); pairs++; } if(p.keepDetail) trades.push({i,price:pr,side:1}); };
+  const doSell = i => { const pr=lev[i]; gpos--; pos--; cash+=q*pr; fees+=q*pr*fee; fills++; ord[i]=0; if(i-1>=0) ord[i-1]=1;
+    if(gpos<0) shorts.push(pr); else { realized += q*(pr-longs.pop()); pairs++; } if(p.keepDetail) trades.push({i,price:pr,side:-1}); };
+  const snap={};
+  let fi=0, fundingPaid=0;
+  for(let idx=0; idx<C.length; idx++){
+    const c=C[idx];
+    if(touchIdx<0 && (c.l<lo || c.h>hi)) touchIdx=idx;
+    const bear = c.c<c.o;
+    const seq = bear ? [[c.o,c.h],[c.h,c.l],[c.l,c.c]] : [[c.o,c.l],[c.l,c.h],[c.h,c.c]];
+    for(const [a,b] of seq){
+      if(b<a){ for(let g2=lev.length-1;g2>=0;g2--){ const x=lev[g2]; if(x<a && x>=b && ord[g2]===1) doBuy(g2); } }
+      else if(b>a){ for(let g2=0;g2<lev.length;g2++){ const x=lev[g2]; if(x>a && x<=b && ord[g2]===-1) doSell(g2); } }
+      const e=equity(b);
+      if(e<minEq) minEq=e; if(e>maxEq) maxEq=e;
+      if(p.audit){
+        let u=0; for(const b2 of longs) u+=(b-b2)*q; for(const s2 of shorts) u+=(s2-b)*q;
+        const baseFeeInit = Math.abs(base)*q*P0*taker;
+        const basePnL = base*q*(b-P0) - baseFeeInit;
+        const gridFees = fees - baseFeeInit;
+        const d = Math.abs((e-M) - (realized - gridFees + u + basePnL - fundingPaid));
+        if(d>auditMax) auditMax=d;
+      }
+      if(pos!==0 && p.sl>0 && e<=M*(1-p.sl)){ slIdx=idx; slPnl=e-M-Math.abs(pos)*q*b*taker; break; }
+      if(pos!==0 && p.tp>0 && e>=M*(1+p.tp)){ tpIdx=idx; tpPnl=e-M-Math.abs(pos)*q*b*taker; break; }
+      if(pos!==0 && e<=Math.abs(pos)*q*b*MMR){ liq=idx; break; }
+    }
+    if(liq>=0) break;
+    if(slIdx>=0||tpIdx>=0) break;
+    if(exIdx<0 && (c.c<lo || c.c>hi)){ exIdx=idx; exUp=c.c>hi; exPnl=equity(c.c)-M-Math.abs(pos)*q*c.c*taker; if(p.closeOnExit) break; }
+    if(p.fund && p.fund.length){
+      const intMsC=INT_MS[p.itv]||36e5;
+      while(fi<p.fund.length && p.fund[fi].t < c.t+intMsC){
+        const F=p.fund[fi]; fi++;
+        if(F.t>=c.t && pos!==0){ const pay=pos*q*c.c*F.r; cash-=pay; fundingPaid+=pay; }
+      }
+    }
+    if(p.keepDetail) eq.push(equity(c.c));
+    for(const d of (p.snapDays||[30,60])){ const si=Math.round(d*cpd); if(si===idx) snap[d]= liq>=0&&liq<=idx ? -M : equity(c.c)-M; }
+  }
+  const getPnL = d => { const si=Math.round(d*cpd); if(liq>=0&&liq<=si) return -M; if(slIdx>=0&&slIdx<=si) return slPnl; if(tpIdx>=0&&tpIdx<=si) return tpPnl; if(snap[d]!==undefined) return snap[d]; if(p.closeOnExit&&exIdx>=0&&exIdx<=si) return exPnl; return null; };
+  const pnlAt={}; for(const d of (p.snapDays||[30,60])) pnlAt[d]=getPnL(d);
+  const lastI = Math.min(C.length-1, liq>=0?liq:C.length-1);
+  const pnlEnd = liq>=0 ? -M : (slIdx>=0 ? slPnl : (tpIdx>=0 ? tpPnl : (p.closeOnExit&&exIdx>=0 ? exPnl : equity(C[lastI].c)-M)));
+  // estimación estática de liquidación (todas las órdenes del lado llenas)
+  const buys=lev.filter(x=>x<P0), sells=lev.filter(x=>x>P0);
+  const qb = p.sizing==='side' ? (M*L)/(Math.max(nBelow,1)*P0) : (p.sizing==='binance' ? (M*L)/(2*N*P0) : (M*L)/(N*P0));
+  const sumB=buys.reduce((s,x)=>s+x,0), sumS=sells.reduce((s,x)=>s+x,0);
+  let lb,avgB,fb;
+  if(p.mode==='long'){ lb=qb*N; avgB=(nAbove*P0+sumB)/N; fb=Math.abs(base)*q*P0*taker + qb*sumB*fee; }
+  else { lb=qb*buys.length; avgB=sumB/Math.max(buys.length,1); fb=qb*sumB*fee; }
+  let ls,avgS,fs;
+  if(p.mode==='short'){ ls=qb*N; avgS=(nBelow*P0+sumS)/N; fs=Math.abs(base)*q*P0*taker + qb*sumS*fee; }
+  else { ls=qb*sells.length; avgS=sumS/Math.max(sells.length,1); fs=qb*sumS*fee; }
+  const liqLong = lb>0 ? +((lb*avgB - M + fb)/(lb*(1-MMR))).toFixed(1) : null;
+  const liqShort = ls>0 ? +((ls*avgS + M - fs)/(ls*(1+MMR))).toFixed(1) : null;
+  return { P0, lo, hi, step, q, N:p.N, nBelow, nAbove, base, liqIdx: liq, liqDay: liq>=0? +(liq/cpd).toFixed(1):null,
+    exIdx, exDay: exIdx>=0? +(exIdx/cpd).toFixed(1):null, exUp, exPnl: exPnl!==null? +exPnl.toFixed(1):null,
+    slIdx, slDay: slIdx>=0? +(slIdx/cpd).toFixed(1):null, tpIdx, tpDay: tpIdx>=0? +(tpIdx/cpd).toFixed(1):null,
+    endReason: liq>=0?'liq':(slIdx>=0?'sl':(tpIdx>=0?'tp':((p.closeOnExit&&exIdx>=0)?'salida':'horizonte'))),
+    touchIdx, touchDay: touchIdx>=0? +(touchIdx/cpd).toFixed(1):null, minEq:+((minEq-M)/M*100).toFixed(1), maxEq:+((maxEq-M)/M*100).toFixed(1),
+    pnlAt, pnl30:pnlAt[30]!==undefined?pnlAt[30]:null, pnl60:pnlAt[60]!==undefined?pnlAt[60]:null, pnlEnd:+pnlEnd.toFixed(1), candles:C.length,
+    price30: C.length>Math.round(30*cpd)? +(((C[Math.round(30*cpd)].c/P0)-1)*100).toFixed(1):null,
+    price60: C.length>Math.round(60*cpd)? +(((C[Math.round(60*cpd)].c/P0)-1)*100).toFixed(1):null,
+    endPrice: C[lastI].c, realized:+realized.toFixed(2), fees:+fees.toFixed(2), fundingPaid:+fundingPaid.toFixed(2), pairs, fills,
+    posEnd: +(pos*q).toFixed(2), eq, trades, auditMax, liqLong, liqShort };
+}
+
+function findEpisodes(D, thr, days, merge, delay){
+  const sig=[];
+  for(let i=days;i<D.length;i++) if(D[i].c/D[i-days].c-1 <= -thr/100) sig.push(i);
+  const cl=[];
+  for(const i of sig){ const last=cl[cl.length-1]; if(last && i-last.end<=merge) last.end=i; else cl.push({start:i,end:i}); }
+  return cl.map(e=>({...e, entry:e.end+delay})).filter(e=> e.entry<D.length);
+}
+
+/* ================= gráficos ================= */
+const tipEl = $('tooltip');
+function showTip(x,y,lines){ tipEl.textContent=lines.join('\n'); tipEl.style.display='block';
+  const w=tipEl.offsetWidth,hh=tipEl.offsetHeight;
+  tipEl.style.left=Math.min(x+14, innerWidth-w-8)+'px';
+  tipEl.style.top=Math.max(8, y-hh-10)+'px'; }
+function hideTip(){ tipEl.style.display='none'; }
+
+function niceTicks(a,b,n=5){
+  const span=(b-a)||1, raw=span/n, mag=Math.pow(10,Math.floor(Math.log10(raw))), norm=raw/mag;
+  const step=(norm<1.5?1:norm<3?2:norm<7?5:10)*mag;
+  const t0=Math.ceil(a/step)*step, ts=[];
+  for(let t=t0;t<=b+step*1e-6;t+=step) ts.push(t);
+  if(!ts.length) ts.push(a,(a+b)/2,b);
+  return ts;
+}
+function niceTimeStep(span){
+  const c=[6*36e5, DAY, 2*DAY, 7*DAY, 14*DAY, 30*DAY, 90*DAY, 180*DAY, 365*DAY];
+  for(const s of c) if(span/s<=7) return s;
+  return 365*DAY;
+}
+const dfmt1 = new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short'});
+const dfmt2 = new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function Chart(cv){
+  const ctx=cv.getContext('2d');
+  let o=null;
+  function render(){
+    const rect=cv.getBoundingClientRect();
+    if(rect.width<10) return;
+    const dpr=window.devicePixelRatio||1;
+    if(cv.width!==Math.round(rect.width*dpr)||cv.height!==Math.round(rect.height*dpr)){ cv.width=Math.round(rect.width*dpr); cv.height=Math.round(rect.height*dpr); }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const W=rect.width,H=rect.height;
+    ctx.clearRect(0,0,W,H);
+    if(!o){ ctx.fillStyle=THEME.mut; ctx.font='12px system-ui'; ctx.fillText('Sin datos',12,22); return; }
+    const pad={l:58,r:12,t:20,b:22};
+    let y0=Infinity,y1=-Infinity,x0=Infinity,x1=-Infinity;
+    for(const s of o.series) for(const pt of s.data){ if(pt.y<y0)y0=pt.y; if(pt.y>y1)y1=pt.y; if(pt.x<x0)x0=pt.x; if(pt.x>x1)x1=pt.x; }
+    for(const h of (o.hLines||[])){ if(h.y<y0)y0=h.y; if(h.y>y1)y1=h.y; }
+    for(const b of (o.bands||[])){ if(b.lo<y0)y0=b.lo; if(b.hi>y1)y1=b.hi; }
+    if(!isFinite(y0)){ ctx.fillStyle=THEME.mut; ctx.fillText('Sin datos',12,22); return; }
+    if(y0===y1){y0-=1;y1+=1;}
+    const ticks=niceTicks(y0,y1,5);
+    const spanX=(x1-x0)||1;
+    const X=x=>pad.l+(x-x0)/spanX*(W-pad.l-pad.r);
+    const Y=y=>H-pad.b-(y-ticks[0])/(ticks[ticks.length-1]-ticks[0])*(H-pad.t-pad.b);
+    const Y0=ticks[0],Y1=ticks[ticks.length-1];
+    for(const b of (o.bands||[])){ ctx.fillStyle=b.color||'rgba(79,140,255,.07)'; ctx.fillRect(X(x0),Y(b.hi),W-pad.l-pad.r,Math.max(1,Y(b.lo)-Y(b.hi))); }
+    // fills de bandas entre series (proyecciones)
+    for(const f of (o.fills||[])){ if(!f.upper||!f.lower||!f.upper.length) continue;
+      ctx.fillStyle=f.color||'rgba(79,140,255,.10)'; ctx.beginPath();
+      f.upper.forEach((pt,i)=>{ const x=X(pt.x),y=Y(pt.y); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+      for(let i=f.lower.length-1;i>=0;i--) ctx.lineTo(X(f.lower[i].x),Y(f.lower[i].y));
+      ctx.closePath(); ctx.fill(); }
+    ctx.font='10.5px system-ui'; ctx.textAlign='right';
+    for(const t of ticks){ ctx.strokeStyle=THEME.grid; ctx.beginPath(); ctx.moveTo(pad.l,Y(t)); ctx.lineTo(W-pad.r,Y(t)); ctx.stroke(); ctx.fillStyle=THEME.mut; ctx.fillText(o.fmtY?o.fmtY(t):nf(t,0), pad.l-5, Y(t)+3.5); }
+    const ts=niceTimeStep(spanX); ctx.textAlign='center';
+    for(let t=Math.ceil(x0/ts)*ts;t<=x1;t+=ts){ ctx.strokeStyle=THEME.grid2; ctx.beginPath(); ctx.moveTo(X(t),pad.t); ctx.lineTo(X(t),H-pad.b); ctx.stroke(); ctx.fillStyle=THEME.mut; ctx.fillText(tspep(t,ts), X(t), H-7); }
+    for(const h of (o.hLines||[])){ ctx.strokeStyle=h.color; ctx.setLineDash(h.dash||[5,4]); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(pad.l,Y(h.y)); ctx.lineTo(W-pad.r,Y(h.y)); ctx.stroke(); ctx.setLineDash([]);
+      if(h.label){ ctx.fillStyle=h.color; ctx.textAlign='right'; ctx.fillText(h.label, W-pad.r-3, Y(h.y)-3); } }
+    for(const b of (o.bands||[])){} // dibujado arriba
+    for(const v of (o.vLines||[])){ ctx.strokeStyle=v.color; ctx.setLineDash(v.dash||[3,3]); ctx.beginPath(); ctx.moveTo(X(v.x),pad.t); ctx.lineTo(X(v.x),H-pad.b); ctx.stroke(); ctx.setLineDash([]); }
+    for(const s of o.series){ ctx.strokeStyle=s.color; ctx.lineWidth=s.width||1.4; if(s.dash)ctx.setLineDash(s.dash);
+      ctx.beginPath(); let started=false;
+      for(const pt of s.data){ const x=X(pt.x),y=Y(pt.y); if(!started){ctx.moveTo(x,y);started=true;} else ctx.lineTo(x,y); }
+      ctx.stroke(); ctx.setLineDash([]); }
+    for(const m of (o.markers||[])){ drawTri(X(m.x),Y(m.y),m.dir,m.color); }
+    if(o.legend!==false){ let lx=pad.l; ctx.textAlign='left'; ctx.font='10.5px system-ui';
+      for(const s of o.series){ if(!s.label) continue; ctx.fillStyle=s.color; ctx.fillRect(lx,4,9,9); ctx.fillStyle=THEME.legendTx; ctx.fillText(s.label,lx+13,12); lx+=13+ctx.measureText(s.label).width+16; } }
+    cv._c={o,pad,x0,x1,X,Y,W,H};
+  }
+  function drawTri(x,y,dir,color){ ctx.fillStyle=color; ctx.beginPath();
+    if(dir>0){ ctx.moveTo(x,y+7); ctx.lineTo(x-5,y-3); ctx.lineTo(x+5,y-3); } else { ctx.moveTo(x,y-7); ctx.lineTo(x-5,y+3); ctx.lineTo(x+5,y+3); }
+    ctx.closePath(); ctx.fill(); }
+  function tspep(t,step){ return step>=DAY? dmy(t) : dmyHM(t); }
+  cv.addEventListener('mousemove',e=>{
+    const c=cv._c; if(!c||!c.o.tipFn) { hideTip(); return; }
+    const r=cv.getBoundingClientRect(); const mx=e.clientX-r.left;
+    const s=c.o.series[0]; if(!s||!s.data.length){ hideTip(); return; }
+    const xv=c.x0+(mx-c.pad.l)/(c.W-c.pad.l-c.pad.r)*(c.x1-c.x0);
+    let lo=0,hi=s.data.length-1;
+    if(xv<=s.data[0].x) lo=hi=0; else if(xv>=s.data[s.data.length-1].x) lo=hi=s.data.length-1;
+    else { while(hi-lo>1){ const mid=(lo+hi)>>1; if(s.data[mid].x<xv) lo=mid; else hi=mid; }
+      if(Math.abs(s.data[lo].x-xv)>Math.abs(s.data[hi].x-xv)) lo=hi; }
+    showTip(e.clientX,e.clientY,c.o.tipFn(lo));
+  });
+  cv.addEventListener('mouseleave',hideTip);
+  window.addEventListener('resize',()=>{ render(); });
+  return {draw(o2){ o=o2; render(); }, render};
+}
+
+function Bars(cv, groups){
+  const ctx=cv.getContext('2d');
+  let o=null;
+  function render(){
+    const rect=cv.getBoundingClientRect(); if(rect.width<10) return;
+    const dpr=window.devicePixelRatio||1;
+    if(cv.width!==Math.round(rect.width*dpr)||cv.height!==Math.round(rect.height*dpr)){ cv.width=Math.round(rect.width*dpr); cv.height=Math.round(rect.height*dpr); }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const W=rect.width,H=rect.height; ctx.clearRect(0,0,W,H);
+    if(!o||!o.groups.length) return;
+    const pad={l:52,r:10,t:20,b:34};
+    let mn=0,mx=0;
+    for(const g of o.groups) for(const b of g.bars){ if(b.v<mn)mn=b.v; if(b.v>mx)mx=b.v; }
+    if(mx===mn){mx+=1;mn-=1;}
+    const ticks=niceTicks(Math.min(mn,0),Math.max(mx,0),5);
+    const Y=v=>H-pad.b-(v-ticks[0])/(ticks[ticks.length-1]-ticks[0])*(H-pad.t-pad.b);
+    ctx.font='10.5px system-ui'; ctx.textAlign='right';
+    for(const t of ticks){ ctx.strokeStyle=THEME.grid; ctx.beginPath(); ctx.moveTo(pad.l,Y(t)); ctx.lineTo(W-pad.r,Y(t)); ctx.stroke(); ctx.fillStyle=THEME.mut; ctx.fillText(o.fmt?o.fmt(t):nf(t,0), pad.l-5, Y(t)+3.5); }
+    const gw=(W-pad.l-pad.r)/o.groups.length, bw=Math.max(2,(gw*0.7)/Math.max(1,o.groups[0].bars.length));
+    o.groups.forEach((g,gi)=>{
+      const gx=pad.l+gi*gw+gw*0.15;
+      g.bars.forEach((b,bi)=>{
+        const x=gx+bi*bw;
+        ctx.fillStyle=b.color;
+        const y0=Y(0), y1=Y(b.v);
+        ctx.fillRect(x, Math.min(y0,y1), bw-1, Math.max(1,Math.abs(y1-y0)));
+      });
+      ctx.fillStyle=THEME.mut; ctx.textAlign='center'; ctx.font='9.5px system-ui';
+      ctx.fillText(g.label, pad.l+gi*gw+gw/2, H-10);
+    });
+    if(o.legend){ let lx=pad.l; ctx.textAlign='left'; ctx.font='10.5px system-ui';
+      for(const s of o.legend){ ctx.fillStyle=s.color; ctx.fillRect(lx,4,9,9); ctx.fillStyle=THEME.legendTx; ctx.fillText(s,lx+13,12); lx+=13+ctx.measureText(s).width+16; } }
+    cv._b=o;
+  }
+  cv.addEventListener('mousemove',e=>{
+    const c=cv._b; if(!c) { hideTip(); return; }
+    const r=cv.getBoundingClientRect(); const mx=e.clientX-r.left;
+    const pad={l:52,r:10}, gw=(r.width-pad.l-pad.r)/c.groups.length;
+    const gi=Math.floor((mx-pad.l)/gw);
+    if(gi<0||gi>=c.groups.length){ hideTip(); return; }
+    showTip(e.clientX,e.clientY, c.groups[gi].bars.map(b=>b.name+': '+nf(b.v,1)+(c.margin?' ('+nf(b.v/c.margin*100,1)+'% del margen)':'')));
+  });
+  cv.addEventListener('mouseleave',hideTip);
+  window.addEventListener('resize',render);
+  return {draw(o2){o=o2;render();}, render};
+}
+
+/* ================= parámetros ================= */
+function readParams(){
+  const itv=$('p_itv').value, rmode=$('p_rmode').value;
+  return {
+    itv, rmode,
+    lo:+$('p_lo').value, hi:+$('p_hi').value,
+    loPct:+$('p_lopct').value, hiPct:+$('p_hipct').value,
+    N:Math.max(2,Math.round(+$('p_n').value||23)),
+    mode:$('p_mode').value,
+    leverage:Math.max(1,+$('p_lev').value||3),
+    margin:Math.max(1,+$('p_margin').value||200),
+    sizing:$('p_sizing').value,
+    closeOnExit:$('p_close').checked,
+    maker:(+$('p_maker').value||0)/100,
+    taker:(+$('p_taker').value||0)/100,
+    mmr:(+$('p_mmr').value||1)/100,
+    sl:Math.max(0,Math.min(95,(+$('p_sl').value||0))/100),
+    tp:Math.max(0,Math.min(500,(+$('p_tp').value||0))/100)
+  };
+}
+function readBase(){
+  if(state.demo) return null;
+  const sel=$('baseSel').value;
+  state.base = sel==='custom' ? ($('baseUrl').value.trim()||'https://fapi.binance.com') : sel;
+  return state.base;
+}
+$('baseSel').addEventListener('change',()=>{ $('baseUrl').style.display = $('baseSel').value==='custom'?'':'none'; });
+$('p_rmode').addEventListener('change',()=>{
+  const pct=$('p_rmode').value==='pct';
+  document.querySelectorAll('.absf').forEach(e=>e.style.display=pct?'none':'');
+  document.querySelectorAll('.pctf').forEach(e=>e.style.display=pct?'':'none');
+});
+function simParams(P, loAbs, hiAbs, opt={}){
+  return { lo:loAbs, hi:hiAbs, N:P.N, mode:P.mode, leverage:P.leverage, margin:P.margin,
+    sizing:P.sizing, closeOnExit:P.closeOnExit, maker:P.maker, taker:P.taker, mmr:P.mmr,
+    itv:P.itv, snapDays:opt.snapDays||[30,60], keepDetail:!!opt.keepDetail, audit:!!opt.audit, fund:opt.fund||null, sl:P.sl||0, tp:P.tp||0 };
+}
+
+/* ================= simulador único ================= */
+$('s_startmode').addEventListener('change',()=>{
+  const m=$('s_startmode').value;
+  $('s_daywrap').style.display = m==='days'?'':'none';
+  $('s_date').style.display = m==='date'?'':'none';
+});
+$('runSim').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    const P=readParams();
+    const sym=$('symbol').value.trim().toUpperCase();
+    const horizon=Math.max(1,Math.round(+$('s_horizon').value||60));
+    const cpd=CPD[P.itv], intMs=INT_MS[P.itv];
+    let startMs;
+    const mode=$('s_startmode').value;
+    let nowH = Date.now(); nowH -= nowH % intMs;
+    if(mode==='days'){ const d=Math.max(1,Math.round(+$('s_days').value||7)); startMs=nowH - d*DAY; }
+    else if(mode==='date'){ const v=$('s_date').value; startMs = Date.parse(v+':00Z'); if(!startMs) throw new Error('fecha inválida'); }
+    else { startMs = nowH - horizon*DAY; }
+    setStatus('Cargando velas '+P.itv+'…');
+    const C=await fetchRange(sym,P.itv,startMs,startMs+ (horizon+2)*DAY, (horizon+3)*cpd+5);
+    if(!C.length) throw new Error('sin velas en ese rango');
+    let loAbs=P.lo, hiAbs=P.hi, simMode=P.mode, simLev=P.leverage, simN=P.N, recTxt='';
+    if($('sim_rec').checked){
+      const t0=startMs;
+      const past=await fetchRange(sym,P.itv,t0-60*DAY,t0-1,60*cpd+5);
+      const pastB=await fetchRange('BTCUSDT','1h',t0-60*DAY,t0-1,60*cpd+5);
+      if(past.length<500) throw new Error('sin datos previos suficientes para la recomendación');
+      const map=new Map();
+      for(let i=1;i<pastB.length;i++) map.set(pastB[i].t, Math.log(pastB[i].c/pastB[i-1].c));
+      const pairs=[];
+      for(let i=1;i<past.length;i++){ const r=map.get(past[i].t); if(r!==undefined) pairs.push([Math.log(past[i].c/past[i-1].c), r]); }
+      if(pairs.length<200) throw new Error('no se pudieron alinear '+sym+' y BTC para la recomendación');
+      const bt=estimateBeta(pairs);
+      const P0r=past[past.length-1].c;
+      const reg=trendStat(past.slice(Math.max(0,past.length-168)),7);
+      const proj=project(P0r,pairs,{beta:bt.beta,days:horizon,intH:1,paths:800,seed:20261213,volDays:7,volScale:true});
+      const rec=recommend(proj,{N:P.N,margin:P.margin,sizing:P.sizing,maker:P.maker,taker:P.taker,mmr:P.mmr,levCap:P.leverage,autoN:$('p_auton').checked,atr:atr14(past),levMode:'conf',regFilter:'none',atrMul:0.6});
+      if(rec.skip) throw new Error('sin tendencia clara en los 60 días previos: el perfil no abriría');
+      loAbs=rec.lo; hiAbs=rec.hi; simMode=rec.mode; simLev=rec.leverage; simN=rec.N;
+      recTxt=' · recomendación usada: '+(rec.mode==='long'?'largo':rec.mode==='short'?'corto':'neutro')+' '+rec.leverage+'x, rango '+nf(rec.lo,1)+'–'+nf(rec.hi,1)+', '+rec.N+' grids (0,6×ATR)';
+    } else {
+      if(P.rmode==='pct'){ loAbs=C[0].o*(1+P.loPct/100); hiAbs=C[0].o*(1+P.hiPct/100); }
+    }
+    if(hiAbs<=loAbs) throw new Error('el límite superior debe ser mayor que el inferior');
+    let fund=null;
+    if(!state.demo){ try{ fund=await fetchFunding(sym,startMs,startMs+(horizon+2)*DAY); }catch(e){} }
+    setStatus('Simulando…');
+    const p2=Object.assign({},P,{mode:simMode,leverage:simLev,N:simN});
+    const res=simulate(C, simParams(p2,loAbs,hiAbs,{keepDetail:true,audit:true,fund}));
+    renderSingle(sym,C,res,p2,horizon,recTxt);
+    setStatus('✔ simulación completada');
+  }catch(e){ showError(e.message); }
+});
+
+function renderSingle(sym,C,res,P,horizon,recTxt){
+  const pnl=(v)=> v===null?'—':`<span class="${pctCls(v)}">${v>0?'+':''}${nf(v,1)}</span>`;
+  const rows=[];
+  const kpi=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+  const pnlP = v => v===null?'—':`${pnl(v)} <span class="small">${(v>0?'+':'')+nf(v/P.margin*100,1)}%</span>`;
+  const endI=Math.min(C.length-1, Math.round(horizon*CPD[P.itv]));
+  rows.push(kpi('Margen invertido', nf(P.margin,0)+' USDT'));
+  rows.push(kpi('P&L al fin de los datos', pnlP(res.pnlEnd)));
+  rows.push(kpi('P&L a 30 días', pnlP(res.pnl30)));
+  rows.push(kpi('P&L a 60 días', pnlP(res.pnl60)));
+  rows.push(kpi('Peor patrimonio', `<span class="neg">${nf(res.minEq,0)}%</span>`));
+  rows.push(kpi('Pares completados', res.pairs));
+  rows.push(kpi('Liquidación', res.liqDay!==null?`<span class="neg">día ${nf(res.liqDay,1)}</span>`:'no'));
+  rows.push(kpi('Salida del rango', res.exDay!==null?`día ${nf(res.exDay,1)} (${res.exUp?'arriba':'abajo'})`:'no'));
+  rows.push(kpi('Precio a 60 días', res.price60===null?'—':`<span class="${pctCls(res.price60)}">${res.price60>0?'+':''}${nf(res.price60,1)}%</span>`));
+  let html=`<div class="card"><h3>Resultado — ${sym} · ${dmy(C[0].t)} → ${dmy(C[endI].t)} · ${nf(C.length,0)} velas de ${P.itv}</h3>
+    <div class="kpis">${rows.join('')}</div>
+    <div class="small">Entrada a ${nf(res.P0,2)} · rango ${nf(res.lo,2)}–${nf(res.hi,2)} (paso ${nf(res.step,2)}) · ${nf(res.q*res.P0,1)} USDT por orden · comisiones pagadas ${nf(res.fees,2)} USDT · funding incluido ${nf(res.fundingPaid,2)} USDT · beneficio de grid (pares cerrados) ${nf(res.realized,2)} USDT · <b>todas las cuentas sobre el margen invertido de ${nf(P.margin,0)} USDT</b>
+    ${res.auditMax<1e-6?' · <span class="pos">contabilidad verificada</span>':' · <span class="neg">⚠ desviación de contabilidad '+nf(res.auditMax,6)+'</span>'}
+    ${recTxt?'<br><b>'+recTxt+'</b>':''}</div>
+    <div class="small" style="margin-top:4px">Estimación de liquidación si se llenara todo un lado: compra <b>${res.liqLong===null?'—':nf(res.liqLong,0)}</b> · venta <b>${res.liqShort===null?'—':nf(res.liqShort,0)}</b> (aprox.; Binance muestra el suyo al crear el bot).</div></div>`;
+  html+=`<div class="grid2">
+    <div class="card"><h3>Precio y niveles del grid</h3><canvas id="c_price"></canvas></div>
+    <div class="card"><h3>Patrimonio (margen + P&L)</h3><canvas id="c_eq"></canvas></div></div>`;
+  $('simOut').innerHTML=html;
+  const pc=$('c_price'), ec=$('c_eq');
+  const chP=Chart(pc), chE=Chart(ec);
+  const levels=[]; for(let i=0;i<=P.N;i++){ const y=res.lo+i*res.step; if(i%Math.max(1,Math.round(P.N/12))===0||i===P.N) levels.push({y,color:'rgba(240,160,75,.55)',dash:[2,4],label:nf(y,0)}); }
+  const n=Math.min(C.length,res.eq.length);
+  chP.draw({
+    series:[{label:'Precio (cierre)',color:'#9aa7bd',data:C.slice(0,n).map(c=>({x:c.t,y:c.c}))}],
+    hLines:[...levels,{y:res.lo,color:'#f0a04b',dash:[6,4],label:'inferior'},{y:res.hi,color:'#f0a04b',dash:[6,4],label:'superior'}],
+    bands:[{lo:res.lo,hi:res.hi,color:'rgba(240,160,75,.06)'}],
+    markers:res.trades.filter(t=>t.i<n).map(t=>({x:C[t.i].t,y:t.price,dir:t.side,color:t.side>0?'#2fbf8f':'#ef5350'})),
+    vLines:[{x:C[0].t,color:'#4f8cff'}],
+    tipFn:i=>[dmyHM(C[i].t),'precio: '+nf(C[i].c,2),'equity: '+(res.eq[i]!==undefined?nf(res.eq[i],2)+' USDT':'—')],
+    fmtY:v=>nf(v,0)
+  });
+  chE.draw({
+    series:[{label:'Patrimonio',color:'#4f8cff',data:res.eq.map((v,i)=>({x:C[i].t,y:v}))}],
+    hLines:[{y:P.margin,color:THEME.hline,dash:[2,4],label:'inicial'}],
+    tipFn:i=>[dmyHM(C[i].t),'equity: '+(res.eq[i]!==undefined?nf(res.eq[i],2)+' USDT':'—')],
+    fmtY:v=>nf(v,0)
+  });
+}
+
+/* ================= batch ================= */
+let CFGS=[
+  {name:'Neutro 3x',lev:3,mode:'neutral',sizing:'equal',close:false},
+  {name:'Neutro 12x',lev:12,mode:'neutral',sizing:'equal',close:false},
+  {name:'Largo 3x',lev:3,mode:'long',sizing:'equal',close:false},
+];
+let EPISODES=[], BATCH=[];
+function renderCfgs(){
+  $('cfgList').innerHTML=CFGS.map((c,i)=>`<div class="cfgrow">
+    <input value="${c.name}" data-i="${i}" data-f="name" style="width:130px">
+    <input type="number" value="${c.lev}" data-i="${i}" data-f="lev" style="width:60px" title="apalancamiento">
+    <select data-i="${i}" data-f="mode"><option value="neutral"${c.mode==='neutral'?' selected':''}>neutro</option><option value="long"${c.mode==='long'?' selected':''}>largo</option></select>
+    <select data-i="${i}" data-f="sizing"><option value="equal"${c.sizing==='equal'?' selected':''}>repartido</option><option value="side"${c.sizing==='side'?' selected':''}>lado completo</option></select>
+    <label class="small"><input type="checkbox" data-i="${i}" data-f="close"${c.close?' checked':''}> cerrar al salir</label>
+    <button class="sec mini" data-del="${i}">✕</button></div>`).join('');
+  $('cfgList').querySelectorAll('input,select').forEach(el=>el.addEventListener('change',()=>{
+    const i=+el.dataset.i, f=el.dataset.f;
+    CFGS[i][f] = el.type==='checkbox' ? el.checked : (f==='lev' ? +el.value : el.value);
+  }));
+  $('cfgList').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{ CFGS.splice(+b.dataset.del,1); renderCfgs(); }));
+}
+$('addCfg').addEventListener('click',()=>{ CFGS.push({name:'Config '+(CFGS.length+1),lev:3,mode:'neutral',sizing:'equal',close:false}); renderCfgs(); });
+renderCfgs();
+
+$('btnDetect').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    const sym=$('symbol').value.trim().toUpperCase();
+    setStatus('Cargando datos diarios…');
+    const D=await loadDaily(sym);
+    const eps=findEpisodes(D, +$('b_thr').value||20, +$('b_days').value||5, +$('b_merge').value||15, +$('b_delay').value||7);
+    const horizon=Math.max(5,Math.round(+$('b_horizon').value||60));
+    EPISODES=eps.filter(e=> e.entry+horizon < D.length);
+    const descart=eps.length-EPISODES.length;
+    $('epList').innerHTML=`${EPISODES.length} episodios con datos suficientes`+(descart?` · ${descart} descartados (horizonte incompleto)`:'')+': '+
+      EPISODES.map(e=>`<span class="chip">${dmy(D[e.start].t)} → ${dmy(D[e.end].t)}</span>`).join('');
+    $('btnRun').disabled=!EPISODES.length;
+    setStatus('✔ '+EPISODES.length+' episodios detectados');
+  }catch(e){ showError(e.message); }
+});
+
+$('btnRun').addEventListener('click', async ()=>{
+  try{
+    const P=readParams();
+    const sym=$('symbol').value.trim().toUpperCase();
+    const horizon=Math.max(5,Math.round(+$('b_horizon').value||60));
+    if(!CFGS.length) throw new Error('añade al menos una configuración a comparar');
+    const loPct=+$('b_lopct').value, hiPct=+$('b_hipct').value;
+    if(hiPct<=loPct) throw new Error('el % superior debe ser mayor que el inferior');
+    const D=state.daily;
+    const cpd=CPD[P.itv];
+    BATCH=[];
+    setStatus('Descargando velas horarias…'); 
+    let done=0;
+    const Cs=await Promise.all(EPISODES.map(async e=>{
+      const C=await fetchRange(sym,P.itv,D[e.entry].t, D[e.entry].t+(horizon+1)*DAY, horizon*cpd+5);
+      done++; $('prog').style.width=(done/EPISODES.length*60)+'%';
+      return C;
+    }));
+    setStatus('Simulando…');
+    let sdone=0;
+    for(let i=0;i<EPISODES.length;i++){
+      const C=Cs[i];
+      const per=CFGS.map(cfg=>{
+        if(!C||C.length<horizon*cpd+1) return null;
+        const loAbs=C[0].o*(1+loPct/100), hiAbs=C[0].o*(1+hiPct/100);
+        const p2={...simParams(P,loAbs,hiAbs,{keepDetail:true}), leverage:cfg.lev, mode:cfg.mode, sizing:cfg.sizing, closeOnExit:cfg.close};
+        return simulate(C,p2);
+      });
+      BATCH.push({ep:EPISODES[i],C,per});
+      sdone++; $('prog').style.width=(60+40*sdone/EPISODES.length)+'%';
+    }
+    renderBatch(P,horizon);
+    $('prog').style.width='0';
+    $('btnCsv').disabled=false;
+    setStatus('✔ '+BATCH.length+' episodios × '+CFGS.length+' configuraciones');
+  }catch(e){ showError(e.message); }
+});
+
+function renderBatch(P,horizon){
+  const nameCol=CFGS.map(c=>c.name);
+  let html=`<div class="card"><h3>Resultados por episodio (P&L a ${horizon} días, USDT)</h3><div class="scroll"><table><thead><tr>
+    <th>Entrada</th><th>Precio</th><th>Precio a 30d</th>${nameCol.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>`;
+  BATCH.forEach((b,i)=>{
+    html+=`<tr class="click" data-ep="${i}"><td>${dmy(b.C[0].t)}</td><td>${nf(b.C[0].o,2)}</td><td>${b.per[0]&&b.per[0].price30!==null?(b.per[0].price30>0?'+':'')+nf(b.per[0].price30,1)+'%':'—'}</td>`+
+      b.per.map(r=>{ if(!r) return '<td class="muted">sin datos</td>';
+        const flags=[]; if(r.liqDay!==null) flags.push('LIQ d'+nf(r.liqDay,1)); if(r.exDay!==null&&r.pnl60!==null) flags.push((r.exUp?'↑':'↓')+nf(r.exDay,0)+'d');
+        const v = r.pnl60===null?'—':(r.pnl60>0?'+':'')+nf(r.pnl60,1);
+        const t = r.pnl60===null?'':nf(r.pnl60/P.margin*100,1)+'% del margen';
+        return `<td class="${pctCls(r.pnl60)}" title="${t}">${v}${flags.length?' <span class="muted small">('+flags.join(', ')+')</span>':''}</td>`; }).join('')+'</tr>';
+  });
+  html+='</tbody></table></div><div class="small">LIQ = liquidado · ↑/↓ = cerrado por salida del rango (arriba/abajo). Toca una fila para ver su gráfico.</div></div>';
+  // resumen
+  html+=`<div class="card"><h3>Resumen por configuración (cuentas sobre ${nf(P.margin,0)} USDT de margen)</h3><table><thead><tr><th>Config</th><th>Casos</th><th>Perdedores</th><th>Liquidados</th><th>Mediana 30d</th><th>Mediana 60d</th><th>Mejor 60d</th><th>Peor 60d</th></tr></thead><tbody>`;
+  const mp = v => v===null?'—':`${v>0?'+':''}${nf(v,1)} <span class="small">(${(v>0?'+':'')+nf(v/P.margin*100,1)}%)</span>`;
+  CFGS.forEach((c,ci)=>{
+    const rs=BATCH.map(b=>b.per[ci]).filter(Boolean);
+    const p30=rs.map(r=>r.pnl30).filter(v=>v!==null), p60=rs.map(r=>r.pnl60).filter(v=>v!==null);
+    html+=`<tr><td>${c.name}</td><td>${rs.length}</td>
+      <td class="${rs.filter(r=>r.pnl60<0).length>rs.length/2?'neg':''}">${rs.filter(r=>r.pnl60<0).length} de ${rs.length}</td>
+      <td class="${rs.filter(r=>r.liqDay!==null).length?'neg':''}">${rs.filter(r=>r.liqDay!==null).length}</td>
+      <td>${p30.length?mp(med(p30)):'—'}</td>
+      <td>${p60.length?mp(med(p60)):'—'}</td>
+      <td class="pos">${p60.length?mp(Math.max(...p60)):'—'}</td>
+      <td class="neg">${p60.length?mp(Math.min(...p60)):'—'}</td></tr>`;
+  });
+  html+='</tbody></table></div>';
+  html+=`<div class="card"><h3>P&L a ${horizon} días por episodio</h3><canvas id="c_bars"></canvas></div>`;
+  html+=`<div class="grid2"><div class="card"><h3 id="detTitle">Detalle de episodio</h3><canvas id="c_epPrice"></canvas></div>
+    <div class="card"><h3>Patrimonio del episodio</h3><canvas id="c_epEq"></canvas></div></div>`;
+  $('batchOut').innerHTML=html;
+  const colors=['#4f8cff','#f0a04b','#2fbf8f','#c678dd','#ef5350','#56b6c2'];
+  const bc=Bars($('c_bars'));
+  bc.draw({groups:BATCH.map(b=>({label:iso(b.C[0].t).slice(2),bars:CFGS.map((c,ci)=>({v:b.per[ci]?b.per[ci].pnl60||0:0,color:colors[ci%colors.length],name:c.name}))})),
+    legend:CFGS.map((c,ci)=>c.name), fmt:v=>nf(v,0), margin:P.margin});
+  const selEp=(i)=>{
+    const b=BATCH[i]; if(!b) return;
+    document.querySelectorAll('#batchOut tr.click').forEach(r=>r.classList.toggle('sel',+r.dataset.ep===i));
+    const cfgIdx=0;
+    const r=b.per[cfgIdx]; if(!r) return;
+    $('detTitle').textContent='Detalle — '+iso(b.C[0].t)+' ('+CFGS[cfgIdx].name+')';
+    const loAbs=r.lo, hiAbs=r.hi, N=P.N, st=r.step;
+    const levels=[]; for(let k=0;k<=N;k++){ const y=loAbs+k*st; if(k%Math.max(1,Math.round(N/12))===0||k===N) levels.push({y,color:'rgba(240,160,75,.5)',dash:[2,4]}); }
+    const n=Math.min(b.C.length,r.eq.length);
+    Chart($('c_epPrice')).draw({
+      series:[{label:'Precio',color:'#9aa7bd',data:b.C.slice(0,n).map(x=>({x:x.t,y:x.c}))}],
+      hLines:[...levels,{y:loAbs,color:'#f0a04b',dash:[6,4]},{y:hiAbs,color:'#f0a04b',dash:[6,4]}],
+      bands:[{lo:loAbs,hi:hiAbs,color:'rgba(240,160,75,.06)'}],
+      vLines:[{x:b.C[0].t,color:'#4f8cff'}],
+      markers:r.trades.filter(t=>t.i<n).map(t=>({x:b.C[t.i].t,y:t.price,dir:t.side,color:t.side>0?'#2fbf8f':'#ef5350'})),
+      legend:false, tipFn:idx=>[isoDT(b.C[idx].t),'precio: '+nf(b.C[idx].c,2)], fmtY:v=>nf(v,0)
+    });
+    Chart($('c_epEq')).draw({
+      series:CFGS.map((c,ci)=>({label:c.name,color:colors[ci%colors.length],data:(b.per[ci]?b.per[ci].eq:[]).map((v,k)=>({x:b.C[k].t,y:v}))})),
+      hLines:[{y:P.margin,color:THEME.hline,dash:[2,4]}],
+      tipFn:idx=>[isoDT(b.C[idx].t)].concat(CFGS.map((c,ci)=>c.name+': '+(b.per[ci]&&b.per[ci].eq[idx]!==undefined?nf(b.per[ci].eq[idx],1):'—'))),
+      fmtY:v=>nf(v,0)
+    });
+  };
+  document.querySelectorAll('#batchOut tr.click').forEach(r=>r.addEventListener('click',()=>selEp(+r.dataset.ep)));
+  if(BATCH.length) selEp(0);
+}
+
+$('btnCsv').addEventListener('click',()=>{
+  const head=['episodio','entrada','precio','precio30_pct'].concat(...CFGS.map(c=>[c.name+'_pnl30',c.name+'_pnl60',c.name+'_liq_dia',c.name+'_salida_dia']));
+  const lines=[head.join(',')];
+  BATCH.forEach(b=>{
+    const row=[iso(b.C[0].t),iso(b.C[0].t),nf(b.C[0].o,4),b.per[0]&&b.per[0].price30!==null?b.per[0].price30:''];
+    CFGS.forEach((c,ci)=>{ const r=b.per[ci];
+      row.push(r?(r.pnl30??''):'', r?(r.pnl60??''):'', r&&r.liqDay!==null?r.liqDay:'', r&&r.exDay!==null?r.exDay+(r.exUp?'(arriba)':'(abajo)'):''); });
+    lines.push(row.join(','));
+  });
+  const blob=new Blob([lines.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='grid-lab.csv'; a.click();
+});
+
+/* ================= pruebas de control ================= */
+function synthOsc(n=1501){ const out=[]; let t=Date.UTC(2026,0,1);
+  for(let i=0;i<n;i++){ const p=452+12*Math.sin(i/5); const o=452+12*Math.sin((i-1)/5);
+    out.push({t:t+i*36e5,o,c:p,h:Math.max(o,p)+0.2,l:Math.min(o,p)-0.2}); } return out; }
+function synthWalk(n=1500,seed=7){ const rnd=mulberry32(seed);
+  const g=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const out=[]; let t=Date.UTC(2026,0,1), p=452;
+  for(let i=0;i<n;i++){ const o=p; p=p*(1+g()*0.004); const w=Math.abs(g())*0.0015*p;
+    out.push({t:t+i*36e5,o,c:p,h:Math.max(o,p)+w,l:Math.min(o,p)-w}); } return out; }
+function synthCrash(){ const out=[]; let t=Date.UTC(2026,0,1), p=452;
+  for(let i=0;i<1400;i++){ const o=p;
+    if(i<200) p=p*(1+0.002*Math.sin(i/4));
+    else if(i<320) p=p*(1-0.0075);
+    else p=p*(1+0.0004*Math.sin(i/6));
+    const w=Math.abs(0.0015*p);
+    out.push({t:t+i*36e5,o,c:p,h:Math.max(o,p)+w,l:Math.min(o,p)-w}); } return out; }
+
+function baseTestP(over={}){ return { lo:405, hi:520, N:23, mode:'neutral', leverage:3, margin:200, sizing:'equal',
+  closeOnExit:false, maker:0.0002, taker:0.0005, mmr:0.01, itv:'1h', snapDays:[30,60], keepDetail:false, audit:false, ...over }; }
+
+function runControlTests(){
+  const out=[];
+  const add=(name,ok,detail)=>out.push({name,ok,detail});
+  // 1. oscilación
+  const osc=synthOsc();
+  const r1=simulate(osc,baseTestP({keepDetail:true}));
+  add('Oscilación: el grid neutro a 3x gana', r1.pnl30>0 && r1.pnl60>0 && r1.pairs>0 && r1.liqDay===null,
+    `P&L 30d ${nf(r1.pnl30,1)} · 60d ${nf(r1.pnl60,1)} · ${r1.pairs} pares · liquidación: ${r1.liqDay===null?'no':'SÍ (⚠)'}`);
+  // 2. contabilidad
+  const walk=synthWalk();
+  const r2=simulate(walk,baseTestP({audit:true,keepDetail:true}));
+  add('Contabilidad: patrimonio = P&L realizado + abierto + base', r2.auditMax<1e-6, `desviación máxima ${r2.auditMax.toExponential(2)}`);
+  // 3. crash: 3x sobrevive, 12x no
+  const cr=synthCrash();
+  const r3a=simulate(cr,baseTestP({leverage:3, lo:405, hi:520}));
+  const r3b=simulate(cr,baseTestP({leverage:12, lo:405, hi:520}));
+  add('Crash sintético: 3x sobrevive', r3a.liqDay===null, `sin liquidación · peor patrimonio ${nf(r3a.minEq,0)}%`);
+  add('Crash sintético: 12x se liquida', r3b.liqDay!==null && r3b.liqDay<15, `liquidación el día ${r3b.liqDay??'—'}`);
+  // 4. determinismo
+  const r4a=simulate(walk,baseTestP({leverage:5})), r4b=simulate(walk,baseTestP({leverage:5}));
+  add('Determinismo: mismas entradas → mismo resultado', JSON.stringify({...r4a,eq:0,trades:0})===JSON.stringify({...r4b,eq:0,trades:0}),
+    `P&L final idéntico: ${nf(r4a.pnlEnd,4)} = ${nf(r4b.pnlEnd,4)}`);
+  // 5. largo = neutro + base (con valores exactos, sin redondeo)
+  const rl=simulate(osc,baseTestP({mode:'long',keepDetail:true})), rn=simulate(osc,baseTestP({mode:'neutral',keepDetail:true}));
+  const P0t=osc[0].o, Pend=osc[osc.length-1].c;
+  const difReal = rl.eq[rl.eq.length-1] - rn.eq[rn.eq.length-1];
+  const esperado = rl.base*rn.q*(Pend-P0t) - rl.base*rn.q*P0t*0.0005;
+  add('Modo largo = grid neutro + posición base', Math.abs(difReal-esperado)<1e-6,
+    `diferencia ${nf(difReal-esperado,10)} (tolerancia 1e-6)`);
+  // 6. corto = neutro + base corta
+  const rs=simulate(osc,baseTestP({mode:'short',keepDetail:true}));
+  const difS=rs.eq[rs.eq.length-1]-rn.eq[rn.eq.length-1];
+  const esperadoS=rs.base*rn.q*(Pend-P0t)-Math.abs(rs.base)*rn.q*P0t*0.0005;
+  add('Modo corto = grid neutro + posición base corta', Math.abs(difS-esperadoS)<1e-6,
+    `diferencia ${nf(difS-esperadoS,10)} (tolerancia 1e-6)`);
+  // 7. proyección determinista
+  const prj1=project(452,alignedRets(synthWalk(800,3),synthWalk(800,4)),{beta:1,days:4,paths:500,seed:7,volDays:7,volScale:true});
+  const prj2=project(452,alignedRets(synthWalk(800,3),synthWalk(800,4)),{beta:1,days:4,paths:500,seed:7,volDays:7,volScale:true});
+  add('Proyección determinista (misma semilla → mismas bandas)', JSON.stringify(prj1.bands)===JSON.stringify(prj2.bands), 'bandas idénticas con semilla fija');
+  // 8. recorrido simple: beneficio exacto = pares × paso × q
+  const simple=[{t:0,o:452,c:434.5,h:452.5,l:434},{t:1,o:434.5,c:451.5,h:452,l:434}];
+  const rt=simulate(simple,baseTestP({N:23}));
+  add('Mecánica: compras/ventas en los niveles cruzados, beneficio = pares × paso × q', Math.abs(rt.realized - rt.pairs*rt.q*5)<0.006 && rt.pairs===3,
+    `pares ${rt.pairs} · beneficio ${nf(rt.realized,4)} ≈ ${rt.pairs}×${nf(rt.q*5,4)} USDT (3 compras al caer: 445/440/435, 3 ventas al subir; dif. por redondeo a 2 decimales)`);
+  return out;
+}
+$('runTests').addEventListener('click',()=>{
+  const rows=runControlTests();
+  $('testOut').innerHTML=`<table><thead><tr><th>Prueba</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'pos':'neg'}">${r.ok?'✔ correcta':'✘ falla'}</td><td class="muted" style="text-align:left">${r.detail}</td></tr>`).join('')+
+    `</tbody></table><div class="small" style="margin-top:8px">Si todas pasan, el motor reproduce la lógica validada del 12/12/2026. El código está a la vista (Ctrl+U): solo JavaScript, sin IA.</div>`;
+});
+
+/* ================= proyección ================= */
+function pctile(a,p){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y); const i=(s.length-1)*p, lo=Math.floor(i), hi=Math.ceil(i); return s[lo]+(s[hi]-s[lo])*(i-lo); }
+function alignedRets(bnb,btc){ const map=new Map(); for(let i=1;i<btc.length;i++) map.set(btc[i].t, Math.log(btc[i].c/btc[i-1].c));
+  const out=[]; for(let i=1;i<bnb.length;i++){ const r=map.get(bnb[i].t); if(r!==undefined) out.push([Math.log(bnb[i].c/bnb[i-1].c), r]); } return out; }
+function atr14(rows){ let s=0,n=0; for(let i=Math.max(1,rows.length-14);i<rows.length;i++){ const tr=Math.max(rows[i].h-rows[i].l,Math.abs(rows[i].h-rows[i-1].c),Math.abs(rows[i].l-rows[i-1].c)); s+=tr; n++; } return n?s/n:0; }
+function trendStat(past,days){
+  const n=Math.min(past.length,Math.round(24*days));
+  if(n<24) return {dir:'flat',t:0,driftPct:0};
+  const seg=past.slice(past.length-n);
+  const ys=seg.map((c,i)=>Math.log(c.c));
+  const mx=ys.reduce((s,_,i)=>s+i,0)/n, my=ys.reduce((s,v)=>s+v,0)/n;
+  let sxy=0,sxx=0,sse=0;
+  for(let i=0;i<n;i++){ sxy+=(i-mx)*(ys[i]-my); sxx+=(i-mx)**2; }
+  const b=sxx>0?sxy/sxx:0;
+  for(let i=0;i<n;i++){ const r=ys[i]-(my+b*(i-mx)); sse+=r*r; }
+  const seB=sxx>0?Math.sqrt((sse/Math.max(1,n-2))/sxx):0;
+  const t=seB>0?b/seB:0;
+  return { dir: t>=2?'up':(t<=-2?'down':'flat'), t:+t.toFixed(2), b, driftPct:+((Math.exp(b*24*days)-1)*100).toFixed(1) };
+}
+function estimateBeta(pairs){ const n=pairs.length; if(n<24) return {beta:0,residuals:pairs.map(x=>x[0])};
+  const xs=pairs.map(x=>x[1]), ys=pairs.map(x=>x[0]);
+  const mx=xs.reduce((s,v)=>s+v,0)/n, my=ys.reduce((s,v)=>s+v,0)/n;
+  let sxy=0,sxx=0; for(let i=0;i<n;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)**2; }
+  const beta=sxx>0?sxy/sxx:0; const residuals=[]; let sr=0;
+  for(let i=0;i<n;i++){ const r=ys[i]-beta*xs[i]; residuals.push(r); sr+=r*r; }
+  return { beta, residuals, residStd:Math.sqrt(sr/Math.max(1,n-1)) };
+}
+function project(P0,pairs,p){
+  const btcs=pairs.map(x=>x[1]), resids=pairs.map(x=>x[0]-p.beta*x[1]);
+  const std=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/Math.max(1,a.length-1));};
+  const rN=Math.min(pairs.length,Math.round(24*p.volDays));
+  const sB=p.volScale?Math.min(3,Math.max(0.3,std(btcs.slice(-rN))/(std(btcs)||1))):1;
+  const sR=p.volScale?Math.min(3,Math.max(0.3,std(resids.slice(-rN))/(std(resids)||1))):1;
+  const rnd=mulberry32((p.seed>>>0)||1);
+  const g=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const intH=p.intH||1;
+  const steps=Math.max(1,Math.round(24*p.days/intH)), S=Math.max(100,p.paths);
+  const band=Array.from({length:steps},()=>[]), pMinA=[],pMaxA=[],pEndA=[];
+  for(let s=0;s<S;s++){
+    let x=P0,mn=x,mx=x;
+    for(let k=0;k<steps;k++){
+      const j2=(rnd()*pairs.length)|0;
+      const rb=btcs[j2]*sB, rr=resids[j2]*sR;
+      x*=Math.exp(p.beta*rb+rr);
+      band[k].push(x); if(x<mn)mn=x; if(x>mx)mx=x;
+    }
+    pMinA.push(mn); pMaxA.push(mx); pEndA.push(x);
+  }
+  const bands=band.map(col=>{ const s2=[...col].sort((x,y)=>x-y); const q=p2=>s2[Math.min(s2.length-1,Math.round(p2*(s2.length-1)))];
+    return {p5:q(.05),p25:q(.25),p50:q(.5),p75:q(.75),p95:q(.95)}; });
+  const pMin={p5:pctile(pMinA,.05),p10:pctile(pMinA,.1),p50:pctile(pMinA,.5)};
+  const pMax={p5:pctile(pMaxA,.05),p10:pctile(pMaxA,.1),p50:pctile(pMaxA,.5),p90:pctile(pMaxA,.9),p95:pctile(pMaxA,.95)};
+  const end={p5:pctile(pEndA,.05),p25:pctile(pEndA,.25),p50:pctile(pEndA,.5),p75:pctile(pEndA,.75),p95:pctile(pEndA,.95)};
+  const probAbove=pEndA.filter(x=>x>P0).length/pEndA.length;
+  function probRange(lo,hi){ let sR=0,dn=0,up=0;
+    for(let i=0;i<pMinA.length;i++){ if(pMaxA[i]>hi) up++; else if(pMinA[i]<lo) dn++; else sR++; }
+    return {stays:sR/pMinA.length, down:dn/pMinA.length, up:up/pMinA.length}; }
+  return {P0,steps,S,bands,pMin,pMax,end,probAbove,probRange};
+}
+function liqBounds(P0,lo,hi,N,L,sizing,M,fee,taker,mmr,mode){
+  const step=(hi-lo)/N, levels=Array.from({length:N+1},(_,i)=>lo+i*step);
+  const buys=levels.filter(x=>x<P0), sells=levels.filter(x=>x>P0);
+  const q=sizing==='side'?(M*L)/(Math.max(buys.length,1)*P0):(sizing==='binance'?(M*L)/(2*N*P0):(M*L)/(N*P0));
+  const sumB=buys.reduce((s,x)=>s+x,0), sumS=sells.reduce((s,x)=>s+x,0);
+  let lb,avgB,fb;
+  if(mode==='long'){ lb=q*N; avgB=(N-buys.length)*P0/N + sumB/N; fb=(N-buys.length)*q*P0*taker + q*sumB*fee; }
+  else { lb=q*buys.length; avgB=sumB/Math.max(buys.length,1); fb=q*sumB*fee; }
+  let ls,avgS,fs;
+  if(mode==='short'){ ls=q*N; avgS=(N-sells.length)*P0/N + sumS/N; fs=(N-sells.length)*q*P0*taker + q*sumS*fee; }
+  else { ls=q*sells.length; avgS=sumS/Math.max(sells.length,1); fs=q*sumS*fee; }
+  return { liqLong: lb>0 ? (lb*avgB - M + fb)/(lb*(1-mmr)) : -Infinity,
+           liqShort: ls>0 ? (ls*avgS + M - fs)/(ls*(1+mmr)) : Infinity };
+}
+function recommend(proj,p){
+  const lo=proj.pMin.p10, hi=proj.pMax.p90;
+  const probs=proj.probRange(lo,hi);
+  let mode = proj.probAbove>=0.55?'long':(proj.probAbove<=0.45?'short':'neutral');
+  if(p.regFilter==='long') mode='long';
+  else if(p.reg && p.regFilter && p.regFilter!=='none'){
+    if(p.reg.dir==='up') mode='long';
+    else if(p.reg.dir==='down') mode='short';
+    else if(p.regFilter==='aligned-skip') return {skip:true, reg:p.reg};
+  }
+  let N=p.N, autoN=false;
+  const nAtr=p.atrMul||1.3;
+  if(p.autoN && p.atr>0){
+    const nMax=Math.max(5,Math.min(490,Math.floor(p.margin*(p.levCap||12)/(p.sizing==='binance'?10:5))));
+    N=Math.max(5,Math.min(nMax,Math.round(nAtr*(hi-lo)/p.atr)));
+    autoN=true;
+  }
+  const bounds=L=>liqBounds(proj.P0,lo,hi,N,L,p.sizing,p.margin,p.maker,p.taker,p.mmr,mode);
+  let levL=1,levS=1;
+  for(let L=Math.max(1,Math.floor(p.levCap));L>=1;L--){ if(bounds(L).liqLong<=proj.pMin.p5){ levL=L; break; } }
+  for(let L=Math.max(1,Math.floor(p.levCap));L>=1;L--){ if(bounds(L).liqShort>=proj.pMax.p95){ levS=L; break; } }
+  let leverage = mode==='long'?levL : mode==='short'?levS : Math.min(levL,levS);
+  if(p.levMode==='fixed') leverage=Math.max(1,p.levCap);
+  let conf=null;
+  if(p.levMode==='conf'){
+    const staysScore=Math.max(0,Math.min(1,(probs.stays-0.55)/0.4));
+    const dirScore = p.reg ? Math.max(0,Math.min(1,(Math.abs(p.reg.t)-2)/4)) : Math.max(0,Math.min(1,(Math.abs(proj.probAbove-0.5)-0.05)/0.25));
+    conf=0.6*staysScore+0.4*dirScore;
+    leverage=Math.max(2,Math.min(leverage,Math.round(2+conf*(p.levCap-2))));
+  }
+  return { lo:+lo.toFixed(1), hi:+hi.toFixed(1), mode, leverage, conf, N, autoN, probs, probUp:proj.probAbove, levL, levS, reg:p.reg||null };
+}
+function projParams(){ return {
+  itv:$('p_itv').value,
+  intH: $('p_itv').value==='15m'?0.25:($('p_itv').value==='4h'?4:1),
+  days:Math.max(1,Math.min(30,Math.round(+$('p_days').value||4))),
+  look:Math.max(14,Math.round(+$('p_look').value||60)),
+  volDays:Math.max(1,Math.round(+$('p_voldays').value||7)),
+  paths:Math.max(100,Math.min(5000,Math.round(+$('r_paths').value||2000))),
+  seed:Math.round(+$('p_seed').value||20261213)||1,
+  volScale:$('p_volscale').checked,
+  autoN:$('p_auton').checked,
+  levMode:$('p_levmode').value,
+  regFilter:$('p_reg').value,
+  atrmul:+$('p_atrmul').value||1.3,
+  levCap:Math.max(1,Math.min(50,Math.round(+$('r_levcap').value||12))),
+}; }
+function retroParams(){ const itv=$('r_itv').value; return {
+  itv,
+  intH: itv==='15m'?0.25:(itv==='4h'?4:1),
+  days:Math.max(1,Math.min(30,Math.round(+$('r_days').value||4))),
+  look:Math.max(7,Math.round(+$('r_look').value||60)),
+  volDays:Math.max(1,Math.round(+$('r_voldays').value||7)),
+  paths:Math.max(100,Math.min(5000,Math.round(+$('r_paths2').value||2000))),
+  seed:Math.round(+$('r_seed2').value||20261213)||1,
+  volScale:$('r_volscale2').checked,
+  autoN:$('r_auton').checked,
+  levMode:$('r_levmode').value,
+  regFilter:$('r_reg').value,
+  atrmul:+$('r_atrmul').value||1.3,
+  levCap:Math.max(1,Math.min(50,Math.round(+$('r_levcap2').value||12))),
+  margin:Math.max(1,+$('r_margin').value||200),
+  Nfix:Math.max(2,Math.round(+$('r_nfix').value||23)),
+  sizing:$('r_sizing').value,
+  maker:(+$('r_maker2').value||0.018)/100,
+  taker:(+$('r_taker2').value||0.045)/100,
+  mmr:(+$('r_mmr2').value||1)/100,
+  close:$('r_close2').checked,
+  sl:Math.max(0,Math.min(95,(+$('r_sl').value||0))/100),
+  tp:Math.max(0,Math.min(500,(+$('r_tp').value||0))/100)
+}; }async function ensureBig(sym,itv,fromMs){
+  const key='big|'+sym+'|'+itv+'|'+fromMs;
+  if(state.hourly.has(key)) return state.hourly.get(key);
+  const C=await fetchRange(sym,itv,fromMs,Date.now(),120000);
+  state.hourly.set(key,C); return C;
+}
+async function fetchFunding(sym,startMs,endMs){
+  if(state.demo) return [];
+  const key='fund|'+sym+'|'+startMs;
+  if(state.hourly.has(key)) return state.hourly.get(key);
+  let out=[],cur=startMs;
+  while(cur<=endMs){
+    const a=await api('/fapi/v1/fundingRate?symbol='+sym+'&startTime='+cur+'&limit=1000');
+    if(!Array.isArray(a)||!a.length) break;
+    let cut=false;
+    for(const f of a){ const tt=+f.fundingTime; if(tt>endMs){cut=true;break;} out.push({t:tt,r:+f.fundingRate}); }
+    if(cut) break;
+    const last=+a[a.length-1].fundingTime;
+    if(a.length<1000) break;
+    cur=last+1;
+  }
+  state.hourly.set(key,out); return out;
+}
+function sliceByTime(C,t0,t1){ let lo=0,hi=C.length; while(lo<hi){const m=(lo+hi)>>1; if(C[m].t<t0)lo=m+1; else hi=m;} const i0=lo;
+  lo=i0; hi=C.length; while(lo<hi){const m=(lo+hi)>>1; if(C[m].t<=t1)lo=m+1; else hi=m;} return C.slice(i0,lo); }
+function drawFan(cv,proj,t0,fwd,extraH,intMs,ctxData){
+  const step=intMs||36e5;
+  const line=k=>[{x:t0,y:proj.P0}].concat(proj.bands.map((b,i)=>({x:t0+(i+1)*step,y:b[k]})));
+  const series=[{label:'mediana proyectada',color:'#4f8cff',data:line('p50')}];
+  if(fwd&&fwd.length) series.push({label:'precio real',color:'#f0a04b',data:[{x:t0,y:fwd[0].o}].concat(fwd.map(c=>({x:c.t+step,y:c.c})))});
+  if(ctxData&&ctxData.length) series.push({label:'precio previo (contexto)',color:'#7d8797',width:1,data:ctxData.map(c=>({x:c.t+step,y:c.c}))});
+  Chart(cv).draw({
+    fills:[{upper:line('p95'),lower:line('p5'),color:'rgba(79,140,255,.10)'},{upper:line('p75'),lower:line('p25'),color:'rgba(79,140,255,.22)'}],
+    series,
+    hLines:[{y:proj.P0,color:THEME.hline,dash:[2,4],label:'entrada'}].concat(extraH||[]),
+    vLines:[{x:t0,color:THEME.mut}],
+    tipFn:i=>{ if(i===0) return ['inicio '+dmyHM(t0),'entrada: '+nf(proj.P0,2)];
+      const b=proj.bands[Math.min(i-1,proj.bands.length-1)]; const out=[dmyHM(t0+i*step),
+      'P50: '+nf(b.p50,2),'P25–P75: '+nf(b.p25,2)+' – '+nf(b.p75,2),'P5–P95: '+nf(b.p5,2)+' – '+nf(b.p95,2)];
+      if(fwd&&fwd[i-1]) out.push('real: '+nf(fwd[i-1].c,2)); return out; },
+    fmtY:v=>nf(v,0)
+  });
+}
+function projCards(proj,rec,rangeNow,beta,P){
+  const pr=v=>nf(v*100,1)+'%';
+  const kpi=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+  let html='<div class="kpis">';
+  html+=kpi('P(alza al cierre)', pr(rec.probUp));
+  html+=kpi('Rango recomendado', nf(rec.lo,0)+'–'+nf(rec.hi,0));
+  html+=kpi('Modo recomendado', rec.mode==='long'?'Largo':rec.mode==='short'?'Corto':'Neutro');
+  html+=kpi('Apalancamiento recomendado', nf(rec.leverage,0)+'x'+(rec.conf!==null&&rec.conf!==undefined?' <span class="small">(confianza '+nf(rec.conf*100,0)+'%)</span>':''));
+  html+=kpi('Grids recomendados', rec.N+(rec.autoN?' <span class="small">(1,3×rango/ATR)</span>':' <span class="small">(fijo)</span>'));
+  const ordSz=rec.leverage*P.margin/((P.sizing==='binance'?2:1)*rec.N);
+  html+=kpi('Tamaño por orden ≈', `${nf(ordSz,1)} USDT`+(ordSz<5?' <span class="neg">⚠ menor que el mínimo de Binance</span>':''));
+  const stepR=(rec.hi-rec.lo)/rec.N;
+  html+=kpi('Ganancia por ciclo ≈', nf(stepR/proj.P0*100,2)+'%');
+  const lbR=liqBounds(proj.P0,rec.lo,rec.hi,rec.N,rec.leverage,P.sizing,P.margin,P.maker,P.taker,P.mmr,rec.mode);
+  const liqTxt = rec.mode==='long'? nf(lbR.liqLong,1) : rec.mode==='short'? nf(lbR.liqShort,1) : nf(lbR.liqLong,0)+' / '+nf(lbR.liqShort,0);
+  html+=kpi('LiQ estimada', liqTxt+(rec.mode==='neutral'?' <span class="small">(compra/venta)</span>':'')+' <span class="small">— compara con la que muestra Binance</span>');
+  html+=kpi('SL sugerido', `−${nf((P.sl||0.5)*100,0)}% del margen <span class="small">cierra el bot antes de llegar a liquidación; activo en las simulaciones</span>`);
+  html+=kpi('P(se mantiene el rango)', pr(rec.probs.stays));
+  html+=kpi('P(sale por abajo)', pr(rec.probs.down));
+  html+=kpi('P(sale por arriba)', pr(rec.probs.up));
+  html+=kpi('Cierre final P5–P95', nf(proj.end.p5,0)+' – '+nf(proj.end.p95,0));
+  html+=kpi('Beta BNB/BTC (horaria)', nf(beta,2));
+  html+='</div>';
+  html+=`<div class="small">Reglas: rango = P10 de mínimos a P90 de máximos · modo por sesgo del cierre · apalancamiento = el mayor que mantiene la liquidación fuera del escenario P5–P95 del horizonte. <b>Válido para el horizonte proyectado</b>; para plazos mayores usa la pestaña «Crashes históricos» y baja el apalancamiento.</div>`;
+  if(rangeNow) html+=`<div class="small" style="margin-top:4px">Con tu rango actual (${nf(rangeNow.lo,0)}–${nf(rangeNow.hi,0)}): P(se mantiene) ${pr(rangeNow.probs.stays)} · P(sale abajo) ${pr(rangeNow.probs.down)} · P(sale arriba) ${pr(rangeNow.probs.up)}</div>`;
+  return html;
+}
+$('btnProj').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    const P=readParams(); const sym=$('symbol').value.trim().toUpperCase();
+    const pp=projParams(); const nowH=Date.now();
+    setStatus('Cargando velas horarias de '+sym+' y BTC…');
+    const past=await fetchRange(sym,'1h',nowH-pp.look*DAY,nowH,pp.look*24+5);
+    const pastB=await fetchRange('BTCUSDT','1h',nowH-pp.look*DAY,nowH,pp.look*24+5);
+    if(past.length<200||pastB.length<200) throw new Error('datos horarios insuficientes');
+    const pairs=alignedRets(past,pastB);
+    if(pairs.length<200) throw new Error('no se pudieron alinear '+sym+' y BTC');
+    const beta=estimateBeta(pairs);
+    const P0=past[past.length-1].c;
+    const reg=trendStat(past,7);
+    const proj=project(P0,pairs,{beta:beta.beta,days:pp.days,paths:pp.paths,seed:pp.seed,volDays:pp.volDays,volScale:pp.volScale});
+    const rec=recommend(proj,{N:P.N,margin:P.margin,sizing:P.sizing,maker:P.maker,taker:P.taker,mmr:P.mmr,levCap:pp.levCap,autoN:pp.autoN,atr:atr14(past),levMode:pp.levMode,reg,regFilter:pp.regFilter,atrMul:pp.atrmul});
+    if(rec.skip){
+      $('projOut').innerHTML=`<div class="card"><h3>Proyección a ${pp.days} días — sin operación</h3><div class="small">Régimen de los 7 días previos: <b>sin tendencia clara</b> (t=${nf(reg.t,1)}). Con el filtro «alineado y no operar sin tendencia», no se abriría grid. Se muestra la proyección solo informativa.</div><canvas id="c_fan" style="height:300px"></canvas></div>`;
+      drawFan($('c_fan'),proj,nowH,null,[],36e5);
+      setStatus('✔ sin tendencia clara — no se abriría bot');
+      return;
+    }
+    let rangeNow=null;
+    { const lo=P.rmode==='pct'?P0*(1+P.loPct/100):P.lo, hi=P.rmode==='pct'?P0*(1+P.hiPct/100):P.hi;
+      if(hi>lo) rangeNow={lo,hi,probs:proj.probRange(lo,hi)}; }
+    $('projOut').innerHTML=`<div class="card"><h3>Proyección a ${pp.days} días — ${sym} desde ${nf(P0,2)} (${dmyHM(nowH)} UTC)</h3>${projCards(proj,rec,rangeNow,beta.beta,P)}<canvas id="c_fan" style="height:300px"></canvas></div>`;
+    drawFan($('c_fan'),proj,nowH,null,[{y:rec.lo,color:'#f0a04b',dash:[6,4],label:'rango rec.'},{y:rec.hi,color:'#f0a04b',dash:[6,4]}]);
+    setStatus('✔ proyección completada ('+proj.S+' rutas, beta '+nf(beta.beta,2)+')');
+  }catch(e){ showError(e.message); }
+});
+$('btnProjDate').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    const P=readParams(); const sym=$('symbol').value.trim().toUpperCase();
+    const rp=retroParams(); const itv=rp.itv, intMs=INT_MS[itv], cpd=CPD[itv];
+    const v=$('r_date').value; if(!v) throw new Error('elige una fecha de inicio del grid');
+    const t=Date.parse(v+'T00:00:00Z'); if(!t||t>=Date.now()) throw new Error('la fecha debe estar en el pasado');
+    setStatus('Cargando velas '+itv+' de '+sym+' y BTC alrededor del '+v+'…');
+    const needPast=Math.round(rp.look*24/rp.intH), needFwd=Math.round(rp.days*24/rp.intH);
+    const past=await fetchRange(sym,itv,t-rp.look*DAY,t-1,needPast+5);
+    const pastB=await fetchRange('BTCUSDT',itv,t-rp.look*DAY,t-1,needPast+5);
+    const fwd=await fetchRange(sym,itv,t,t+rp.days*DAY,needFwd+5);
+    let fund=null;
+    if(!state.demo){ try{ fund=await fetchFunding(sym,t,t+rp.days*DAY); }catch(e){} }
+    if(past.length<Math.min(100,needPast*0.8)||pastB.length<Math.min(100,needPast*0.8)) throw new Error('sin datos suficientes antes de esa fecha');
+    const pairs=alignedRets(past,pastB);
+    if(pairs.length<Math.min(60,needPast*0.5)) throw new Error('no se pudieron alinear '+sym+' y BTC en '+itv);
+    const beta=estimateBeta(pairs);
+    const P0=past[past.length-1].c;
+    const reg=trendStat(past,7);
+    const proj=project(P0,pairs,{beta:beta.beta,days:rp.days,intH:rp.intH,paths:rp.paths,seed:rp.seed,volDays:rp.volDays,volScale:rp.volScale});
+    const P2=Object.assign({},P,{margin:rp.margin,N:rp.Nfix,sizing:rp.sizing,maker:rp.maker,taker:rp.taker,mmr:rp.mmr,closeOnExit:rp.close,sl:rp.sl,tp:rp.tp});
+    const rec=recommend(proj,{N:P2.N,margin:P2.margin,sizing:P2.sizing,maker:P2.maker,taker:P2.taker,mmr:P2.mmr,levCap:rp.levCap,autoN:rp.autoN,atr:atr14(past),levMode:rp.levMode,reg,regFilter:rp.regFilter,atrMul:rp.atrmul});
+    if(rec.skip){
+      $('retroDateOut').innerHTML=`<div class="card"><h3>Grid iniciado el ${dmy(t)} — sin operación</h3><div class="small">Régimen de los 7 días previos: <b>sin tendencia clara</b> (t=${nf(reg.t,1)}). Con el filtro «alineado y no operar sin tendencia», no se abriría grid.</div></div>`;
+      setStatus('✔ sin tendencia clara el '+dmy(t)+' — no se operaría');
+      return;
+    }
+    const sim=fwd.length>=Math.round(needFwd*0.8)?simulate(fwd,{lo:rec.lo,hi:rec.hi,N:rec.N,mode:rec.mode,leverage:rec.leverage,margin:P2.margin,sizing:P2.sizing,closeOnExit:P2.closeOnExit,maker:P2.maker,taker:P2.taker,mmr:P2.mmr,sl:P2.sl,tp:P2.tp,itv,snapDays:[rp.days],keepDetail:false,audit:false,fund}):null;
+    const aEnd=fwd.length?fwd[fwd.length-1].c:null;
+    const in90=aEnd!==null&&aEnd>=proj.end.p5&&aEnd<=proj.end.p95;
+    const in50=aEnd!==null&&aEnd>=proj.end.p25&&aEnd<=proj.end.p75;
+    const kpi=(l,v2)=>`<div class="kpi"><span>${l}</span><b>${v2}</b></div>`;
+    let html=`<div class="card"><h3>Grid iniciado el ${dmy(t)} — proyección vs. realidad</h3>`;
+    html+=`<div class="small">El script usó ${rp.look} días anteriores en velas de ${itv} (beta BNB/BTC ${nf(beta.beta,2)}; régimen 7d: <b>${reg.dir==='up'?'alcista':reg.dir==='down'?'bajista':'sin tendencia'}</b>, t=${nf(reg.t,1)}) y recomendó: <b>${rec.mode==='long'?'largo':rec.mode==='short'?'corto':'neutro'} ${rec.leverage}x</b>, rango ${nf(rec.lo,1)}–${nf(rec.hi,1)}, ${rec.N} grids, margen ${nf(P2.margin,0)} USDT.</div>`;
+    html+=projCards(proj,rec,null,beta.beta,P2);
+    html+=`<canvas id="c_fand" style="height:300px"></canvas>`;
+    if(sim){
+      html+=`<div class="kpis" style="margin-top:10px">`;
+      html+=kpi('P&L del bot recomendado', `<span class="${pctCls(sim.pnlEnd)}">${(sim.pnlEnd>0?'+':'')+nf(sim.pnlEnd,1)}</span> <span class="small">${(sim.pnlEnd>0?'+':'')+nf(sim.pnlEnd/P.margin*100,1)}% del margen</span>`);
+      html+=kpi('Movimiento real del precio', `<span class="${pctCls((aEnd/P0-1)*100)}">${((aEnd/P0-1)*100>0?'+':'')+nf((aEnd/P0-1)*100,1)}%</span>`);
+      html+=kpi('Peor patrimonio del bot', nf(sim.minEq,1)+'%');
+      const finS = sim.endReason==='liq'?'<span class="neg">liquidación d'+nf(sim.liqDay,1)+'</span>' : sim.endReason==='sl'?'<span class="neg">SL d'+nf(sim.slDay,1)+'</span>' : sim.endReason==='tp'?'<span class="pos">TP d'+nf(sim.tpDay,1)+'</span>' : sim.endReason==='salida'?'salida d'+nf(sim.exDay,1)+(sim.exUp?'↑':'↓') : 'horizonte '+rp.days+'d';
+      html+=kpi('Fin del bot', finS);
+      html+=kpi('Liquidación', sim.liqDay!==null?`<span class="neg">día ${nf(sim.liqDay,1)}</span>`:'no');
+      html+=kpi('Cierre real vs proyección', (in90?'dentro de P5–P95':(in50?'dentro de P25–P75':'<span class="neg">fuera de bandas</span>'))+` <span class="small">real ${nf(aEnd,1)} · P50 ${nf(proj.end.p50,1)}</span>`);
+      html+=`</div>`;
+    } else html+=`<div class="small" style="margin-top:8px">Sin datos posteriores suficientes a esa fecha para comparar el resultado.</div>`;
+    html+='</div>';
+    $('retroDateOut').innerHTML=html;
+    const ctxN=Math.round(48/rp.intH);
+    drawFan($('c_fand'),proj,t,fwd.length?fwd:null,[{y:rec.lo,color:'#f0a04b',dash:[6,4],label:'rango rec.'},{y:rec.hi,color:'#f0a04b',dash:[6,4]}],intMs,past.slice(-ctxN));
+    setStatus('✔ retro-prueba del '+dmy(t)+' completada');
+  }catch(e){ showError(e.message); }
+});
+$('projDailyBtn').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    const P=readParams(); const sym=$('symbol').value.trim().toUpperCase();
+    const pp=projParams();
+    const K=Math.max(5,Math.min(200,Math.round(+$('proj_k').value||30)));
+    const hor=pp.days, cpd=Math.round(24/pp.intH);
+    let nowH=Date.now(); nowH-=nowH%INT_MS[pp.itv];
+    const from=nowH-K*DAY-pp.look*DAY;
+    setStatus('Retro-proyección diaria: descargando velas de '+sym+' y BTC…');
+    setStatus('Cargando velas de '+sym+' y BTC…');
+    const d=await labAssetData(sym, from, nowH);
+    if(d.H.length<Math.round(pp.look*cpd*0.8)) throw new Error('sin datos suficientes para el lookback');
+    const pre=labPre(d.H,d.B,d.F);
+    setStatus('Precomputando…');
+    const bnbT=pre.bnbT;
+    const H=d.H;
+    const rows=[];
+    for(let j=K;j>=1;j--){
+      const t=nowH-j*DAY;
+      const i0=lbIdx(bnbT,t);
+      if(i0<180) continue;
+      const C=H.slice(i0, Math.min(i0+hor*cpd, H.length));
+      if(C.length<Math.round(hor*cpd*0.8)) continue;
+      const past=H.slice(Math.max(0,i0-pp.look*cpd), i0);
+      const p0=lbIdx(pre.pairT,t-pp.look*DAY), p1=lbIdx(pre.pairT,t);
+      const pw=pre.pairs.slice(p0,p1);
+      if(pw.length<200) continue;
+      const beta=estimateBeta(pw);
+      const P0=past[past.length-1].c;
+      const proj=project(P0,pw,{beta:beta.beta,days:hor,intH:pp.intH,paths:pp.paths,seed:pp.seed,volDays:pp.volDays,volScale:pp.volScale});
+      const rec=recommend(proj,{N:P.N,margin:P.margin,sizing:P.sizing,maker:P.maker,taker:P.taker,mmr:P.mmr,levCap:+$('r_levcap').value||2,autoN:pp.autoN,atr:atr14(past),levMode:pp.levMode,regFilter:pp.regFilter,atrMul:pp.atrmul});
+      if(rec.skip) continue;
+      const f0=lbIdx(pre.fundT,t), f1=lbIdx(pre.fundT,t+hor*DAY);
+      const fW=pre.fund.slice(f0,f1);
+      let sim;
+      try{ sim=simulate(C,{lo:rec.lo,hi:rec.hi,N:rec.N,mode:rec.mode,leverage:rec.leverage,margin:P.margin,sizing:P.sizing,closeOnExit:P.closeOnExit,maker:P.maker,taker:P.taker,mmr:P.mmr,itv:P.itv,snapDays:[hor],keepDetail:false,audit:false,fund:fW,sl:P.sl,tp:P.tp}); }
+      catch(e){ console.error('DAILY-SKIP t='+t+' i0='+i0+' Hlen='+H.length+' Clen='+C.length+' | '+(e.stack||e.message||e).split('\n')[1]); continue; }
+      const aEnd=C[C.length-1].c;
+      const in90=aEnd>=proj.end.p5&&aEnd<=proj.end.p95, in50=aEnd>=proj.end.p25&&aEnd<=proj.end.p75;
+      const dirHit=Math.sign(proj.end.p50-P0)===Math.sign(aEnd-P0);
+      const held=C.every(c=>c.c>=rec.lo&&c.c<=rec.hi);
+      rows.push({t,P0,aEnd,lo:rec.lo,hi:rec.hi,mode:rec.mode,lev:rec.leverage,in90,in50,dirHit,held,
+        dev:+((aEnd/proj.end.p50-1)*100).toFixed(1),pnl:sim.pnlEnd,fin:sim.endReason,slF:sim.slDay!==null,exF:sim.exIdx>=0&&P.closeOnExit});
+    }
+    if(!rows.length) throw new Error('sin ventanas válidas');
+    const n=rows.length;
+    const pr=v=>nf(v*100,0)+'%';
+    const kpi=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+    const in90n=rows.filter(r=>r.in90).length, in50n=rows.filter(r=>r.in50).length, heldn=rows.filter(r=>r.held).length, dirn=rows.filter(r=>r.dirHit).length;
+    const medDev=med(rows.map(r=>r.dev)), pnl=rows.map(r=>r.pnl), sum=pnl.reduce((s,v)=>s+v,0), mean=sum/n;
+    const fSl=rows.filter(r=>r.fin==='sl').length, fLiq=rows.filter(r=>r.fin==='liq').length, fEx=rows.filter(r=>r.fin==='salida').length, fH=n-fSl-fEx-fLiq;
+    let html=`<div class="card"><h3>Retro-proyección diaria — ${n} días de ${hor} (${sym}, velas ${P.itv}, margen ${nf(P.margin,0)} USDT, config. de arriba)</h3>`;
+    html+=`<div class="${pctCls(mean)}" style="font-size:14px;margin-bottom:10px"><b>Veredicto:</b> cierres reales dentro de P5–P95 en el ${pr(in90n/n)} (ideal ≈90%) · dentro de P25–P75 en el ${pr(in50n/n)} (ideal ≈50%) · el precio aguantó el rango recomendado en el ${pr(heldn/n)} · la dirección de la mediana acertó en el ${pr(dirn/n)} · el bot acumuló <b>${(sum>0?'+':'')+nf(sum,1)} USDT</b> (media ${(mean>0?'+':'')+nf(mean,2)} por semana).</div>`;
+    html+=`<div class="kpis">`;
+    html+=kpi('Cierres en P5–P95', `${pr(in90n/n)} <span class="small">(ideal ≈90%)</span>`);
+    html+=kpi('Cierres en P25–P75', `${pr(in50n/n)} <span class="small">(ideal ≈50%)</span>`);
+    html+=kpi('Rango aguantó', pr(heldn/n));
+    html+=kpi('Dirección acertada', pr(dirn/n));
+    html+=kpi('Desviación mediana (real vs P50)', nf(medDev,1)+'%');
+    html+=kpi('P&L del bot', `${(sum>0?'+':'')+nf(sum,1)} USDT <span class="small">(media ${(mean>0?'+':'')+nf(mean,2)})</span>`);
+    html+=kpi('Fines', `SL ${pr(fSl/n)} · salida ${pr(fEx/n)} · horizonte ${pr(fH/n)} · liq ${pr(fLiq/n)}`);
+    html+=`</div><div class="scroll"><table><thead><tr><th>Proyección hecha el</th><th>Precio</th><th>Modo</th><th>Lev</th><th>P50 a ${hor}d</th><th>Real a ${hor}d</th><th>Desv.</th><th>Bandas</th><th>Rango aguantó</th><th>Dir.</th><th>P&L bot</th><th>Fin</th></tr></thead><tbody>`;
+    rows.forEach(r=>{
+      html+=`<tr><td>${dmy(r.t)}</td><td>${nf(r.P0,0)}</td><td>${r.mode==='long'?'largo':(r.mode==='short'?'corto':'neutro')}</td><td>${r.lev}x</td><td>—</td><td>${nf(r.aEnd,0)}</td><td>${(r.dev>0?'+':'')+nf(r.dev,1)}%</td><td>${r.in90?'P90':(r.in50?'P50':'fuera')}</td><td>${r.held?'sí':'no'}</td><td>${r.dirHit?'✔':'✘'}</td><td class="${pctCls(r.pnl)}">${(r.pnl>0?'+':'')+nf(r.pnl,1)}</td><td>${r.fin}</td></tr>`;
+    });
+    html+='</tbody></table></div></div>';
+    setStatus('Renderizando…');
+    $('projDailyOut').innerHTML=html;
+    setStatus('✔ retro-proyección diaria: '+n+' días');  }catch(e){ showError(e.message+(e.stack?' | '+(e.stack.split('\n')[1]||'').trim().slice(0,150):'')); }
+});
+$('btnRetro').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    const P=readParams(); const sym=$('symbol').value.trim().toUpperCase();
+    const rp=retroParams(); const itv=rp.itv, intMs=INT_MS[itv], cpd=CPD[itv];
+    const stepD=Math.max(1,Math.round(+$('r_step').value||7));
+    const W=Math.max(5,Math.min(120,Math.round(+$('r_win').value||52)));
+    setStatus('Descargando velas '+itv+' de '+sym+' y BTC (~'+Math.round(rp.look+rp.days+(W-1)*stepD)+' días)…');
+    const spanStart=Date.now()-(rp.look+rp.days+(W-1)*stepD)*DAY;
+    const bnb=await ensureBig(sym,itv,spanStart), btc=await ensureBig('BTCUSDT',itv,spanStart);
+    if(bnb.length<100||btc.length<100) throw new Error('datos insuficientes en '+itv);
+    const fundAll = state.demo ? [] : await fetchFunding(sym,spanStart,Date.now()).catch(()=>[]);
+    const P2=Object.assign({},P,{margin:rp.margin,N:rp.Nfix,sizing:rp.sizing,maker:rp.maker,taker:rp.taker,mmr:rp.mmr,closeOnExit:rp.close,sl:rp.sl,tp:rp.tp});
+    const rows=[];
+    let times=[];
+    if($('r_rand').checked){
+      const rndR=mulberry32(rp.seed>>>0);
+      const span=Math.max(DAY,Date.now()-(rp.look+rp.days)*DAY-spanStart);
+      for(let j=0;j<W;j++) times.push(spanStart+rp.look*DAY+rndR()*span);
+      times.sort((a,b)=>a-b);
+    } else { for(let j=0;j<W;j++) times.push(spanStart+rp.look*DAY+j*stepD*DAY); }
+    for(const t0r of times){
+      const t=t0r;
+      if(t+rp.days*DAY>Date.now()) break;
+      const past=sliceByTime(bnb,t-rp.look*DAY,t-1), pastB=sliceByTime(btc,t-rp.look*DAY,t-1);
+      const fwd=sliceByTime(bnb,t,t+rp.days*DAY);
+      if(past.length<Math.round(rp.look*cpd*0.8)||fwd.length<Math.round(rp.days*cpd*0.8)) continue;
+      const pairs=alignedRets(past,pastB);
+      if(pairs.length<50) continue;
+      const beta=estimateBeta(pairs);
+      const P0=past[past.length-1].c;
+      const reg=trendStat(past,7);
+      const proj=project(P0,pairs,{beta:beta.beta,days:rp.days,intH:rp.intH,paths:rp.paths,seed:rp.seed,volDays:rp.volDays,volScale:rp.volScale});
+      const rec=recommend(proj,{N:P2.N,margin:P2.margin,sizing:P2.sizing,maker:P2.maker,taker:P2.taker,mmr:P2.mmr,levCap:rp.levCap,autoN:rp.autoN,atr:atr14(past),levMode:rp.levMode,reg,regFilter:rp.regFilter,atrMul:rp.atrmul});
+      if(rec.skip){ rows.push({t,skipped:true,reg,close:P2.close}); setStatus('Retro-prueba… '+rows.length+' ventanas'); continue; }
+      const fW=fundAll.filter(f=>f.t>=t&&f.t<t+rp.days*DAY);
+      const sim=simulate(fwd,{lo:rec.lo,hi:rec.hi,N:rec.N,mode:rec.mode,leverage:rec.leverage,margin:P2.margin,sizing:P2.sizing,closeOnExit:P2.closeOnExit,maker:P2.maker,taker:P2.taker,mmr:P2.mmr,sl:P2.sl,tp:P2.tp,itv,snapDays:[rp.days],keepDetail:false,audit:false,fund:fW});
+      const aEnd=fwd[fwd.length-1].c;
+      const in90=aEnd>=proj.end.p5&&aEnd<=proj.end.p95, in50=aEnd>=proj.end.p25&&aEnd<=proj.end.p75;
+      let cross=null; for(let k=0;k<Math.min(fwd.length,proj.steps);k++){ const c=fwd[k].c; if(c<proj.bands[k].p5||c>proj.bands[k].p95){ cross=k; break; } }
+      rows.push({t,rec,proj,sim,fwd,P0,aEnd,ret4:(aEnd/P0-1)*100,in90,in50,cross,close:P2.close});
+      setStatus('Retro-prueba… '+rows.length+' ventanas');
+    }
+    renderRetro(rows,P2,rp.days,itv);
+    setStatus('✔ retro-prueba: '+rows.length+' ventanas');
+  }catch(e){ showError(e.message); }
+});
+function renderRetro(rows,P,horD,itv){
+  const out=$('retroOut');
+  if(!rows.length){ out.innerHTML='<div class="small">Sin ventanas con datos suficientes.</div>'; return; }
+  const pr=v=>nf(v*100,0)+'%';
+  const kpi=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+  const n=rows.length;
+  const T=rows.filter(r=>!r.skipped);
+  const nSk=n-T.length;
+  const in90=T.filter(r=>r.in90).length, in50=T.filter(r=>r.in50).length;
+  const held=T.filter(r=>r.sim.exDay===null).length;
+  const prof=T.filter(r=>r.sim.pnlEnd>0).length;
+  const liqs=T.filter(r=>r.sim.liqDay!==null).length;
+  const medPnl=med(T.map(r=>r.sim.pnlEnd)), medRet=med(T.map(r=>r.ret4));
+  const modes={}; T.forEach(r=>{ modes[r.rec.mode]=(modes[r.rec.mode]||0)+1; });
+  let html=`<div class="card"><h3>Retro-prueba: ${n} ventanas de ${horD} días (velas ${itv}, margen ${nf(P.margin,0)} USDT${nSk?`, ${nSk} sin operación`:''})</h3><div class="kpis">`;
+  html+=kpi('Cierre real en P5–P95', `${pr(in90/n)} <span class="small">(ideal ≈90%)</span>`);
+  html+=kpi('Cierre real en P25–P75', `${pr(in50/n)} <span class="small">(ideal ≈50%)</span>`);
+  html+=kpi('Rangos que aguantaron', pr(held/n));
+  html+=kpi('Bots con ganancia', pr(prof/n));
+  html+=kpi('Liquidaciones', pr(liqs/n));
+  html+=kpi('Mediana por ventana', `${(medPnl>0?'+':'')+nf(medPnl,1)} USDT <span class="small">(${(medPnl>0?'+':'')+nf(medPnl/P.margin*100,1)}%)</span>`);
+  html+=kpi('Modos recomendados', Object.keys(modes).map(m=>(m==='long'?'largo':m==='short'?'corto':'neutro')+'×'+modes[m]).join(' · ')||'—');
+  html+=kpi('Movimiento real mediano', `${(medRet>0?'+':'')+nf(medRet,1)}%`);
+  html+=kpi('N recomendado (mediana)', med(T.map(r=>r.rec.N)));
+  html+='</div>';
+  html+=`<div class="scroll"><table><thead><tr><th>Proyección hecha el</th><th>Precio</th><th>Modo</th><th>Lev</th><th>Grids</th><th>Rango rec.</th><th>P(alza)</th><th>P&L bot</th><th>Fin</th><th>Calib.</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    if(r.skipped){ html+=`<tr class="muted"><td>${dmy(r.t)}</td><td>${nf(r.P0,0)}</td><td colspan="8" style="text-align:left">sin tendencia clara (t=${nf((r.reg||{}).t,1)}) — no operó</td></tr>`; return; }
+    const s=r.sim;
+    const fin = s.liqDay!==null ? `<span class="neg">liq d${nf(s.liqDay,1)}</span>` : s.slDay!==null ? `<span class="neg">SL d${nf(s.slDay,1)}</span>` : s.tpDay!==null ? `<span class="pos">TP d${nf(s.tpDay,1)}</span>` : (r.close && s.exDay!==null ? `salida d${nf(s.exDay,1)}${s.exUp?'↑':'↓'}` : (s.exDay!==null? `${horD}d (salió d${nf(s.exDay,1)})` : `${horD}d`));
+    html+=`<tr class="click" data-r="${i}"><td>${dmy(r.t)}</td><td>${nf(r.P0,0)}</td><td>${r.rec.mode==='long'?'largo':r.rec.mode==='short'?'corto':'neutro'}</td><td>${r.rec.leverage}x</td><td>${r.rec.N}</td><td>${nf(r.rec.lo,0)}–${nf(r.rec.hi,0)}</td><td>${nf(r.rec.probUp*100,0)}%</td>
+      <td class="${pctCls(r.sim.pnlEnd)}">${(r.sim.pnlEnd>0?'+':'')+nf(r.sim.pnlEnd,1)}</td>
+      <td>${fin}</td>
+      <td>${r.in90?'P90':(r.in50?'P50':'fuera')}</td></tr>`;
+  });
+  html+='</tbody></table></div><div class="small">Calib.: dónde cayó el cierre real respecto a las bandas proyectadas (P90 = dentro de P5–P95, P50 = dentro de P25–P75). Toca una fila para ver la proyección contra lo que realmente pasó.</div></div>';
+  // consolidado
+  const cum=[0], bh=[0], cal=[];
+  let c90=0, peak=0, dd=0;
+  T.forEach((r,i)=>{ cum.push(cum[i]+r.sim.pnlEnd); bh.push(bh[i]+P.margin*r.ret4/100);
+    if(r.in90) c90++; cal.push(c90/(i+1)*100);
+    peak=Math.max(peak,cum[i+1]); dd=Math.min(dd,cum[i+1]-peak); });
+  const pl=T.map(r=>r.sim.pnlEnd);
+  const cumEnd=cum[cum.length-1], meanWin=cumEnd/n;
+  const worst5=[...pl].sort((a,b)=>a-b).slice(0,5).reduce((s,v)=>s+v,0);
+  const winners=T.filter(r=>r.sim.pnlEnd>0).length;
+  let htmlC=`<div class="card"><h3>Consolidado</h3>`;
+  htmlC+=`<div class="${pctCls(meanWin)}" style="font-size:14px;margin-bottom:10px"><b>Veredicto:</b> en ${n} ventanas operadas de ${horD} días${nSk?` (${nSk} sin tendencia → no operadas)`:''}, el bot recomendado acumuló <b>${(cumEnd>0?'+':'')+nf(cumEnd,1)} USDT</b> (media ${(meanWin>0?'+':'')+nf(meanWin,1)} por ventana) · ganador en ${winners} de ${n} · bandas fiables en el ${nf(cal[cal.length-1],0)}% de los cierres (ideal ≈90%) · las 5 peores ventanas suman ${nf(worst5,1)} USDT.</div>`;
+  htmlC+=`<div class="kpis">`;
+  htmlC+=kpi('Media por ventana', `<span class="${pctCls(meanWin)}">${(meanWin>0?'+':'')+nf(meanWin,1)} USDT</span> <span class="small">lo que de verdad se acumula</span>`);
+  htmlC+=kpi('P&L acumulado', `<span class="${pctCls(cumEnd)}">${(cumEnd>0?'+':'')+nf(cumEnd,1)} USDT</span> <span class="small">${nf(cumEnd/P.margin*100,1)}% del margen</span>`);
+  htmlC+=kpi('Las 5 peores ventanas', `${nf(worst5,1)} USDT <span class="small">${cumEnd!==0?nf(worst5/Math.abs(cumEnd)*100,0):'—'}% del acumulado</span>`);
+  const fSl=T.filter(r=>r.sim.slDay!==null).length, fTp=T.filter(r=>r.sim.tpDay!==null).length, fLiq=T.filter(r=>r.sim.liqDay!==null).length;
+  const fEx=T.filter(r=>r.sim.liqDay===null&&r.sim.slDay===null&&r.sim.tpDay===null&&r.sim.exIdx>=0).length;
+  const fH=n-fSl-fTp-fLiq-fEx;
+  htmlC+=kpi('Fin de los bots', `SL ${pr(fSl/n)} · salida ${pr(fEx/n)} · horizonte ${pr(fH/n)} · liq ${pr(fLiq/n)}`);
+  htmlC+=kpi('Pérdida máxima observada', `<span class="neg">${nf(Math.min(...pl),1)} USDT</span>${P.sl>0?` <span class="small">(SL −${nf(P.sl*100,0)}%)</span>`:''}`);
+  htmlC+=kpi('Peor retroceso de la curva', `<span class="neg">${nf(dd,1)} USDT</span>`);
+  htmlC+=kpi('P&L por ventana (P10–P90)', `${nf(pctile(pl,.1),1)} … ${(pctile(pl,.9)>0?'+':'')+nf(pctile(pl,.9),1)} USDT`);
+  htmlC+=kpi('Referencia: comprar y mantener 1x', `${(bh[bh.length-1]>0?'+':'')+nf(bh[bh.length-1],1)} USDT`);
+  htmlC+='</div>';
+  const byMode={};
+  T.forEach(r=>{ (byMode[r.rec.mode]=byMode[r.rec.mode]||[]).push(r); });
+  htmlC+=`<table><thead><tr><th>Modo recomendado</th><th>Casos</th><th>Rango aguantó</th><th>Ganadores</th><th>Media</th><th>Mediana</th><th>Liquidaciones</th><th>Mov. real mediano</th></tr></thead><tbody>`;
+  Object.keys(byMode).forEach(m=>{ const g=byMode[m];
+    const held=g.filter(r=>r.sim.exDay===null).length, prof=g.filter(r=>r.sim.pnlEnd>0).length, liq=g.filter(r=>r.sim.liqDay!==null).length;
+    const mp2=med(g.map(r=>r.sim.pnlEnd)), mr=med(g.map(r=>r.ret4));
+    const mean=g.reduce((s,r)=>s+r.sim.pnlEnd,0)/g.length;
+    const skew = mp2>0 && mean<0;
+    htmlC+=`<tr><td>${m==='long'?'largo':m==='short'?'corto':'neutro'}</td><td>${g.length}</td><td>${pr(held/g.length)}</td><td class="${prof>g.length/2?'pos':''}">${pr(prof/g.length)}</td><td class="${mean<0?'neg':'pos'}">${(mean>0?'+':'')+nf(mean,1)}${skew?' <span class="neg" title="Más de la mitad de las ventanas ganan, pero las pérdidas grandes pesan más: lo que se acumula es la media">⚠</span>':''}</td><td>${(mp2>0?'+':'')+nf(mp2,1)} <span class="small">(${(mp2>0?'+':'')+nf(mp2/P.margin*100,1)}%)</span></td><td class="${liq?'neg':''}">${pr(liq/g.length)}</td><td>${(mr>0?'+':'')+nf(mr,1)}%</td></tr>`;
+  });
+  htmlC+='</tbody></table>';
+  htmlC+=`<canvas id="c_cum" style="height:260px;margin-top:10px"></canvas>`;
+  htmlC+=`<canvas id="c_cal" style="height:220px;margin-top:6px"></canvas>`;
+  htmlC+=`<div class="small">Azul: suma del P&L del bot recomendado ventana a ventana (margen fijo, sin reinvertir). Gris: referencia de comprar y mantener 1x. Verde: fiabilidad acumulada de las bandas (% de cierres reales dentro de P5–P95; estable cerca de 90% = calibración sana).</div>`;
+  htmlC+=`<div class="small neg" style="margin-top:4px">Ojo: la mediana puede ser positiva con mayoría de ganadores y aun así el acumulado negativo — unas pocas pérdidas grandes (liquidación, salida en tendencia) pesan más que muchas ganancias pequeñas. Lo que de verdad se acumula es la <b>media</b> y la <b>curva acumulada</b>, no la mediana.</div></div>`;
+  html+=htmlC;
+  html+=`<div class="card"><h3 id="rtTitle">Proyección vs. realidad</h3><canvas id="c_rf" style="height:300px"></canvas></div>`;
+  out.innerHTML=html;
+  Chart($('c_cum')).draw({
+    series:[
+      {label:'P&L acumulado del bot recomendado',color:'#4f8cff',data:rows.map((r,i)=>({x:r.t,y:cum[i+1]}))},
+      {label:'comprar y mantener 1x',color:'#7d8797',data:rows.map((r,i)=>({x:r.t,y:bh[i+1]}))}
+    ],
+    hLines:[{y:0,color:THEME.hline,dash:[2,4]}],
+    tipFn:i=>[dmy(rows[i].t),'bot acumulado: '+nf(cum[i+1],1)+' USDT','mantener 1x: '+nf(bh[i+1],1)+' USDT'],
+    fmtY:v=>nf(v,0)
+  });
+  Chart($('c_cal')).draw({
+    series:[{label:'fiabilidad de bandas (acumulada)',color:'#2fbf8f',data:rows.map((r,i)=>({x:r.t,y:cal[i]}))}],
+    hLines:[{y:90,color:'#f0a04b',dash:[6,4],label:'ideal ≈90%'}],
+    tipFn:i=>[dmy(rows[i].t),'cierres reales en P5–P95 hasta aquí: '+nf(cal[i],1)+'%'],
+    fmtY:v=>nf(v,0)
+  });
+  const sel=i=>{ const r=rows[i]; if(!r||r.skipped) return;
+    document.querySelectorAll('#retroOut tr.click').forEach(x=>x.classList.toggle('sel',+x.dataset.r===i));
+    $('rtTitle').textContent='Proyección del '+dmy(r.t)+' vs. realidad';
+    drawFan($('c_rf'),r.proj,r.t,r.fwd,[{y:r.rec.lo,color:'#f0a04b',dash:[6,4],label:'rango rec.'},{y:r.rec.hi,color:'#f0a04b',dash:[6,4]}],INT_MS[itv]);
+  };
+  document.querySelectorAll('#retroOut tr.click').forEach(x=>x.addEventListener('click',()=>sel(+x.dataset.r)));
+  sel(0);
+}
+
+/* ================= escáner del top 100 ================= */
+let opScanStopFlag=false;
+$('opScanStop').addEventListener('click',()=>{ opScanStopFlag=true; });
+$('opScan').addEventListener('click', async ()=>{
+  if(LAB.running) return; LAB.running=true; opScanStopFlag=false;
+  $('opScan').disabled=true; $('opScanStop').style.display='';
+  try{
+    readBase();
+    setStatus('Escáner: descargando el top 100 por volumen…');
+    const tick=await api('/fapi/v1/ticker/24hr');
+    const bad=/(USDC|TUSD|FDUSD|DAI|EUR|BUSD|USDP|SUSD|AEUR)/i;
+    const top=tick.filter(t2=>t2.symbol.endsWith('USDT')&&!bad.test(t2.symbol)).sort((a,b)=>+b.quoteVolume-+a.quoteVolume).slice(0,100);
+    const rows=[];
+    for(let i=0;i<top.length;i++){
+      if(opScanStopFlag) break;
+      const sym=top[i].symbol;
+      setStatus('Escáner… '+sym+' ('+(i+1)+'/'+top.length+')');
+      $('opScanProg').style.width=(i/top.length*100)+'%';
+      try{
+        let nowH2=Date.now(); nowH2-=nowH2%3600000;
+        const d=await labAssetData(sym, nowH2-200*DAY, nowH2);
+        if(!d.H||d.H.length<3000){ rows.push({sym,verdict:'🟠 nueva',cls:'warn',price:0,atrPct:0,staysP:0,oos:OOS_MAP[sym]!==undefined?OOS_MAP[sym]:null,volOk:false}); }
+        else{
+          const pre=labPre(d.H,d.B,d.F);
+          const H=d.H, atr=pre.atr, atrM=pre.atrMean30;
+          const atrNow=atr[H.length-1], atrMedia=atrM[H.length-1];
+          const volOk=atrNow>atrMedia;
+          const P0=H[H.length-1].c;
+          const dT=pre.dayT, tEnd=nowH2-7*DAY;
+          const d0=lbIdx(dT,tEnd-180*DAY), d1=lbIdx(dT,tEnd);
+          const sl2=pre.dayMin.slice(d0,d1), sh2=pre.dayMax.slice(d0,d1);
+          const q=(arr,p2)=>{ const s2=[...arr].sort((x,y)=>x-y); return s2[Math.min(s2.length-1,Math.max(0,Math.round(p2*(s2.length-1))))]; };
+          const loF=q(sl2,.10), hiF=q(sh2,.90);
+          const lo=P0*(1+loF), hi=P0*(1+hiF);
+          let stays=0; for(let k2=0;k2<sl2.length;k2++) if(sl2[k2]>=loF&&sh2[k2]<=hiF) stays++;
+          const staysP=stays/Math.max(1,sl2.length);
+          let oos=OOS_MAP[sym]; const isDesign=sym==='BNBUSDT';
+          if(oos===undefined&&isDesign) oos=0.24;
+          let verdict,cls;
+          if(!volOk){ verdict='🔴 no'; cls='neg'; }
+          else if(oos!==undefined&&oos<=0){ verdict='🟠 OOS≈0'; cls='warn'; }
+          else if(staysP<0.55){ verdict='🟠 débil'; cls='warn'; }
+          else if(oos===undefined&&!isDesign){ verdict='🟠 posible'; cls='warn'; }
+          else { verdict='🟢 sí'; cls='pos'; }
+          rows.push({sym,price:P0,verdict,cls,atrPct:+((atrNow/atrMedia)*100).toFixed(0),staysP:+(staysP*100).toFixed(0),oos:oos!==undefined?+oos.toFixed(2):null,isDesign,volOk,lo,hi,N:0});
+        }
+      }catch(e){ rows.push({sym,verdict:'⚠ error',cls:'neg',msg:(e.message||'').slice(0,60)}); }
+      await new Promise(r=>setTimeout(r,60));
+      renderScan(rows,top.length,i+1);
+    }
+    renderScan(rows,top.length,top.length,true);
+    LAB.running=false; $('opScan').disabled=false; $('opScanStop').style.display='none';
+    setStatus('✔ escáner completado');
+  }catch(e){ LAB.running=false; $('opScan').disabled=false; $('opScanStop').style.display='none'; showError(e.message); }
+});
+function renderScan(rows,total,done,final){
+  const order={ '🟢 sí':0,'🟠 posible':1,'🟠 débil':2,'🟠 OOS≈0':3,'🟠 nueva':4,'🔴 no':5,'⚠ error':6 };
+  const sorted=[...rows].sort((a,b)=>{ const oa=order[a.verdict]??9, ob=order[b.verdict]??9; if(oa!==ob) return oa-ob; return (b.staysP||0)-(a.staysP||0); });
+  const kpi=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+  const greens=rows.filter(r=>r.verdict==='🟢 sí').length;
+  const ambers=rows.filter(r=>/🟠/.test(r.verdict)).length;
+  const reds=rows.filter(r=>/🔴/.test(r.verdict)).length;
+  let html=`<div class="kpis">${kpi('🟢 abrir', greens)}${kpi('🟠 cautela', ambers)}${kpi('🔴 no', reds)}${kpi('Analizados', done+' / '+total)}</div>`;
+  html+=`<div class="scroll"><table><thead><tr><th>Moneda</th><th>Precio</th><th>Vol. (vs media 30d)</th><th>P(se mantiene)</th><th>OOS</th><th>Veredicto</th><th></th></tr></thead><tbody>`;
+  sorted.forEach(r=>{
+    let extra='';
+    if(r.verdict==='⚠ error') extra=`<div class="small">${r.msg||''}</div>`;
+    const link=(r.lo!==undefined)?`<button class="mini" onclick="window.open(location.origin+location.pathname+'?sym=${r.sym}')">análisis ↗</button>`:'';
+    html+=`<tr><td><b>${r.sym}</b></td><td>${r.price?nf(r.price,2):'—'}</td><td>${r.atrPct?r.atrPct+'%':'—'}</td><td>${r.staysP?r.staysP+'%':'—'}</td><td>${r.oos!==null&&r.oos!==undefined?(r.oos>0?'+':'')+nf(r.oos,2):'—'}</td><td class="${r.cls}"><b>${r.verdict}</b>${extra}</td><td>${link}</td></tr>`;
+  });
+  html+='</tbody></table></div>';
+  $('opScanOut').innerHTML=html;
+}
+/* ================= operar ahora ================= */
+const OOS_MAP={'BTCUSDT':1.56,'ETHUSDT':-0.17,'SOLUSDT':4.78,'LTCUSDT':0.50,'XRPUSDT':0.93};
+$('opRun').addEventListener('click',opRun);
+async function opRun(){
+  try{
+    readBase();
+    let sym=$('op_sym').value.trim().toUpperCase();
+    if(sym && !sym.endsWith('USDT') && !sym.endsWith('USD') && !sym.endsWith('PERP')) sym=sym+'USDT';
+    if(!/^[A-Z0-9]+$/.test(sym)) throw new Error('símbolo inválido');
+    setStatus('Analizando '+sym+'…');
+    let nowH=Date.now(); nowH-=nowH%3600000;
+    const d=await labAssetData(sym, nowH-200*DAY, nowH);
+    if(!d.H||d.H.length<3000) throw new Error('sin datos suficientes de '+sym+' (¿existe el perp en Binance?)');
+    const pre=labPre(d.H,d.B,d.F);
+    const H=d.H, atr=pre.atr, atrM=pre.atrMean30;
+    const atrNow=atr[H.length-1], atrMedia=atrM[H.length-1];
+    const volOk=atrNow>atrMedia;
+    const atrPct=+((atrNow/atrMedia)*100).toFixed(0);
+    const P0=H[H.length-1].c;
+    // distribución del horizonte (7d, trailing 180d)
+    const dT=pre.dayT;
+    const tEnd=nowH-7*DAY;
+    const d0=lbIdx(dT,tEnd-180*DAY), d1=lbIdx(dT,tEnd);
+    const sl2=pre.dayMin.slice(d0,d1), sh2=pre.dayMax.slice(d0,d1);
+    if(sl2.length<60) throw new Error('sin historial suficiente para calibrar el rango');
+    const q=(arr,p2)=>{ const s=[...arr].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.max(0,Math.round(p2*(s.length-1))))]; };
+    const loF=q(sl2,.10), hiF=q(sh2,.90);
+    const lo=P0*(1+loF), hi=P0*(1+hiF);
+    if(hi<=lo) throw new Error('rango degenerado');
+    let stays=0; for(let k=0;k<sl2.length;k++) if(sl2[k]>=loF&&sh2[k]<=hiF) stays++;
+    const staysP=stays/sl2.length;
+    // beta + proyección
+    const p0=lbIdx(pre.pairT,nowH-60*DAY);
+    const pw=pre.pairs.slice(p0,pre.pairs.length);
+    const bt=estimateBeta(pw);
+    const proj=project(P0,pw,{beta:bt.beta,days:7,paths:800,seed:20261213,volDays:7,volScale:true});
+    // tamaño
+    const margin=200, lev=2;
+    const nMax=Math.min(490,Math.floor(margin*lev/10));
+    const N=Math.max(5,Math.min(nMax,Math.round(0.6*(hi-lo)/Math.max(atrNow,1e-9))));
+    const paso=(hi-lo)/N;
+    const oos=OOS_MAP[sym];
+    // veredicto
+    const checks=[];
+    checks.push({ok:volOk, w:2, t:'Volatilidad suficiente', d:'ATR actual '+nf(atrNow,2)+' vs media 30d '+nf(atrMedia,2)+' ('+atrPct+'%). '+(volOk?'El grid vive de la oscilación: con vol alta la expectativa fue −0,23/grid; con vol baja, −2,40.':'El peor escenario de los 49K datos: los grids abiertos con vol baja perdieron ~10× más.')});
+    checks.push({ok:staysP>=0.55, w:1, t:'El rango probablemente se mantiene', d:'P(de mantenerse 7 días) = '+nf(staysP*100,0)+'% según los últimos 180 días. '+(staysP>=0.55?'Suficiente.':'Bajo: lo más probable es que el precio salga del rango antes de tiempo.')});
+    if(oos!==undefined) checks.push({ok:oos>0, w:1, t:'Validación OOS en este activo', d:'El mismo perfil rindió '+(oos>0?'+':'')+nf(oos,2)+' USDT/grid fuera de muestra.'+(oos>0?' Positivo.':'≈0 o negativo: este activo no confirmó la ventaja.')});
+    else if(sym==='BNBUSDT') checks.push({ok:true, w:1, t:'Validación en muestra (activo de diseño)', d:'+0,24/grid sobre 9.125 ventanas 2024–2026. Es la mejor evidencia disponible pero es en muestra; los otros cuatro activos confirmaron fuera de muestra (4 de 5 positivos).'});
+    else checks.push({ok:null, w:1, t:'Sin validación OOS en este activo', d:'El perfil solo está validado en BTC, ETH, SOL, LTC y XRP. Si abres aquí, es una hipótesis sin confirmar: tamaño mínimo.'});
+    const hardFail=!volOk;
+    const warns=checks.filter(c=>c.ok===false&&c.w===1).length;
+    const untested=checks.some(c=>c.ok===null);
+    const open=!hardFail&&warns===0&&!untested;
+    const caut=!open&&!hardFail;
+    let vCls,vTxt,vIcon;
+    if(open){ vCls='v-open'; vTxt='🟢 ABRIR — condiciones cumplidas'; vIcon='✔'; }
+    else if(caut){ vCls='v-warn'; vTxt='🟠 CAUTELA — '+(hardFail?'':(untested?'activo sin validar':'condiciones débiles')); vIcon='⚠'; }
+    else { vCls='v-no'; vTxt='🔴 NO ABRIR AHORA'; vIcon='✘'; }
+    // render
+    let html=`<div class="card ${vCls}" style="padding:14px"><b>${vTxt}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0,2)} USDT · perfil validado: largo · SL −50% · 2x · margen 200 aislado · horizonte 7 días</div></div>`;
+    html+=`<div class="card">`;
+    for(const c of checks){
+      const ic=c.ok===true?'<span class="chk-ok">✔</span>':(c.ok===false?'<span class="chk-no">✘</span>':'<span class="chk-warn">⚠</span>');
+      html+=`<div class="chk">${ic}<div><b>${c.t}</b><div class="small">${c.d}</div></div></div>`;
+    }
+    html+='</div>';
+    if(!hardFail){
+      html+=`<div class="card"><h3>Parámetros para Binance (futuros USDⓈ-M, margen AISLADO)</h3><div class="pbox">
+      Par: <b>${sym}</b> · Modo: <b>LARGO</b><br>
+      Rango: <b>${nf(lo,1)} – ${nf(hi,1)} USDT</b> · Grids: <b>${N}</b> (aritmético) · paso ≈ ${nf(paso,2)} USDT (${nf(paso/P0*100,2)}%)<br>
+      Margen: <b>200 USDT</b> · Apalancamiento: <b>2x</b> · Orden inicial: no<br>
+      SL: cerrar todo si el patrimonio cae a <b>−100 USDT</b> · cerrar el bot si el precio sale del rango<br>
+      Horizonte: revisar/repensar a los <b>7 días</b></div>`;
+      html+=`<div class="small">Proyección 7 días (800 rutas): cierre P25 ${nf(proj.end.p25,1)} · P50 ${nf(proj.end.p50,1)} · P75 ${nf(proj.end.p75,1)} · P5–P95 ${nf(proj.end.p5,1)}–${nf(proj.end.p95,1)}. Escenario adverso (P5 de mínimos): ${nf(proj.pMin.p5,1)} — <b>antes de crear el grid, verifica en Binance que su precio de liquidación quede por debajo de ese nivel</b>; si no, no abras.</div>`;
+      html+=`<div class="small">Recuerda: los parámetros se recalculan con el precio al abrir (vuelven a variar). El SL puede atravesarse en vela violenta; nunca subas el margen para "recuperar".</div>`;
+    }
+    html+=`<div class="small" style="margin-top:6px">Pulsa «Analizar ahora» de nuevo para recalcular con el precio del momento.</div>`;
+    $('opOut').innerHTML=html;
+    setStatus('✔ análisis de '+sym+' completado');
+  }catch(e){ showError(e.message); }
+}
+let diagBusy=false;
+async function opDiag(){
+  if(diagBusy) return; diagBusy=true;
+  const el=$('opDiag');
+  el.innerHTML='probando conexión con Binance…';
+  let msg='versión '+VERSION;
+  try{
+    const a=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol=BNBUSDT&interval=1h&limit=2',{cache:'no-store'});
+    const arr=a.ok?await a.json():null;
+    msg+=' · conexión Binance: '+(a.ok&&Array.isArray(arr)?'✓ ('+arr.length+' velas de prueba)':'✘ HTTP '+a.status);
+  }catch(e){ msg+=' · conexión Binance: ✘ ('+(e.message||'bloqueada')+')'; }
+  try{ if(navigator.brave&&await navigator.brave.isBrave()) msg+=' · Brave detectado: si la conexión falla, baja los Shields (🦁 junto a la barra de direcciones) para este sitio'; }catch(e){}
+  try{ const has=localStorage.getItem('gl:lab2024'); msg+=' · caché de velas: '+(has?'presente':'no'); }catch(e){}
+  el.innerHTML=msg;
+  diagBusy=false;
+}
+window.addEventListener('error',e=>{ const el=$('errBanner'); if(el){ el.style.display='block'; el.innerHTML='⚠ '+(e.message||'error')+' · '+(e.filename||'').slice(-24)+':'+(e.lineno||'?'); } });
+window.addEventListener('unhandledrejection',e=>{ const el=$('errBanner'); if(el){ const r=e.reason; el.style.display='block'; el.innerHTML='⚠ '+(r&&r.message?r.message:String(r)); } });
+const VERSION='v13·b2';
+const LAB = { bnb:null, btc:null, fund:[], pairs:null, pairT:null, atr:null, dayMin:null, dayMax:null, dayRet:null, dayT:null, rows:[], running:false };
+function lbIdx(arr, t){ let lo=0,hi=arr.length; while(lo<hi){const m=(lo+hi)>>1; if(arr[m]<t)lo=m+1; else hi=m;} return lo; }
+$('labLoad').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    const from=Date.UTC(2024,0,1);
+    const key='gl:lab2024';
+    let cached=null;
+    try{ const raw=localStorage.getItem(key); if(raw){ const o=JSON.parse(raw); if(o&&o.bnb&&o.bnb.length>1000) cached=o; } }catch(e){}
+    if(cached){
+      LAB.bnb=cached.bnb.map(r=>({t:r[0],o:r[1],h:r[2],l:r[3],c:r[4]}));
+      LAB.btc=cached.btc.map(r=>({t:r[0],o:r[1],h:r[2],l:r[3],c:r[4]}));
+      LAB.fund=(cached.fund||[]).map(r=>({t:r[0],r:r[1]}));
+      $('labCache').textContent=`caché cargada (${nf(LAB.bnb.length,0)} velas, guardada ${nf((Date.now()-cached.ts)/3600e3,1)} h)`;
+      labPrecompute();
+      setStatus('✔ datos desde caché local');
+      return;
+    }
+    setStatus('Descargando 1h 2024→hoy: BNB…');
+    const bnb=await fetchRange('BNBUSDT','1h',from,Date.now(),100000);
+    setStatus('Descargando BTC…');
+    const btc=await fetchRange('BTCUSDT','1h',from,Date.now(),100000);
+    setStatus('Descargando funding…');
+    const fund=await fetchFunding('BNBUSDT',from,Date.now()).catch(()=>[]);
+    LAB.bnb=bnb; LAB.btc=btc; LAB.fund=fund;
+    try{
+      localStorage.setItem(key, JSON.stringify({ts:Date.now(),
+        bnb:bnb.map(r=>[r.t,r.o,r.h,r.l,r.c]), btc:btc.map(r=>[r.t,r.o,r.h,r.l,r.c]), fund:fund.map(r=>[r.t,r.r])}));
+      $('labCache').textContent=`caché guardada (${nf(bnb.length,0)} velas BNB, ${nf(btc.length,0)} BTC)`;
+    }catch(e){ $('labCache').textContent='⚠ caché no cabía en el navegador; se usará memoria de sesión'; }
+    labPrecompute();
+    setStatus('✔ datos listos: '+nf(bnb.length,0)+' velas BNB, '+nf(btc.length,0)+' BTC');
+  }catch(e){ showError(e.message); }
+});
+$('labClear').addEventListener('click',()=>{ try{ localStorage.removeItem('gl:lab2024'); }catch(e){} $('labCache').textContent='caché borrada'; });
+async function labAssetData(sym,from,to){
+  const key='gl:labX|'+sym+'|'+from+'|'+to;
+  try{ const raw=localStorage.getItem(key); if(raw){ const o=JSON.parse(raw);
+    if(o&&o.H&&o.H.length>1000){ return { H:o.H.map(r=>({t:r[0],o:r[1],h:r[2],l:r[3],c:r[4]})), B:o.B.map(r=>({t:r[0],o:r[1],h:r[2],l:r[3],c:r[4]})), F:(o.F||[]).map(r=>({t:r[0],r:r[1]})) }; } } }catch(e){}
+  const H=await fetchRange(sym,'1h',from,to-1,100000);
+  const B=await fetchRange('BTCUSDT','1h',from,to-1,100000);
+  const F=await fetchFunding(sym,from,to-1).catch(()=>[]);
+  try{ localStorage.setItem(key, JSON.stringify({ts:Date.now(), H:H.map(r=>[r.t,r.o,r.h,r.l,r.c]), B:B.map(r=>[r.t,r.o,r.h,r.l,r.c]), F:F.map(r=>[r.t,r.r])})); }catch(e){}
+  return {H,B,F};
+}
+async function labRunVariants(H, pre, margin, tA, tB, nWin, maker, taker, variants){
+  const pairs=pre.pairs, pairT=pre.pairT, atrArr=pre.atr, atrM30=pre.atrMean30, dMin=pre.dayMin, dMax=pre.dayMax, dRet=pre.dayRet, dT=pre.dayT, bnbT=pre.bnbT, fund=pre.fund, fundT=pre.fundT;
+  const sizing='binance', hor=7, cpd=24, mmr=0.01, closeOnExit=true;
+  const rnd=mulberry32(4242);
+  const rows=[];
+  const CH=400;
+  let done=0;
+  while(done<nWin){
+    const end=Math.min(nWin,done+CH);
+    for(let k=done;k<end;k++){
+      const t=tA+rnd()*(tB-tA);
+      const i0=lbIdx(bnbT,t), i1=Math.min(i0+hor*cpd, H.length);
+      const C=H.slice(i0,i1);
+      if(C.length<hor*cpd*0.8) continue;
+      const P0=C[0].o;
+      const p0=lbIdx(pairT,t-60*DAY), p1=lbIdx(pairT,t-1);
+      let nb=0,Sx=0,Sy=0,Sxx=0,Sxy=0;
+      for(let j=p1-1;j>=p0&&nb<400;j-=4){ const x=pairs[j][1], y=pairs[j][0]; nb++; Sx+=x; Sy+=y; Sxx+=x*x; Sxy+=x*y; }
+      let beta=0.5;
+      if(nb>=24){ const mx=Sx/nb, my=Sy/nb; const vxx=Sxx/nb-mx*mx, vxy=Sxy/nb-mx*my; beta=vxx>1e-12?vxy/vxx:0.5; }
+      const reg=trendStat(H.slice(Math.max(0,i0-168), i0),7);
+      const atr=i0>0?atrArr[i0-1]:atrArr[0];
+      if(atr<=(i0>=720?atrM30[i0-1]:atr)) continue;
+      const d0=lbIdx(dT,t-180*DAY), d1=lbIdx(dT,t-hor*DAY+3600e3);
+      if(d1-d0<60) continue;
+      const sl2=dMin.slice(d0,d1), sh2=dMax.slice(d0,d1), sr2=dRet.slice(d0,d1);
+      const q=(arr,p2)=>{ const s=[...arr].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.max(0,Math.round(p2*(s.length-1))))]; };
+      const loF=q(sl2,.10), hiF=q(sh2,.90);
+      const lo=P0*(1+loF), hi=P0*(1+hiF);
+      if(hi<=lo) continue;
+      const f0=lbIdx(fundT,t), f1=lbIdx(fundT,t+hor*DAY);
+      const fW=fund.slice(f0,f1);
+      for(const v of variants){
+        const nMax=Math.max(5,Math.min(490,Math.floor(margin*1.2/10)));
+        const N=Math.max(5,Math.min(nMax,Math.round(v.mul*(hi-lo)/Math.max(atr,1e-9))));
+        const sim=simulate(C,{lo,hi,N,mode:v.mode,leverage:v.lev,margin,sizing,closeOnExit,maker,taker,mmr,itv:'1h',snapDays:[hor],keepDetail:false,audit:false,fund:fW,sl:v.sl,tp:0});
+        const aEnd=C[C.length-1].c;
+        const finDay=sim.liqDay!==null?sim.liqDay:(sim.slDay!==null?sim.slDay:(sim.tpDay!==null?sim.tpDay:(sim.exDay!==null?sim.exDay:hor)));
+        rows.push({t,P0,mode:v.mode,mul:v.mul,slPct:+(v.sl*100).toFixed(0),leverage:v.lev,N,lo,hi,fin:sim.endReason,finDay,pnl:sim.pnlEnd,aEnd,
+          movePct:+((aEnd/P0-1)*100).toFixed(2),beta:+beta.toFixed(2),trendT:reg.t,regime:reg.dir,
+          atrPct:+((atr/P0)*100).toFixed(2),widthPct:+(((hi-lo)/P0)*100).toFixed(1),
+          funding:+(sim.fundingPaid||0).toFixed(2),pairs:sim.pairs,minEq:sim.minEq});
+      }
+    }
+    done=end;
+    $('labProg').style.width=(done/nWin*100)+'%';
+    $('labStatus').textContent='Simulando… '+nf(done,0)+' / '+nf(nWin,0)+' ventanas × '+variants.length+' variantes';
+    await new Promise(r=>setTimeout(r,0));
+  }
+  return rows;
+}
+$('labCross').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    if(LAB.running) return; LAB.running=true;
+    const pr=v=>nf(v*100,0)+'%';
+    const specs=[
+      ['BTCUSDT', Date.UTC(2020,2,1), Date.UTC(2022,2,1)],
+      ['ETHUSDT', Date.UTC(2021,5,1), Date.UTC(2023,5,1)],
+      ['SOLUSDT', Date.UTC(2022,5,1), Date.UTC(2024,5,1)],
+      ['LTCUSDT', Date.UTC(2023,5,1), Date.UTC(2025,5,1)],
+      ['XRPUSDT', Date.UTC(2024,5,1), Date.UTC(2026,5,1)],
+    ];
+    LAB.cross=[];
+    for(const [sym,from,to] of specs){
+      setStatus('Validación cruzada · '+sym+': descargando velas…');
+      const d=await labAssetData(sym,from,to);
+      if(d.H.length<5000){ LAB.cross.push({sym,from,to,err:'sin datos suficientes'}); continue; }
+      setStatus('Validación cruzada · '+sym+': precomputando y simulando…');
+      const pre=labPre(d.H,d.B,d.F);
+      const rows=await labRunVariants(d.H,pre,200,from+60*DAY,to-7*DAY,2000,0.00018,0.00045,[{mode:'long',mul:0.6,sl:0.5,lev:2}]);
+      LAB.cross.push({sym,from,to,rows});
+      LAB.rows=rows; labRender(200,7,2,0,'Validación cruzada · '+sym+' · '+dmy(from)+' → '+dmy(to)+' · perfil validado');
+      await new Promise(r=>setTimeout(r,50));
+    }
+    LAB.running=false;
+    let html=`<div class="card"><h3>Validación cruzada — resumen</h3><table><thead><tr><th>Activo</th><th>Rango</th><th>Ventanas</th><th>Media/grid</th><th>Ganadores</th><th>Suma</th><th>Liq</th><th>Peor</th></tr></thead><tbody>`;
+    let pool=[];
+    LAB.cross.forEach(c=>{
+      if(c.err){ html+=`<tr><td>${c.sym}</td><td colspan="7" class="muted">${c.err}</td></tr>`; return; }
+      const pnl=c.rows.map(r=>r.pnl), mean=pnl.reduce((s,v)=>s+v,0)/pnl.length;
+      const win=pnl.filter(v=>v>0).length, liq=c.rows.filter(r=>r.fin==='liq').length, worst=Math.min(...pnl);
+      html+=`<tr><td>${c.sym}</td><td class="small">${dmy(c.from)} → ${dmy(c.to)}</td><td>${pnl.length}</td><td class="${pctCls(mean)}">${(mean>0?'+':'')+nf(mean,2)}</td><td>${pr(win/pnl.length)}</td><td class="${pctCls(mean)}">${(mean>0?'+':'')+nf(pnl.reduce((s,v)=>s+v,0),1)}</td><td>${liq}</td><td class="neg">${nf(worst,1)}</td></tr>`;
+      pool=pool.concat(pnl);
+    });
+    const pm=pool.reduce((s,v)=>s+v,0)/Math.max(1,pool.length);
+    html+=`<tr><td><b>POOL</b></td><td>—</td><td>${pool.length}</td><td class="${pctCls(pm)}"><b>${(pm>0?'+':'')+nf(pm,2)}</b></td><td>${pr(pool.filter(v=>v>0).length/Math.max(1,pool.length))}</td><td class="${pctCls(pm)}"><b>${(pm>0?'+':'')+nf(pool.reduce((s,v)=>s+v,0),1)}</b></td><td>—</td><td>—</td></tr>`;
+    html+='</tbody></table>';
+    html+=`<div class="small">El perfil validado se probó en cinco activos y cinco rangos escalonados, ninguno usado para diseñarlo. Se juzga por el POOL de todos (sin seleccionar los mejores): media positiva y consistente al añadir activos = señal robusta; si solo funcionara en una selección a posteriori, sería ruido.</div></div>`;
+    $('labCrossOut').innerHTML=html;
+    setStatus('✔ validación cruzada completada');
+  }catch(e){ LAB.running=false; showError(e.message); }
+});
+$('labSug').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    if(LAB.running) return; LAB.running=true;
+    const sym=$('sug_sym').value.trim().toUpperCase();
+    const from=Date.parse($('sug_from').value+'T00:00:00Z'), to=Date.parse($('sug_to').value+'T00:00:00Z');
+    const nPh=Math.max(100,Math.min(5000,Math.round(+$('sug_n').value||400)));
+    if(!from||!to||to-from<120*DAY) throw new Error('rango de fechas inválido (mínimo ~4 meses)');
+    const mv=+$('lab_maker').value, tv=+$('lab_taker').value;
+    const maker=isNaN(mv)?0.00018:mv/100, taker=isNaN(tv)?0.00045:tv/100;
+    const variants=[
+      {mode:'long',mul:0.6,sl:0.5,lev:2},{mode:'long',mul:1.3,sl:0.5,lev:2},
+      {mode:'short',mul:0.6,sl:0.5,lev:2},{mode:'short',mul:1.3,sl:0.5,lev:2},
+      {mode:'neutral',mul:0.6,sl:0.5,lev:2},{mode:'neutral',mul:1.3,sl:0.5,lev:2},
+    ];
+    setStatus('Sugerencia · '+sym+': descargando velas…');
+    const d=await labAssetData(sym,from,to);
+    if(d.H.length<5000) throw new Error('sin datos suficientes para '+sym+' en ese rango');
+    setStatus('Sugerencia · '+sym+': precomputando…');
+    const pre=labPre(d.H,d.B,d.F);
+    const mid=from+Math.floor((to-from)/2);
+    $('labProg').style.width='0';
+    setStatus('Sugerencia · '+sym+': calibrando 6 variantes (1ª mitad)…');
+    const calRows=await labRunVariants(d.H,pre,200,from+60*DAY,mid-7*DAY,nPh,maker,taker,variants);
+    const byV={};
+    calRows.forEach(r=>{ const k=r.mode+' · '+r.mul+'×ATR'; (byV[k]=byV[k]||[]).push(r.pnl); });
+    const vmap={}; variants.forEach(v=>{ vmap[v.mode+' · '+v.mul+'×ATR']=v; });
+    const rank=Object.keys(byV).map(k=>{ const a=byV[k]; return {k,v:vmap[k],mean:a.reduce((s,x)=>s+x,0)/a.length,n:a.length}; }).sort((a,b)=>b.mean-a.mean);
+    setStatus('Sugerencia · '+sym+': validando la mejor fuera de muestra (2ª mitad)…');
+    const valRows=await labRunVariants(d.H,pre,200,mid,to-7*DAY,nPh,maker,taker,[rank[0].v]);
+    const vp=valRows.map(r=>r.pnl), vm=vp.reduce((s,v)=>s+v,0)/vp.length, vwin=vp.filter(v=>v>0).length;
+    const liq=valRows.filter(r=>r.fin==='liq').length, worst=Math.min(...vp);
+    const ok=vm>0;
+    let html=`<div class="card"><h3>Sugerencia para ${sym} · ${dmy(from)} → ${dmy(to)}</h3>`;
+    html+=`<div class="${pctCls(vm)}" style="font-size:14px;margin-bottom:10px"><b>Parámetros sugeridos:</b> ${rank[0].k} · SL −50% · 2x · cierre al salir. <b>Veredicto OOS:</b> media ${vm>0?'+':''}${nf(vm,2)} USDT/grid en ${vp.length} ventanas · ganadores ${pr(vwin/vp.length)} · peor ${nf(worst,1)} · liquidaciones ${liq}.</div>`;
+    html+=`<table><thead><tr><th>Variante (calibración 1ª mitad)</th><th>Ventanas</th><th>Media</th></tr></thead><tbody>`;
+    rank.forEach(r=>{ html+=`<tr><td>${r.k}${r.k===rank[0].k?' <b>← sugerida</b>':''}</td><td>${r.n}</td><td class="${pctCls(r.mean)}">${(r.mean>0?'+':'')+nf(r.mean,2)}</td></tr>`; });
+    html+='</tbody></table>';
+    html+=`<div class="small">${ok?'La variante se mantuvo positiva fuera de la muestra de calibración: señal consistente en este activo y periodo. Aun así, pruébala también en otros activos/periodos (botón de validación cruzada) y con el verificador de riesgo antes de cualquier paso real.':'La mejor variante de la calibración NO se mantuvo positiva fuera de muestra: no se recomienda esta configuración para este activo/periodo.'}</div></div>`;
+    $('labSugOut').innerHTML=html;
+    setStatus('✔ sugerencia completada para '+sym);
+  }catch(e){ LAB.running=false; showError(e.message); }
+});
+$('labOos').addEventListener('click', async ()=>{
+  try{
+    readBase();
+    if(LAB.running) return;
+    const from=Date.UTC(2020,0,1), to=Date.UTC(2024,0,1);
+    if(!LAB.oos){
+      setStatus('Descargando velas 1h 2020–2023 (fuera de muestra)…');
+      const bnb=await fetchRange('BNBUSDT','1h',from,to-1,100000);
+      const btc=await fetchRange('BTCUSDT','1h',from,to-1,100000);
+      const fund=await fetchFunding('BNBUSDT',from,to-1).catch(()=>[]);
+      if(bnb.length<8000) throw new Error('sin datos suficientes 2020–2023');
+      LAB.oos={bnb,btc,fund};
+    }
+    setStatus('Precomputando 2020–2023…');
+    const pre=labPre(LAB.oos.bnb, LAB.oos.btc, LAB.oos.fund);
+    const margin=Math.max(1,+$('lab_margin').value||200);
+    const mv=+$('lab_maker').value, tv=+$('lab_taker').value;
+    const rows=await labRunProfile(LAB.oos.bnb, pre, margin, from+60*DAY, to-7*DAY, 2000, isNaN(mv)?0.018:mv/100, isNaN(tv)?0.045:tv/100);
+    LAB.rows=rows;
+    labRender(margin,7,2,0,'FUERA DE MUESTRA 2020–2023 · perfil validado: largo · 0.6×ATR · SL −50% · 2x');
+    setStatus('✔ validación OOS: '+nf(rows.length,0)+' ventanas');
+  }catch(e){ showError(e.message); }
+});
+async function labRunProfile(H, pre, margin, tA, tB, nWin, maker, taker){
+  const pairs=pre.pairs, pairT=pre.pairT, atrArr=pre.atr, atrM30=pre.atrMean30, dMin=pre.dayMin, dMax=pre.dayMax, dRet=pre.dayRet, dT=pre.dayT, bnbT=pre.bnbT, fund=pre.fund, fundT=pre.fundT;
+  const sizing='binance', hor=7, cpd=24, mmr=0.01, closeOnExit=true, levFix=2, atrMul=0.6, slP=0.5;
+  const rnd=mulberry32(555);
+  const rows=[];
+  const CH=400;
+  let done=0;
+  while(done<nWin){
+    const end=Math.min(nWin,done+CH);
+    for(let k=done;k<end;k++){
+      const t=tA+rnd()*(tB-tA);
+      const i0=lbIdx(bnbT,t), i1=Math.min(i0+hor*cpd, H.length);
+      const C=H.slice(i0,i1);
+      if(C.length<hor*cpd*0.8) continue;
+      const P0=C[0].o;
+      const p0=lbIdx(pairT,t-60*DAY), p1=lbIdx(pairT,t-1);
+      let nb=0,Sx=0,Sy=0,Sxx=0,Sxy=0;
+      for(let j=p1-1;j>=p0&&nb<400;j-=4){ const x=pairs[j][1], y=pairs[j][0]; nb++; Sx+=x; Sy+=y; Sxx+=x*x; Sxy+=x*y; }
+      let beta=0.5;
+      if(nb>=24){ const mx=Sx/nb, my=Sy/nb; const vxx=Sxx/nb-mx*mx, vxy=Sxy/nb-mx*my; beta=vxx>1e-12?vxy/vxx:0.5; }
+      const reg=trendStat(H.slice(Math.max(0,i0-168), i0),7);
+      const atr=i0>0?atrArr[i0-1]:atrArr[0];
+      if(atr<=(i0>=720?atrM30[i0-1]:atr)) continue;
+      const d0=lbIdx(dT,t-180*DAY), d1=lbIdx(dT,t-hor*DAY+3600e3);
+      if(d1-d0<60) continue;
+      const sl2=dMin.slice(d0,d1), sh2=dMax.slice(d0,d1), sr2=dRet.slice(d0,d1);
+      const q=(arr,p2)=>{ const s=[...arr].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.max(0,Math.round(p2*(s.length-1))))]; };
+      const loF=q(sl2,.10), hiF=q(sh2,.90);
+      const lo=P0*(1+loF), hi=P0*(1+hiF);
+      if(hi<=lo) continue;
+      const nMax=Math.max(5,Math.min(490,Math.floor(margin*levFix/10)));
+      const N=Math.max(5,Math.min(nMax,Math.round(atrMul*(hi-lo)/Math.max(atr,1e-9))));
+      const f0=lbIdx(fundT,t), f1=lbIdx(fundT,t+hor*DAY);
+      const fW=fund.slice(f0,f1);
+      const sim=simulate(C,{lo,hi,N,mode:'long',leverage:levFix,margin,sizing,closeOnExit,maker,taker,mmr,itv:'1h',snapDays:[hor],keepDetail:false,audit:false,fund:fW,sl:slP,tp:0});
+      const aEnd=C[C.length-1].c;
+      const finDay=sim.liqDay!==null?sim.liqDay:(sim.slDay!==null?sim.slDay:(sim.tpDay!==null?sim.tpDay:(sim.exDay!==null?sim.exDay:hor)));
+      rows.push({t,P0,mode:'long',mul:atrMul,slPct:50,leverage:levFix,N,lo,hi,fin:sim.endReason,finDay,pnl:sim.pnlEnd,aEnd,
+        movePct:+((aEnd/P0-1)*100).toFixed(2),beta:+beta.toFixed(2),trendT:reg.t,regime:reg.dir,
+        atrPct:+((atr/P0)*100).toFixed(2),widthPct:+(((hi-lo)/P0)*100).toFixed(1),
+        staysP:0,upShare:0,funding:+(sim.fundingPaid||0).toFixed(2),pairs:sim.pairs,minEq:sim.minEq});
+    }
+    done=end;
+    $('labProg').style.width=(done/nWin*100)+'%';
+    $('labStatus').textContent='Simulando perfil validado… '+nf(done,0)+' / '+nf(nWin,0);
+    await new Promise(r=>setTimeout(r,0));
+  }
+  return rows;
+}
+function labPre(H,B,F){
+  if(!H||!H.length||!H[0]||H[0].h===undefined){ const er=new Error('labPre: velas H inválidas (len '+(H?H.length:'null')+')'); console.error('LABPRE-DIAG', er.stack); throw er; }
+  if(!B||B.length<2){ const er=new Error('labPre: velas B insuficientes ('+(B?('len '+B.length+' | primera: '+JSON.stringify(B[0])):'null')+')'); console.error('LABPRE-DIAG', er.stack); throw er; }
+  const atr=new Float64Array(H.length); atr[0]=H[0].h-H[0].l;
+  for(let i=1;i<H.length;i++){ const tr=Math.max(H[i].h-H[i].l,Math.abs(H[i].h-H[i-1].c),Math.abs(H[i].l-H[i-1].c)); atr[i]=(atr[i-1]*13+tr)/14; }
+  const atrMean30=new Float64Array(H.length); let s=0;
+  for(let i=0;i<H.length;i++){ s+=atr[i]; if(i>=720) s-=atr[i-720]; atrMean30[i]=s/Math.min(i+1,720); }
+  const map=new Map(); for(let i=1;i<B.length;i++) map.set(B[i].t, Math.log(B[i].c/B[i-1].c));
+  const pairs=[], pairT=[];
+  for(let i=1;i<H.length;i++){ const r=map.get(H[i].t); if(r!==undefined){ pairs.push([Math.log(H[i].c/H[i-1].c), r]); pairT.push(H[i].t); } }
+  const dayMin=[], dayMax=[], dayRet=[], dayT=[];
+  for(let i=168;i<H.length;i+=24){ const a=H[i-168].c; let mn=Infinity,mx=-Infinity;
+    for(let j=i-167;j<=i;j++){ const r2=H[j].c/a-1; if(r2<mn)mn=r2; if(r2>mx)mx=r2; }
+    dayMin.push(mn); dayMax.push(mx); dayRet.push(H[i].c/a-1); dayT.push(H[i].t); }
+  return { atr, atrMean30, pairs, pairT, dayMin, dayMax, dayRet, dayT, bnbT:H.map(c=>c.t), fundT:F.map(f=>f.t), fund:F };
+}
+function labPrecompute(){ Object.assign(LAB, labPre(LAB.bnb, LAB.btc, LAB.fund)); }
+$('labRun').addEventListener('click',()=>{ if(!LAB.running) labStart(); });
+async function labStart(){
+  try{
+    if(!LAB.bnb||LAB.bnb.length<2000) throw new Error('primero descarga los datos');
+    if(LAB.running) return;
+    const nWin=Math.max(100,Math.min(200000,Math.round(+$('lab_n').value||2000)));
+    const margin=Math.max(1,+$('lab_margin').value||200);
+    const mMV=+$('lab_maker').value, mTV=+$('lab_taker').value;
+    const maker=isNaN(mMV)?0.00018:mMV/100, taker=isNaN(mTV)?0.00045:mTV/100, mmr=0.01, closeOnExit=$('lab_close').checked, sizing='binance', hor=7, cpd=24;
+    const levFix=Math.max(1,+$('lab_lev').value||20);
+    const slP=Math.max(0,(+$('lab_sl').value||0))/margin;
+    const tpP=Math.max(0,(+$('lab_tp').value||0))/margin;
+    const atrMul=Math.max(0.2,+$('lab_atrmul').value||1.3);
+    const volFilter=$('lab_vol').checked;
+    const modes=['long','short','neutral'];
+    const muls=[...new Set([atrMul,1.3])];
+    const sls=[...new Set([slP,slP/2])];
+    const tot=nWin*modes.length*muls.length*sls.length;
+    const H=LAB.bnb, pairs=LAB.pairs, pairT=LAB.pairT, atrArr=LAB.atr, dMin=LAB.dayMin, dMax=LAB.dayMax, dRet=LAB.dayRet, dT=LAB.dayT, fund=LAB.fund, fundT=LAB.fundT, bnbT=LAB.bnbT;
+    const tStart=H[0].t+60*DAY, tEnd=H[H.length-1].t-hor*DAY;
+    if(tEnd<=tStart) throw new Error('periodo insuficiente');
+    const rnd=mulberry32(777);
+    LAB.rows=[]; LAB.running=true;
+    let nSkippedVol=0;
+    $('labRun').disabled=true;
+    const CH=500;
+    for(let done=0; done<tot; done+=CH){
+      const end=Math.min(tot,done+CH);
+      for(let k=done;k<end;k++){
+        const t=tStart+rnd()*(tEnd-tStart);
+        const i0=lbIdx(bnbT,t), i1=Math.min(i0+hor*cpd, H.length);
+        const C=H.slice(i0,i1);
+        if(C.length<hor*cpd*0.8) continue;
+        const P0=C[0].o;
+        // beta BNB/BTC (submuestreo cada 4 pares, lookback 60 días)
+        const p0=lbIdx(pairT,t-60*DAY), p1=lbIdx(pairT,t-1);
+        let nb=0,Sx=0,Sy=0,Sxx=0,Sxy=0;
+        for(let j=p1-1;j>=p0&&nb<400;j-=4){ const x=pairs[j][1], y=pairs[j][0]; nb++; Sx+=x; Sy+=y; Sxx+=x*x; Sxy+=x*y; }
+        let beta=0.5;
+        if(nb>=24){ const mx=Sx/nb, my=Sy/nb; const vxx=Sxx/nb-mx*mx, vxy=Sxy/nb-mx*my; beta=vxx>1e-12?vxy/vxx:0.5; }
+        // régimen (tendencia 7 días previos)
+        const reg=trendStat(H.slice(Math.max(0,i0-168), i0),7);
+        const atr=i0>0?atrArr[i0-1]:atrArr[0];
+        if(volFilter && atr<=(i0>=720?LAB.atrMean30[i0-1]:atr)){ nSkippedVol++; continue; }
+        // cuantiles históricos del horizonte (trailing 180 días)
+        const d0=lbIdx(dT,t-180*DAY), d1=lbIdx(dT,t-hor*DAY+3600e3);
+        if(d1-d0<60) continue;
+        const sl2=dMin.slice(d0,d1), sh2=dMax.slice(d0,d1), sr2=dRet.slice(d0,d1);
+        const q=(arr,p2)=>{ const s=[...arr].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.max(0,Math.round(p2*(s.length-1))))]; };
+        const loF=q(sl2,.10), hiF=q(sh2,.90), p5min=q(sl2,.05), p95max=q(sh2,.95);
+        const lo=P0*(1+loF), hi=P0*(1+hiF);
+        if(hi<=lo) continue;
+        let stays=0,ups=0;
+        for(let j=0;j<sl2.length;j++){ if(sl2[j]>=loF&&sh2[j]<=hiF) stays++; if(sr2[j]>0) ups++; }
+        const staysP=sl2.length?stays/sl2.length:0.7;
+        const upShare=sr2.length?ups/sr2.length:0.5;
+        const nMax=Math.max(5,Math.min(490,Math.floor(margin*levFix/10)));
+        const f0=lbIdx(fundT,t), f1=lbIdx(fundT,t+hor*DAY);
+        const fW=fund.slice(f0,f1);
+        const aEnd=C[C.length-1].c;
+        for(const mul of muls){
+          const N=Math.max(5,Math.min(nMax,Math.round(mul*(hi-lo)/Math.max(atr,1e-9))));
+          for(const slF of sls){
+            for(const mode of modes){
+              const sim=simulate(C,{lo,hi,N,mode,leverage:levFix,margin,sizing,closeOnExit,maker,taker,mmr,itv:'1h',snapDays:[hor],keepDetail:false,audit:false,fund:fW,sl:slF,tp:0});
+              const finDay=sim.liqDay!==null?sim.liqDay:(sim.slDay!==null?sim.slDay:(sim.tpDay!==null?sim.tpDay:(sim.exDay!==null?sim.exDay:hor)));
+              LAB.rows.push({t,P0,mode,mul:+mul.toFixed(2),slPct:+(slF*100).toFixed(0),leverage:levFix,N,lo,hi,fin:sim.endReason,finDay,pnl:sim.pnlEnd,aEnd,
+                movePct:+((aEnd/P0-1)*100).toFixed(2),beta:+beta.toFixed(2),trendT:reg.t,regime:reg.dir,
+                atrPct:+((atr/P0)*100).toFixed(2),widthPct:+(((hi-lo)/P0)*100).toFixed(1),
+                staysP:+(staysP*100).toFixed(0),upShare:+(upShare*100).toFixed(0),
+                funding:+(sim.fundingPaid||0).toFixed(2),pairs:sim.pairs,minEq:sim.minEq});
+            }
+          }
+        }
+      }
+      $('labProg').style.width=(end/tot*100)+'%';
+      $('labStatus').textContent='Simulando… '+nf(end,0)+' / '+nf(tot,0);
+      await new Promise(r=>setTimeout(r,0));
+    }
+    LAB.running=false; $('labRun').disabled=false;
+    $('labProg').style.width='100%';
+    labRender(margin,hor,levFix,nSkippedVol);
+    setStatus('✔ laboratorio: '+nf(LAB.rows.length,0)+' simulaciones');
+  }catch(e){ LAB.running=false; $('labRun').disabled=false; showError(e.message); }
+}
+function labRender(margin,hor,lev,nSkVol,label){
+  const R=LAB.rows, out=$('labOut');
+  if(!R.length){ out.innerHTML='<div class="small">Sin simulaciones.</div>'; return; }
+  const kpi=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+  const pnl=R.map(r=>r.pnl);
+  const sum=pnl.reduce((s,v)=>s+v,0), mean=sum/R.length;
+  const win=R.filter(r=>r.pnl>0).length;
+  const medV=med(pnl), worst10=[...pnl].sort((a,b)=>a-b).slice(0,10).reduce((s,v)=>s+v,0);
+  const fSl=R.filter(r=>r.fin==='sl').length, fLiq=R.filter(r=>r.fin==='liq').length, fTp=R.filter(r=>r.fin==='tp').length, fEx=R.filter(r=>r.fin==='salida').length, fH=R.length-fSl-fTp-fLiq-fEx;
+  const pr=v=>nf(v*100,0)+'%';
+  let html=`<div class="card"><h3>${label?label+' · ':''}Consolidado — ${nf(R.length,0)} simulaciones de ${hor} días (margen ${nf(margin,0)} USDT, ${lev}x${nSkVol?`, ${nf(nSkVol,0)} descartadas por volatilidad baja`:''})</h3>`;
+  html+=`<div class="${pctCls(mean)}" style="font-size:14px;margin-bottom:10px"><b>Veredicto:</b> acumulado <b>${(sum>0?'+':'')+nf(sum,1)} USDT</b> (media ${(mean>0?'+':'')+nf(mean,2)} por grid) · ganador en ${win} de ${R.length} (${pr(win/R.length)}) · mediana ${(medV>0?'+':'')+nf(medV,1)} · liquidaciones ${pr(fLiq/R.length)} · los 10 peores grids suman ${nf(worst10,1)} USDT.</div>`;
+  html+=`<div class="kpis">`;
+  html+=kpi('Media por grid', `<span class="${pctCls(mean)}">${(mean>0?'+':'')+nf(mean,2)} USDT</span>`);
+  html+=kpi('P&L acumulado', `<span class="${pctCls(sum)}">${(sum>0?'+':'')+nf(sum,1)} USDT</span>`);
+  html+=kpi('Ganadores', pr(win/R.length));
+  html+=kpi('Fin de los grids', `SL ${pr(fSl/R.length)} · salida ${pr(fEx/R.length)} · horizonte ${pr(fH/R.length)} · liq ${pr(fLiq/R.length)}`);
+  html+=kpi('Peor grid', `<span class="neg">${nf(Math.min(...pnl),1)} USDT</span>`);
+  html+=kpi('Mejor grid', `<span class="pos">${nf(Math.max(...pnl),1)} USDT</span>`);
+  html+=`</div>`;
+  const nMul=new Set(R.map(r=>r.mul)).size, nSl=new Set(R.map(r=>r.slPct)).size;
+  const modeN={long:'largo',short:'corto',neutral:'neutro'};
+  const combos={};
+  R.forEach(r=>{ const k=modeN[r.mode]+' · '+r.mul+'×ATR · SL −'+r.slPct+'%'; (combos[k]=combos[k]||[]).push(r.pnl); });
+  let cHtml=`<div class="card"><h4>Combinaciones probadas sobre las mismas ventanas</h4><table><thead><tr><th>Combinación</th><th>n</th><th>Media</th><th>Ganadores</th><th>Suma</th></tr></thead><tbody>`;
+  Object.keys(combos).map(k=>({k, a:combos[k], mean:combos[k].reduce((s,v)=>s+v,0)/combos[k].length})).sort((a,b)=>b.mean-a.mean).forEach(o=>{
+    cHtml+=`<tr><td>${o.k}</td><td>${o.a.length}</td><td class="${pctCls(o.mean)}">${(o.mean>0?'+':'')+nf(o.mean,2)}</td><td>${pr(o.a.filter(v=>v>0).length/o.a.length)}</td><td class="${pctCls(o.mean)}">${(o.mean>0?'+':'')+nf(o.a.reduce((s,v)=>s+v,0),1)}</td></tr>`;
+  });
+  cHtml+='</tbody></table><div class="small">Comparación apareada: todas las variantes corren sobre exactamente las mismas ventanas. Elegir la mejor combinación EN esta muestra sería sobreajuste; lo válido es ver si alguna supera de forma consistente y por qué (véase el análisis del mejor modo por ventana).</div></div>';
+  function factorTable(title, keyFn){
+    const g={};
+    R.forEach(r=>{ const k=keyFn(r); (g[k]=g[k]||[]).push(r.pnl); });
+    let h=`<div class="card"><h4>${title}</h4><table><thead><tr><th>Grupo</th><th>n</th><th>Media</th><th>Ganadores</th><th>Suma</th></tr></thead><tbody>`;
+    Object.keys(g).sort().forEach(k=>{ const a=g[k];
+      const m=a.reduce((s,v)=>s+v,0)/a.length, w=a.filter(v=>v>0).length, s=a.reduce((s2,v)=>s2+v,0);
+      h+=`<tr><td>${k}</td><td>${a.length}</td><td class="${pctCls(m)}">${(m>0?'+':'')+nf(m,2)}</td><td>${pr(w/a.length)}</td><td class="${pctCls(s)}">${(s>0?'+':'')+nf(s,1)}</td></tr>`; });
+    return h+'</tbody></table></div>';
+  }
+  const yearOf=r=>String(new Date(r.t).getUTCFullYear());
+  const levB=r=> r.leverage<=3?'2–3x':(r.leverage<=6?'4–6x':(r.leverage<=9?'7–9x':'10–12x'));
+  const regN=r=> r.regime==='up'?'alcista':(r.regime==='down'?'bajista':'plano');
+  const ws=R.map(r=>r.widthPct).sort((a,b)=>a-b), ats=R.map(r=>r.atrPct).sort((a,b)=>a-b);
+  const w1=ws[Math.floor(ws.length/3)], w2=ws[Math.floor(2*ws.length/3)];
+  const a1=ats[Math.floor(ats.length/3)], a2=ats[Math.floor(2*ats.length/3)];
+  const wB=r=> r.widthPct<=w1?'ancho bajo':(r.widthPct<=w2?'ancho medio':'ancho alto');
+  const aB=r=> r.atrPct<=a1?'vol baja':(r.atrPct<=a2?'vol media':'vol alta');
+  html+=`<div class="grid2">`;
+  html+=factorTable('Por modo recomendado', r=>r.mode==='long'?'largo':(r.mode==='short'?'corto':'neutro'));
+  html+=factorTable('Por régimen al iniciar', regN);
+  html+=factorTable('Por año', yearOf);
+  html+=factorTable('Por apalancamiento', levB);
+  html+=factorTable('Por ancho del rango', wB);
+  html+=factorTable('Por volatilidad (ATR)', aB);
+  html+=`</div>`;
+  html+=cHtml;
+  // análisis del mejor modo por ventana
+  const byWin={};
+  R.forEach(r=>{ const k=r.mul+'|'+r.slPct; (byWin[k]=byWin[k]||[]).push(r); });
+  let hHtml=`<div class="card"><h4>¿Qué modo conviene en cada ventana?</h4><table><thead><tr><th>Config (densidad · SL)</th><th>Techo si acertaras el modo</th><th>Mejor modo fijo</th><th>El régimen acierta el mejor</th></tr></thead><tbody>`;
+  Object.keys(byWin).sort().forEach(k=>{
+    const g=byWin[k];
+    const win={}; g.forEach(r=>{ (win[r.t]=win[r.t]||[]).push(r); });
+    let ceiling=0, regOk=0, regTot=0;
+    const bestCounts={long:0,short:0,neutral:0};
+    Object.values(win).forEach(g2=>{
+      const best=g2.reduce((a,b)=>b.pnl>a.pnl?b:a);
+      ceiling+=best.pnl; bestCounts[best.mode]++;
+      const alignedMode=g2[0].regime==='up'?'long':(g2[0].regime==='down'?'short':'neutral');
+      regTot++; if(best.mode===alignedMode) regOk++;
+    });
+    const bm={long:[],short:[],neutral:[]};
+    g.forEach(r=>bm[r.mode].push(r.pnl));
+    const bestFixed=Object.keys(bm).map(m=>({m,mean:bm[m].reduce((s,v)=>s+v,0)/bm[m].length})).sort((a,b)=>b.mean-a.mean)[0];
+    hHtml+=`<tr><td>${k.replace('|',' · SL −')}%</td><td class="pos">${nf(ceiling,1)} USDT</td><td>${modeN[bestFixed.m]} (${(bestFixed.mean>0?'+':'')+nf(bestFixed.mean,2)})</td><td>${nf(regOk/regTot*100,0)}%</td></tr>`;
+  });
+  hHtml+='</tbody></table><div class="small">«Techo» = suma eligiendo en cada ventana el modo que mejor resultó (visible solo en retrospectiva). «El régimen acierta» = % de ventanas donde el modo alineado con la tendencia fue el mejor; si ronda ~33% es azar puro entre tres opciones y el régimen no predice nada.</div></div>';
+  html+=hHtml;
+  html+=`<div class="card"><h3>Descargas</h3><div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button id="labCsvGood">Descargar CSV éxitos (${nf(R.filter(r=>r.pnl>0).length,0)})</button>
+    <button class="sec" id="labCsvBad">Descargar CSV fracasos (${nf(R.filter(r=>r.pnl<=0).length,0)})</button></div>
+    <div class="small" style="margin-top:6px">Columnas: fecha ISO, hora UTC, precio entrada, modo, apalancamiento, grids, rango, fin, día de fin, P&L, movimiento del precio, peor patrimonio %, beta, tendencia (t), régimen, ATR %, ancho %, P(se mantiene), sesgo histórico, funding, pares.</div></div>`;
+  out.innerHTML=html;
+  const rowCsv=r=>[iso(r.t), new Date(r.t).toISOString().slice(11,16), nf(r.P0,4), r.mode, r.leverage, r.N, r.mul, r.slPct, nf(r.lo,2), nf(r.hi,2), r.fin, nf(r.finDay,2), nf(r.pnl,2), nf(r.pnl/margin*100,2), nf(r.aEnd,4), r.movePct, r.minEq, r.beta, r.trendT, r.regime, r.atrPct, r.widthPct, r.staysP, r.upShare, r.funding, r.pairs].join(',');
+  const dl=(rows2,name)=>{ const head='fecha,hora_utc,precio_entrada,modo,apalancamiento,grids,atr_mul,sl_pct,rango_inf,rango_sup,fin,dia_fin,pnl_usdt,pnl_pct_margen,precio_fin,mov_pct,peor_patrimonio_pct,beta,trend_t,regimen,atr_pct,ancho_pct,p_stays,prob_up,funding_usdt,pares';
+    const blob=new Blob([head+'\n'+rows2.map(rowCsv).join('\n')],{type:'text/csv'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); };
+  $('labCsvGood').addEventListener('click',()=>dl(R.filter(r=>r.pnl>0),'lab-exitosos.csv'));
+  $('labCsvBad').addEventListener('click',()=>dl(R.filter(r=>r.pnl<=0),'lab-fracasos.csv'));
+}
+/* perfil validado persistente */
+try{
+  if(!localStorage.getItem('gl:validated')){
+    localStorage.setItem('gl:validated', JSON.stringify({mode:'long',atrMul:0.6,lev:2,sl:0.5,close:true,hor:7,ts:Date.now(),
+      evidence:'9.125 ventanas 2024–2026 · media +0,24/grid · 60% ganadores · apareada sobre 12 variantes (109.500 sims)'}));
+  }
+}catch(e){}
+function applyValidated(){
+  let v=null; try{ v=JSON.parse(localStorage.getItem('gl:validated')); }catch(e){}
+  if(!v||!v.mode) return null;
+  $('p_mode').value=v.mode; $('p_sl').value=(v.sl*100).toFixed(0); $('p_atrmul').value=v.atrMul;
+  $('p_levmode').value='cap'; $('r_levcap').value=v.lev;
+  $('r_reg').value='long'; $('r_levmode').value='fixed'; $('r_levcap2').value=v.lev; $('r_atrmul').value=v.atrMul;
+  $('r_sl').value=(v.sl*100).toFixed(0); $('r_close2').checked=v.close!==false; $('r_tp').value=0;
+  $('lab_lev').value=v.lev; $('lab_atrmul').value=v.atrMul; $('lab_sl').value=(v.sl*200).toFixed(0); $('lab_tp').value=0; $('lab_close').checked=v.close!==false;
+  $('vBanner').innerHTML='✔ perfil validado aplicado a todas las recomendaciones: largo · '+v.atrMul+'×ATR · SL −'+nf(v.sl*100,0)+'% · '+v.lev+'x · '+v.evidence;
+  return v;
+}
+applyValidated();
+try{ const b=localStorage.getItem('gl:build'); if(b!==VERSION){ localStorage.setItem('gl:build',VERSION); location.reload(); } }catch(e){}
+/* ================= tabs y arranque ================= */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  const faltantes=[];
+  ['operar','sim','batch','proy','retro','lab','test','docs'].forEach(id=>{
+    const el=document.getElementById('tab-'+id);
+    if(el) el.style.display = t.dataset.tab===id?'':'none';
+    else faltantes.push(id);
+  });
+  if(faltantes.length){ const el=$('errBanner'); if(el){ el.style.display='block'; el.innerHTML='⚠ secciones no encontradas en el DOM: '+faltantes.join(', ')+' — probable copia vieja o bloqueo del navegador'; } }
+  window.scrollTo(0,0);
+  const noSide = ['retro','lab','operar'].includes(t.dataset.tab);
+  document.getElementById('sidebar').style.display = noSide?'none':'';
+  document.querySelector('.wrap').style.gridTemplateColumns = noSide?'1fr':'';
+  if(t.dataset.tab==='operar' && !$('opOut').innerHTML) opRun();
+  if(t.dataset.tab==='test' && !$('testOut').innerHTML) $('runTests').click();
+}));
+$('demoBtn').textContent='Modo demo';
+$('advBtn').addEventListener('click',()=>{
+  const nav=$('mainNav');
+  const mostrar=nav.style.display==='none';
+  nav.style.display=mostrar?'flex':'none';
+  if(!mostrar){ const t=document.querySelector('.tab[data-tab="operar"]'); t.click(); }
+});
+/* arranque: modo simple — Operar ahora activo */
+(function(){ $('mainNav').style.display='none';
+  const t=document.querySelector('.tab[data-tab="operar"]');
+  t.dispatchEvent(new Event('click'));
+})();
+</script>
+</body>
+</html>
