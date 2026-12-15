@@ -1811,7 +1811,8 @@ async function opRun(){
       Rango: <b>${nf(lo,1)} – ${nf(hi,1)} USDT</b> · Grids: <b>${N}</b> (aritmético) · paso ≈ ${nf(paso,2)} USDT (${nf(paso/P0*100,2)}%)<br>
       Margen: <b>${margen} USDT</b> (mínimo viable: ${N} grids × ${mn} mín. Binance ÷ ${lev}x, +2% holgura) · Apalancamiento: <b>2x</b> · Orden inicial: no<br>
       Orden ≈ ${nf(margen*lev/(2*N),2)} USDT de notional por nivel · SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen/2)} USDT</b> · cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b><br>
-      Horizonte: revisar/repensar a los <b>7 días</b></div>`;
+      Horizonte: revisar/repensar a los <b>7 días</b></div>
+      <div class="small" style="margin-top:4px">⚠ Binance puede exigir un mínimo de inversión <b>mayor</b> al calculado aquí (su fórmula interna añade holguras y varía con el momento — p. ej. ha pedido 207 con esta config de LTC). Si su formulario pide más, <b>usa la cifra de Binance</b>: los porcentajes de rentabilidad de este plan no cambian, solo el tamaño absoluto de cada orden.</div>`;
       html+=`<div class="small">Proyección 7 días (800 rutas): cierre P25 ${nf(proj.end.p25,1)} · P50 ${nf(proj.end.p50,1)} · P75 ${nf(proj.end.p75,1)} · P5–P95 ${nf(proj.end.p5,1)}–${nf(proj.end.p95,1)}. Escenario adverso (P5 de mínimos): ${nf(proj.pMin.p5,1)} — <b>antes de crear el grid, verifica en Binance que su precio de liquidación quede por debajo de ese nivel</b>; si no, no abras.</div>`;
       html+=`<div class="small">Recuerda: los parámetros se recalculan con el precio al abrir (vuelven a variar). El SL puede atravesarse en vela violenta; nunca subas el margen para "recuperar".</div>`;
     }
@@ -1850,7 +1851,7 @@ async function opDiag(){
 }
 window.addEventListener('error',e=>{ const el=$('errBanner'); if(el){ el.style.display='block'; el.innerHTML='⚠ '+(e.message||'error')+' · '+(e.filename||'').slice(-24)+':'+(e.lineno||'?'); } });
 window.addEventListener('unhandledrejection',e=>{ const el=$('errBanner'); if(el){ const r=e.reason; el.style.display='block'; el.innerHTML='⚠ '+(r&&r.message?r.message:String(r)); } });
-const VERSION='v13·b4';
+const VERSION='v13·b5';
 const LAB = { bnb:null, btc:null, fund:[], pairs:null, pairT:null, atr:null, dayMin:null, dayMax:null, dayRet:null, dayT:null, rows:[], running:false };
 function lbIdx(arr, t){ let lo=0,hi=arr.length; while(lo<hi){const m=(lo+hi)>>1; if(arr[m]<t)lo=m+1; else hi=m;} return lo; }
 $('labLoad').addEventListener('click', async ()=>{
