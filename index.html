@@ -2367,6 +2367,10 @@ function renderDiario(){
   const pnlC=C.reduce((s,c)=>s+c.pnl,0), pnlF=A.reduce((s,o)=>s+(o.pnlActual||0),0);
   const win=C.length?exitos/C.length*100:0;
   const worst=Math.min(0,...C.map(c=>c.minEq).filter(v=>typeof v==='number'));
+  const maxPar=Math.max(A.length,...(diarioData.curva||[]).map(p=>p.abiertas||0));
+  const capMax=maxPar*200, retMax=capMax?pnlC/capMax*100:0;
+  const kv=diarioData.curva||[];
+  const avgPar=kv.length?kv.reduce((s,p)=>s+p.abiertas,0)/kv.length:A.length;
   const pnls=C.map(c=>c.pnl);
   const best=Math.max(...pnls), worstPnl=Math.min(...pnls);
   const avg=C.length?pnlC/C.length:0, medP=C.length?med(pnls):0;
@@ -2383,7 +2387,10 @@ function renderDiario(){
       +diarioChip('mejor '+fs2(best),'pos')+diarioChip('peor '+fs2(worstPnl),'neg')
       +diarioChip('duración media '+nf(avgD,1)+' d','muted')
       +diarioChip('<span title="Suma del funding de todas las cerradas (ya descontado del PnL): con tasa positiva los largos pagan a los cortos cada 8 h">funding neto ⓘ</span> '+fs2(fundTot),fundTot>0?'pos':'neg')
-      +diarioChip('peor drawdown '+nf(worst,1)+'%','neg'):'')
+      +diarioChip('peor drawdown '+nf(worst,1)+'%','neg')
+      +diarioChip('<span title="Cada operación usa siempre 200 USDT de margen aislado; el PnL se suma en USDT sin reinvertir ganancias">capital fijo 200/op ⓘ</span>','muted')
+      +diarioChip('máx en paralelo: '+maxPar+' ops = '+nf(capMax,0)+' USDT','muted')
+      +diarioChip('sobre capital máx usado: '+nf(retMax,1)+'%',retMax>0?'pos':'neg'):'')
     +'</div>';
   if(!C.length&&!A.length){ h+='<div class="small">Aún no hay operaciones: el flujo diario abre solo cuando algún activo pasa la puerta de volatilidad. También puedes forzar una pasada desde la pestaña Actions del repositorio («Run workflow»).</div>'; }
   if((diarioData.curva||[]).length>1) h+=diarioCurve(diarioData.curva,pnlC,pnlF);
@@ -2392,7 +2399,7 @@ function renderDiario(){
   if(A.length){ h+='<h3 style="margin:12px 0 4px">Abiertas ('+A.length+')</h3>'+A.map(o=>tradeRow(o,false)).join(''); }
   if(C.length){ h+='<h3 style="margin:12px 0 4px">Cerradas ('+C.length+') — ordena, filtra y pulsa una fila para revisar la configuración usada</h3>'+diarioCerradasHTML(C)
     +'<div class="small" style="margin-top:6px">«fin»: salida-arriba/abajo = el precio cerró fuera del rango · sl = stop · liq = liquidación · horizonte = 7 días cumplidos. «funding»: pago periódico del perpetuo (largos pagan a cortos si la tasa es positiva) — ya está descontado del PnL.</div>'; }
-  h+='<div class="small" style="margin-top:8px">El histórico se llenó una vez con un recorrido simulado desde el 01-09-2026: cada día decidió solo con datos anteriores a ese día (sin mirar el futuro). Desde entonces, GitHub Actions añade cada día real. El P&L es de <b>llenado simulado</b> (compras/ventas a los niveles del grid con velas de 1 h, comisiones y funding reales): sin slippage ni llenados parciales. Es el diario para demostrar si la ventaja existe antes de arriesgar dinero real.</div>';
+  h+='<div class="small" style="margin-top:8px"><b>Qué asume la curva:</b> cada operación usa siempre un margen fijo de <b>200 USDT</b> (aislado, 2x); el PnL de todas se <b>suma en USDT sin reinversión</b> — por eso el eje empieza en 0 (es ganancia acumulada, no el saldo de una cuenta). Las operaciones en paralelo (activos distintos el mismo día) cada una usa su propio margen de 200: en este histórico llegaron a ser '+maxPar+' a la vez ('+nf(capMax,0)+' USDT de capital en uso, media '+nf(avgPar,1)+'). No hay interés compuesto: el resultado no crece exponencialmente porque nunca se reinvierte. El histórico se llenó una vez con un recorrido simulado desde el 01-09-2026: cada día decidió solo con datos anteriores a ese día (sin mirar el futuro). Desde entonces, GitHub Actions añade cada día real. El P&L es de <b>llenado simulado</b> (compras/ventas a los niveles del grid con velas de 1 h, comisiones y funding reales): sin slippage ni llenados parciales. Es el diario para demostrar si la ventaja existe antes de arriesgar dinero real.</div>';
   out.innerHTML=h;
 }
 function diarioChart(C,total){
@@ -2433,6 +2440,7 @@ function diarioCurve(curva,pnlC,pnlF){
   s+='<circle cx="'+sx(n-1).toFixed(1)+'" cy="'+sy(real[n-1]).toFixed(1)+'" r="3.5" fill="#2456d6"><title>hoy: '+fs2(real[n-1])+' realizado</title></circle>';
   s+='<text x="'+(W-8)+'" y="14" font-size="11" fill="#333" text-anchor="end">';
   s+='<tspan fill="#2456d6">■</tspan> realizado '+fs2(pnlC)+' USDT · <tspan fill="#8a93a5">■</tspan> total (con flotante '+fs2(pnlF)+') · '+n+' días</text>';
+  s+='<text x="'+x0+'" y="'+(H-16)+'" font-size="10" fill="#666">eje Y: PnL acumulado en USDT con capital fijo de 200 por operación (sin reinversión) — no es el saldo de una cuenta</text>';
   s+='</svg>';
   return s;
 }
