@@ -259,12 +259,12 @@ function procesarDia(estado, view, base, cfg, log) {
 /* ---------- main ---------- */
 async function main() {
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
-  const estado = leerEstado();
   const argBackfill = process.argv.find(a => a.startsWith('--backfill'));
   const backfillFrom = argBackfill ? argBackfill.split('=')[1] : null;
 
   if (!backfillFrom) {
     /* ===== pasada diaria (hoy) ===== */
+    const estado = leerEstado();
     const nowH = Date.now(); let base = nowH; base -= base % 3600000;
     const tMin = Math.min(base - cfg.lookbackDias * DAY, ...estado.abiertas.map(o => o.tApertura - DAY).filter(Number.isFinite));
     const syms = [...new Set([...estado.abiertas.map(o => o.sym), ...cfg.activos, 'BTCUSDT'])];
@@ -283,8 +283,7 @@ async function main() {
   let t0 = Date.parse(backfillFrom + 'T13:00:00Z');
   if (!Number.isFinite(t0)) throw new Error('fecha inválida: ' + backfillFrom);
   const nowH = Date.now(); let hoy = nowH; hoy -= hoy % 3600000;
-  const tStart = Math.min(t0, ...estado.abiertas.map(o => o.tApertura - DAY).filter(Number.isFinite));
-  const from = tStart - (cfg.lookbackDias + 2) * DAY;
+  const from = t0 - (cfg.lookbackDias + 2) * DAY;
   const syms = [...new Set([...cfg.activos, 'BTCUSDT'])];
   const datos = {};
   for (const sym of syms) {
@@ -292,24 +291,62 @@ async function main() {
     datos[sym] = { H: await fetchRange(sym, Math.max(0, from), hoy), F: await fetchFunding(sym, Math.max(0, from), hoy).catch(() => []) };
     console.log(`  ${datos[sym].H.length} velas, ${datos[sym].F.length} fundings`);
   }
-  // curva previa: conservar solo puntos anteriores al backfill (idempotencia)
-  estado.curva = estado.curva.filter(p => p.t < t0);
-  const diasTot = Math.floor((hoy - t0) / DAY) + 1;
-  for (let d = 0; d < diasTot; d++) {
-    const base = t0 + d * DAY;
-    if (base > hoy) break;
-    // vista del día: solo velas/fundings con t < base
-    const view = {};
-    for (const sym of syms) {
-      const H = datos[sym].H, F = datos[sym].F;
-      const iH = lbIdx(H.map(c => c.t), base), iF = lbIdx(F.map(f => f.t), base);
-      view[sym] = { H: H.slice(0, iH), F: F.slice(0, iF) };
+  const argHor = process.argv.find(a => a.startsWith('--horizontes'));
+  if (argHor) {
+    /* experimento: repetir el recorrido completo con distintos límites de horizonte */
+    const hs = argHor.split('=')[1].split(',').map(x => +x.trim()).filter(x => x > 0 && x <= 60);
+    const resultados = [];
+    for (const H of hs) {
+      const cfgH = { ...cfg, horizonteDias: H };
+      console.log(`\n■■■ horizonte ${H} días ■■■`);
+      const est = replay(cfgH, datos, syms, t0, hoy, () => { });
+      const m = metrics(est, cfgH);
+      resultados.push(m);
+      console.log(`horizonte ${H}d: ${m.cerradas} cerradas, ${m.winPct}% éxitos, PnL ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)}, media ${m.media > 0 ? '+' : ''}${nf(m.media, 2)}/op, ${nf(m.pnlDiaOp, 2)} USDT/día-op, peor ${nf(m.peor, 1)}`);
     }
-    console.log(`=== ${new Date(base).toISOString().slice(0, 10)} ===`);
-    procesarDia(estado, view, base, cfg, console.log);
+    resultados.sort((a, b) => b.pnl - a.pnl);
+    fs.mkdirSync(path.join(ROOT, 'estado'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'estado', 'experimento-horizonte.json'), JSON.stringify({ generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: cfg.margen, activos: cfg.activos, resultados }, null, 2));
+    console.log('\n=== comparativa (ordenada por PnL) ===');
+    console.log('horizonte | cerradas | éxitos | PnL | media/op | USDT por día-op | peor op');
+    for (const m of resultados) console.log(`${m.horizonteDias}d | ${m.cerradas} | ${m.winPct}% | ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)} | ${m.media > 0 ? '+' : ''}${nf(m.media, 2)} | ${nf(m.pnlDiaOp, 3)} | ${nf(m.peor, 1)}`);
+    console.log('guardado en estado/experimento-horizonte.json (el diario real no se toca)');
+    return;
   }
+  const estado = replay(cfg, datos, syms, t0, hoy, console.log);
   guardarEstado(estado, cfg);
   const realized = estado.cerradas.reduce((s, c) => s + c.pnl, 0);
   console.log(`\nbackfill completo: ${estado.cerradas.length} cerradas, ${estado.abiertas.length} abiertas, PnL realizado ${realized > 0 ? '+' : ''}${nf(realized, 2)} USDT`);
+}
+/* replay limpio del periodo [t0, hoy] con el cfg dado (estado nuevo) */
+function replay(cfg, datos, syms, t0, hoy, log) {
+  const estado = { version: 1, actualizado: null, curva: [], abiertas: [], cerradas: [] };
+  const diasTot = Math.floor((hoy - t0) / DAY) + 1;
+  const tIndex = new Map(); for (const sym of syms) tIndex.set(sym, datos[sym].H.map(c => c.t));
+  for (let d = 0; d < diasTot; d++) {
+    const base = t0 + d * DAY;
+    if (base > hoy) break;
+    const view = {};
+    for (const sym of syms) {
+      const H = datos[sym].H, F = datos[sym].F, ts = tIndex.get(sym);
+      const iH = lbIdx(ts, base), iF = lbIdx(F.map(f => f.t), base);
+      view[sym] = { H: H.slice(0, iH), F: F.slice(0, iF) };
+    }
+    log(`=== ${new Date(base).toISOString().slice(0, 10)} ===`);
+    procesarDia(estado, view, base, cfg, log);
+  }
+  return estado;
+}
+function metrics(est, cfg) {
+  const C = est.cerradas;
+  const pnl = C.reduce((s, c) => s + c.pnl, 0);
+  const dias = C.reduce((s, c) => s + (c.dias || 0), 0);
+  const wins = C.filter(c => c.pnl > 0).length;
+  const maxPar = Math.max(0, ...est.curva.map(p => p.abiertas));
+  return { horizonteDias: cfg.horizonteDias, cerradas: C.length, exitos: wins, winPct: C.length ? +(wins / C.length * 100).toFixed(1) : 0,
+    pnl: +pnl.toFixed(2), media: C.length ? +(pnl / C.length).toFixed(2) : 0,
+    diasOp: +dias.toFixed(0), pnlDiaOp: dias ? +(pnl / dias).toFixed(3) : 0, maxPar,
+    peor: C.length ? Math.min(...C.map(c => c.pnl)) : 0, mejor: C.length ? Math.max(...C.map(c => c.pnl)) : 0,
+    fins: C.reduce((m, c) => { m[c.fin] = (m[c.fin] || 0) + 1; return m; }, {}) };
 }
 main().then(() => { console.log('✔ completado'); process.exit(0); }).catch(e => { console.error('ERROR:', e.message, '\n', (e.stack || '').split('\n').slice(1, 4).join('\n')); process.exit(1); });
