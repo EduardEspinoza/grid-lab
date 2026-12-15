@@ -2,7 +2,13 @@
 /* analizar.js — motor del diario automático de Grid Lab
    Corre sin navegador (GitHub Actions o local). Lee config.json y estado/operaciones.json,
    descarga velas de Binance Futures, aplica el perfil validado, abre/cierra operaciones
-   con datos reales, y escribe el estado + cerradas.csv. Sin dependencias. */
+   con datos reales, y escribe el estado + cerradas.csv. Sin dependencias.
+
+   Modos:
+     node analizar.js                      → pasada diaria (hoy)
+     node analizar.js --backfill=2026-09-01 → recorre día a día desde esa fecha hasta hoy,
+                                              decidiendo cada día solo con datos anteriores
+                                              (sin mirar el futuro). Se corre una sola vez. */
 
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +33,7 @@ function estimateBeta(pairs) { const n = pairs.length; if (n < 24) return { beta
   let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; }
   return { beta: sxx > 0 ? sxy / sxx : 0.5 }; }
 function lbIdx(arr, t) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < t) lo = m + 1; else hi = m; } return lo; }
+function symSeed(sym) { let h = 0; for (let i = 0; i < sym.length; i++) h = (h * 31 + sym.charCodeAt(i)) | 0; return h >>> 0; }
 
 /* ---------- API Binance ---------- */
 async function j(u) { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + u.slice(0, 90)); return r.json(); }
@@ -157,96 +164,141 @@ function simulate(C, p) {
     if (exIdx < 0 && (c.c < lo || c.c > hi)) { exIdx = idx; exUp = c.c > hi; exPnl = equity(c.c) - M - Math.abs(pos) * q * c.c * taker; if (p.closeOnExit) break; }
     if (p.fund && p.fund.length) { while (fi < p.fund.length && p.fund[fi].t < c.t + 3600000) { const F2 = p.fund[fi]; fi++; if (F2.t >= c.t && pos !== 0) { const pay = pos * q * c.c * F2.r; cash -= pay; fundingPaid += pay; } } }
   }
-  const pnlEnd = liq >= 0 ? -M : (slIdx >= 0 ? slPnl : (tpIdx >= 0 ? tpPnl : (p.closeOnExit && exIdx >= 0 ? exPnl : equity(C[C.length - 1].c) - M)));
+  const lastC = C[C.length - 1];
+  const endIdx = liq >= 0 ? liq : (slIdx >= 0 ? slIdx : (tpIdx >= 0 ? tpIdx : ((p.closeOnExit && exIdx >= 0) ? exIdx : C.length - 1)));
+  const pnlEnd = liq >= 0 ? -M : (slIdx >= 0 ? slPnl : (tpIdx >= 0 ? tpPnl : (p.closeOnExit && exIdx >= 0 ? exPnl : equity(lastC.c) - M)));
   const endReason = liq >= 0 ? 'liq' : (slIdx >= 0 ? 'sl' : (tpIdx >= 0 ? 'tp' : ((p.closeOnExit && exIdx >= 0) ? (exUp ? 'salida-arriba' : 'salida-abajo') : 'horizonte')));
   const horCompleto = C.length >= Math.round(p.horDias * 24 * 0.8);
-  return { pnlEnd: +pnlEnd.toFixed(2), minEq: +((minEq - M) / M * 100).toFixed(1), endReason, horCompleto, cerrada: liq >= 0 || slIdx >= 0 || tpIdx >= 0 || (p.closeOnExit && exIdx >= 0) || (C.length >= Math.round(p.horDias * 24 * 0.8)) };
+  return { pnlEnd: +pnlEnd.toFixed(2), minEq: +((minEq - M) / M * 100).toFixed(1), endReason, horCompleto,
+    cerrada: liq >= 0 || slIdx >= 0 || tpIdx >= 0 || (p.closeOnExit && exIdx >= 0) || (C.length >= Math.round(p.horDias * 24 * 0.8)),
+    exitT: C[endIdx].t, exitP: +C[endIdx].c.toFixed(4), funding: +fundingPaid.toFixed(2) };
+}
+
+/* ---------- estado ---------- */
+function leerEstado() {
+  const estPath = path.join(ROOT, 'estado', 'operaciones.json');
+  let estado = { version: 1, actualizado: null, curva: [], abiertas: [], cerradas: [] };
+  try { estado = JSON.parse(fs.readFileSync(estPath, 'utf8')); } catch (e) { }
+  estado.abiertas = estado.abiertas || []; estado.cerradas = estado.cerradas || []; estado.curva = estado.curva || [];
+  return estado;
+}
+function guardarEstado(estado, cfg) {
+  fs.mkdirSync(path.join(ROOT, 'estado'), { recursive: true });
+  estado.actualizado = new Date().toISOString();
+  fs.writeFileSync(path.join(ROOT, 'estado', 'operaciones.json'), JSON.stringify(estado, null, 2));
+  const head = 'sym,apertura,cierre,dias,modo,P0,rango_inf,rango_sup,grids,apalancamiento,sl_pct,fin,salida_precio,pnl_usdt,pnl_pct,funding_usdt,peor_patrimonio_pct,p_stays,prob_up,beta,regimen,resultado';
+  const csv = [head].concat(estado.cerradas.map(c => [c.sym, new Date(c.tApertura).toISOString(), new Date(c.tCierre).toISOString(), c.dias, c.mode || 'long', c.P0, c.lo, c.hi, c.N, c.lev, c.sl, c.fin, c.exitP, c.pnl, c.pnlPct, c.funding ?? '', c.minEq, c.staysP ?? '', c.probUp ?? '', c.beta ?? '', c.regime ?? '', c.pnl > 0 ? 'exito' : 'fracaso'].join(','))).join('\n');
+  fs.writeFileSync(path.join(ROOT, 'estado', 'cerradas.csv'), csv);
+}
+
+/* ---------- un día de decisión (sin mirar el futuro) ---------- */
+/* view: {H,F} de CADA activo recortados a `base` (velas con t < base). Mutará estado. */
+function procesarDia(estado, view, base, cfg, log) {
+  const say = log || (() => { });
+  // 1) cerrar abiertas cuya salida ocurrió con velas hasta `base`
+  const aunAbiertas = [];
+  for (const op of estado.abiertas) {
+    const v = view[op.sym]; if (!v) { aunAbiertas.push(op); continue; }
+    const i0 = lbIdx(v.H.map(c => c.t), op.tApertura);
+    const C = v.H.slice(i0, v.H.length);
+    if (C.length < 24) { aunAbiertas.push(op); continue; }
+    const f0 = lbIdx(v.F.map(f => f.t), op.tApertura);
+    const res = simulate(C, { lo: op.lo, hi: op.hi, N: op.N, mode: op.mode || 'long', leverage: op.lev, margin: cfg.margen, sizing: cfg.sizing || 'binance', closeOnExit: true, maker: cfg.comisionMaker / 100, taker: cfg.comisionTaker / 100, mmr: cfg.mmr / 100, itv: '1h', horDias: op.horizonteDias || cfg.horizonteDias, fund: v.F.slice(f0, v.F.length), sl: op.sl / 100, tp: 0 });
+    if (res.error) { aunAbiertas.push(op); continue; }
+    if (!res.cerrada) { op.pnlActual = res.pnlEnd; op.minEqActual = res.minEq; op.diasActual = +((C[C.length - 1].t + 3600000 - op.tApertura) / DAY).toFixed(1); aunAbiertas.push(op); continue; }
+    const pnl = res.pnlEnd;
+    estado.cerradas.push({ ...op, tCierre: res.exitT, exitP: res.exitP, funding: res.funding, pnl, pnlPct: +(pnl / cfg.margen * 100).toFixed(2), minEq: res.minEq, fin: res.endReason, dias: +((res.exitT - op.tApertura) / DAY).toFixed(1) });
+    say(`  ✖ cerrada ${op.sym}: ${pnl > 0 ? '+' : ''}${nf(pnl, 2)} USDT (${res.endReason}, ${nf(res.exitP, 4)})`);
+  }
+  // 2) evaluar entradas nuevas (activos sin operación abierta), solo con datos ≤ base
+  const abiertasSym = new Set(aunAbiertas.map(o => o.sym));
+  const BH = view['BTCUSDT'] ? view['BTCUSDT'].H : null;
+  for (const sym of cfg.activos) {
+    if (abiertasSym.has(sym)) continue;
+    const v = view[sym]; if (!v || v.H.length < (cfg.lookbackDias * 24) * 0.8) continue;
+    const past = v.H.slice(Math.max(0, v.H.length - cfg.lookbackDias * 24));
+    const P0 = past[past.length - 1].c;
+    const atrN = atr14(past);
+    // puerta de volatilidad: ATR actual vs media de 30 días (720 velas)
+    const trs = []; for (let i = 1; i < past.length; i++) { const tr = Math.max(past[i].h - past[i].l, Math.abs(past[i].h - past[i - 1].c), Math.abs(past[i].l - past[i - 1].c)); trs.push(tr); }
+    const atrMedia = trs.slice(-720).reduce((s, x) => s + x, 0) / Math.max(1, Math.min(720, trs.length));
+    if (!(atrN > atrMedia)) { say(`  · ${sym}: puerta de volatilidad NO pasa (ATR ${nf(atrN, 4)} vs media ${nf(atrMedia, 4)})`); continue; }
+    // pares alineados con BTC para la proyección
+    if (!BH || BH.length < 200) continue;
+    const map2 = new Map(); for (let i = 1; i < BH.length; i++) map2.set(BH[i].t, Math.log(BH[i].c / BH[i - 1].c));
+    const pw = []; for (let i = 1; i < past.length; i++) { const r = map2.get(past[i].t); if (r !== undefined) pw.push([Math.log(past[i].c / past[i - 1].c), r]); }
+    if (pw.length < 200) continue;
+    const bt = estimateBeta(pw);
+    const reg = trendStat(past, 7);
+    const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: (symSeed(sym) ^ ((base / DAY) | 0)) >>> 0, volDays: 7, volScale: true });
+    const rec = recommend(proj, { margin: cfg.margen, levCap: cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100 });
+    if (rec.probs.stays < 0.55) { say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
+    const op = { sym, mode: rec.mode, tApertura: base, P0: +P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: rec.N, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
+      tFin: base + cfg.horizonteDias * DAY, staysP: +(rec.probs.stays * 100).toFixed(0), probUp: +(rec.probUp * 100).toFixed(0), beta: +bt.beta.toFixed(2), regime: reg.dir, conf: rec.conf };
+    aunAbiertas.push(op);
+    say(`  🟢 abierta ${sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${rec.N} grids, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%`);
+  }
+  estado.abiertas = aunAbiertas;
+  // 3) punto de la curva diaria
+  const realized = estado.cerradas.reduce((s, c) => s + c.pnl, 0);
+  const floating = estado.abiertas.reduce((s, o) => s + (o.pnlActual || 0), 0);
+  estado.curva.push({ t: base, realizado: +realized.toFixed(2), flotante: +floating.toFixed(2), abiertas: estado.abiertas.length, cerradas: estado.cerradas.length });
 }
 
 /* ---------- main ---------- */
 async function main() {
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
-  const estPath = path.join(ROOT, 'estado', 'operaciones.json');
-  let estado = { version: 1, actualizado: null, abiertas: [], cerradas: [] };
-  try { estado = JSON.parse(fs.readFileSync(estPath, 'utf8')); } catch (e) { }
-  estado.abiertas = estado.abiertas || []; estado.cerradas = estado.cerradas || [];
+  const estado = leerEstado();
+  const argBackfill = process.argv.find(a => a.startsWith('--backfill'));
+  const backfillFrom = argBackfill ? argBackfill.split('=')[1] : null;
 
-  const nowH = Date.now(); let base = nowH; base -= base % 3600000;
+  if (!backfillFrom) {
+    /* ===== pasada diaria (hoy) ===== */
+    const nowH = Date.now(); let base = nowH; base -= base % 3600000;
+    const tMin = Math.min(base - cfg.lookbackDias * DAY, ...estado.abiertas.map(o => o.tApertura - DAY).filter(Number.isFinite));
+    const syms = [...new Set([...estado.abiertas.map(o => o.sym), ...cfg.activos, 'BTCUSDT'])];
+    const datos = {};
+    for (const sym of syms) {
+      console.log(`  descargando ${sym}…`);
+      datos[sym] = { H: await fetchRange(sym, Math.max(0, tMin), base), F: await fetchFunding(sym, Math.max(0, tMin), base).catch(() => []) };
+    }
+    procesarDia(estado, datos, base, cfg, console.log);
+    guardarEstado(estado, cfg);
+    console.log(`estado guardado: ${estado.abiertas.length} abiertas, ${estado.cerradas.length} cerradas`);
+    return;
+  }
 
-  // cerrar abiertas vencidas o por salir, con velas reales
-  const needSyms = new Set([...estado.abiertas.map(t2 => t2.sym), ...cfg.activos]);
+  /* ===== backfill: día a día desde `backfillFrom` hasta hoy, sin mirar el futuro ===== */
+  let t0 = Date.parse(backfillFrom + 'T13:00:00Z');
+  if (!Number.isFinite(t0)) throw new Error('fecha inválida: ' + backfillFrom);
+  const nowH = Date.now(); let hoy = nowH; hoy -= hoy % 3600000;
+  const tStart = Math.min(t0, ...estado.abiertas.map(o => o.tApertura - DAY).filter(Number.isFinite));
+  const from = tStart - (cfg.lookbackDias + 2) * DAY;
+  const syms = [...new Set([...cfg.activos, 'BTCUSDT'])];
   const datos = {};
-  for (const sym of needSyms) {
-    const tMin = Math.min(base - (cfg.lookbackDias) * DAY, ...estado.abiertas.filter(t3 => t3.sym === sym).map(t3 => t3.tApertura - DAY));
-    setStatus(`descargando ${sym}…`);
-    datos[sym] = { H: await fetchRange(sym, Math.max(0, tMin), base), F: await fetchFunding(sym, Math.max(0, tMin), base).catch(() => []) };
+  for (const sym of syms) {
+    console.log(`descargando ${sym} (${new Date(from).toISOString().slice(0, 10)} → hoy)…`);
+    datos[sym] = { H: await fetchRange(sym, Math.max(0, from), hoy), F: await fetchFunding(sym, Math.max(0, from), hoy).catch(() => []) };
+    console.log(`  ${datos[sym].H.length} velas, ${datos[sym].F.length} fundings`);
   }
-
-  // 1) cerrar abiertas
-  const aunAbiertas = [];
-  for (const op of estado.abiertas) {
-    const d2 = datos[op.sym]; if (!d2) { aunAbiertas.push(op); continue; }
-    const i0 = lbIdx(d2.H.map(c => c.t), op.tApertura);
-    const C = d2.H.slice(i0, d2.H.length);
-    if (C.length < 24) { aunAbiertas.push(op); continue; }
-    const res = simulate(C, { lo: op.lo, hi: op.hi, N: op.N, mode: op.mode || 'long', leverage: op.lev, margin: cfg.margen, sizing: 'binance', closeOnExit: true, maker: cfg.comisionMaker / 100, taker: cfg.comisionTaker / 100, mmr: cfg.mmr / 100, itv: '1h', horDias: op.horizonteDias || cfg.horizonteDias, fund: d2.F, sl: op.sl / 100, tp: 0 });
-    if (res.error) { aunAbiertas.push(op); continue; }
-    const cubre = C.length >= Math.round((op.horizonteDias || cfg.horizonteDias) * 24 * 0.8);
-    if (!res.cerrada && !cubre && res.endReason === 'horizonte') { op.pnlActual = res.pnlEnd; op.diasActual = +((C[C.length - 1].t - op.tApertura) / DAY).toFixed(1); aunAbiertas.push(op); continue; }
-    if (!res.cerrada && res.endReason === 'horizonte' && C.length < (op.horizonteDias || cfg.horizonteDias) * 24) { op.pnlActual = res.pnlEnd; op.diasActual = +((C[C.length - 1].t - op.tApertura) / DAY).toFixed(1); aunAbiertas.push(op); continue; }
-    const pnl = res.pnlEnd, res2 = pnl > 0 ? 'éxito' : 'fracaso';
-    estado.cerradas.push({ ...op, tCierre: C[C.length - 1].t, pnl, pnlPct: +(pnl / cfg.margen * 100).toFixed(2), minEq: res.minEq, fin: res.endReason, resultado: res2, dias: +((C[C.length - 1].t - op.tApertura) / DAY).toFixed(1) });
-    console.log(`cerrada ${op.sym}: ${pnl > 0 ? '+' : ''}${nf(pnl, 2)} USDT (${res.endReason})`);
+  // curva previa: conservar solo puntos anteriores al backfill (idempotencia)
+  estado.curva = estado.curva.filter(p => p.t < t0);
+  const diasTot = Math.floor((hoy - t0) / DAY) + 1;
+  for (let d = 0; d < diasTot; d++) {
+    const base = t0 + d * DAY;
+    if (base > hoy) break;
+    // vista del día: solo velas/fundings con t < base
+    const view = {};
+    for (const sym of syms) {
+      const H = datos[sym].H, F = datos[sym].F;
+      const iH = lbIdx(H.map(c => c.t), base), iF = lbIdx(F.map(f => f.t), base);
+      view[sym] = { H: H.slice(0, iH), F: F.slice(0, iF) };
+    }
+    console.log(`=== ${new Date(base).toISOString().slice(0, 10)} ===`);
+    procesarDia(estado, view, base, cfg, console.log);
   }
-
-  // 2) evaluar entradas nuevas (activos sin operación abierta)
-  const abiertasSym = new Set(aunAbiertas.map(o => o.sym));
-  for (const sym of cfg.activos) {
-    if (abiertasSym.has(sym)) continue;
-    const d2 = datos[sym]; if (!d2 || d2.H.length < (cfg.lookbackDias + 2) * 24 * 0.8) continue;
-    const past = d2.H.slice(Math.max(0, d2.H.length - cfg.lookbackDias * 24));
-    const pw = [];
-    // pares alineados con BTC (se descarga si falta)
-    if (!datos['BTCUSDT']) { setStatus('descargando BTCUSDT…'); datos['BTCUSDT'] = { H: await fetchRange('BTCUSDT', base - (cfg.lookbackDias) * DAY, base), F: [] }; }
-    const map2 = new Map(); const BH = datos['BTCUSDT'].H;
-    for (let i = 1; i < BH.length; i++) map2.set(BH[i].t, Math.log(BH[i].c / BH[i - 1].c));
-    for (let i = 1; i < past.length; i++) { const r = map2.get(past[i].t); if (r !== undefined) pw.push([Math.log(past[i].c / past[i - 1].c), r]); }
-    if (pw.length < 200) continue;
-    const bt = estimateBeta(pw);
-    const P0 = past[past.length - 1].c;
-    const atrN = atr14(past);
-    // puerta de volatilidad: ATR actual vs media ATR de 30 días
-    const atrArr = [];
-    for (let i = 1; i < past.length; i++) { const tr = Math.max(past[i].h - past[i].l, Math.abs(past[i].h - past[i - 1].c), Math.abs(past[i].l - past[i - 1].c)); atrArr.push(tr); }
-    const ult720 = atrArr.slice(-720);
-    const atrMedia = ult720.reduce((s, v) => s + v, 0) / Math.max(1, ult720.length);
-    if (!(atrN > atrMedia)) { console.log(`${sym}: puerta de volatilidad NO pasa (ATR ${nf(atrN, 2)} vs media ${nf(atrMedia,2)}) — no abre`); continue; }
-    const reg = trendStat(past, 7);
-    const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: 20261213, volDays: 7, volScale: true });
-    const rec = recommend(proj, { margin: cfg.margen, levCap: cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20 });
-    if (rec.probs.stays < 0.55) { console.log(`${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
-    const f0 = lbIdx(d2.F.map(f => f.t), base - 7 * DAY), f1 = d2.F.length;
-    const fW = d2.F.slice(f0, f1);
-    const simC = d2.H.slice(lbIdx(d2.H.map(c => c.t), base), d2.H.length);
-    const sim = simulate(simC, { lo: rec.lo, hi: rec.hi, N: rec.N, mode: rec.mode, leverage: rec.leverage, margin: cfg.margen, sizing: 'binance', closeOnExit: true, maker: cfg.comisionMaker / 100, taker: cfg.comisionTaker / 100, mmr: cfg.mmr / 100, itv: '1h', horDias: cfg.horizonteDias, fund: fW, sl: cfg.slPct / 100, tp: 0 });
-    if (sim.error) continue;
-    if (sim.cerrada) { console.log(`${sym}: la recomendación se habría cerrado ya en paper — no abre`); continue; }
-    const op = { sym, mode: rec.mode, tApertura: base, P0: +P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: rec.N, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
-      tFin: base + cfg.horizonteDias * DAY, staysP: +(rec.probs.stays * 100).toFixed(0), probUp: +(rec.probUp * 100).toFixed(0), beta: +bt.beta.toFixed(2), regime: reg.dir };
-    aunAbiertas.push(op);
-    console.log(`🟢 abierta ${sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo,1)}–${nf(rec.hi,1)}, ${rec.N} grids, P(se mantiene) ${nf(rec.probs.stays*100,0)}%`);
-  }
-  estado.abiertas = aunAbiertas;
-  estado.actualizado = new Date().toISOString();
-
-  // guardar
-  fs.mkdirSync(path.join(ROOT, 'estado'), { recursive: true });
-  fs.writeFileSync(estPath, JSON.stringify(estado, null, 2));
-  // cerradas.csv
-  const head = 'sym,apertura,cierre,dias,P0,lo,hi,N,lev,fin,pnl_usdt,pnl_pct,resultado,peor_patrimonio_pct';
-  const csv = [head].concat(estado.cerradas.map(c => [c.sym, new Date(c.tApertura).toISOString(), new Date(c.tCierre).toISOString(), c.dias, c.P0, c.lo, c.hi, c.N, c.lev, c.fin, c.pnl, c.pnlPct, c.resultado, c.minEq].join(','))).join('\n');
-  fs.writeFileSync(path.join(ROOT, 'estado', 'cerradas.csv'), csv);
-  console.log('estado guardado: ' + estado.abiertas.length + ' abiertas, ' + estado.cerradas.length + ' cerradas');
+  guardarEstado(estado, cfg);
+  const realized = estado.cerradas.reduce((s, c) => s + c.pnl, 0);
+  console.log(`\nbackfill completo: ${estado.cerradas.length} cerradas, ${estado.abiertas.length} abiertas, PnL realizado ${realized > 0 ? '+' : ''}${nf(realized, 2)} USDT`);
 }
-function setStatus(s) { console.log('  ' + s); }
-main().then(() => { console.log('✔ diario completado'); process.exit(0); }).catch(e => { console.error('ERROR:', e.message, '\n', (e.stack || '').split('\n')[1] || ''); process.exit(1); });
+main().then(() => { console.log('✔ completado'); process.exit(0); }).catch(e => { console.error('ERROR:', e.message, '\n', (e.stack || '').split('\n').slice(1, 4).join('\n')); process.exit(1); });

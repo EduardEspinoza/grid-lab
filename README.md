@@ -24,7 +24,8 @@ No requiere build ni dependencias: es un único HTML estático.
 
 La carpeta incluye un circuito que registra solo las recomendaciones y su resultado real:
 
-- **`analizar.js`** — el motor en Node (sin dependencias): descarga velas de 1 h de cada activo de `config.json`, aplica el perfil validado (puerta de volatilidad ATR > media 30 días, proyección referenciada en BTC, P(se mantiene) ≥ 55%), abre operaciones de papel y las cierra calculando el P&L con velas reales (salida del rango, SL −50% u horizonte de 7 días). Escribe `estado/operaciones.json` y `estado/cerradas.csv`.
+- **`analizar.js`** — el motor en Node (sin dependencias): descarga velas de 1 h de cada activo de `config.json`, aplica el perfil validado (puerta de volatilidad ATR > media 30 días, proyección referenciada en BTC, P(se mantiene) ≥ 55%), abre operaciones de papel y las cierra calculando el P&L con velas reales (salida del rango, SL −50% u horizonte de 7 días). Escribe `estado/operaciones.json` (con la curva diaria de PnL) y `estado/cerradas.csv`.
+  - El histórico arrancó con **un backfill único** (`node analizar.js --backfill=2026-09-01`): recorrió día a día desde el 1 de septiembre decidiendo cada día solo con datos anteriores a ese día. Se corre una vez; el resto lo va generando la pasada diaria.
 - **`.github/workflows/grid-diario.yml`** — lo corre GitHub cada día a las 13:05 UTC y guarda el resultado como commit (usa el `GITHUB_TOKEN` interno: no hay tokens que proteger). También se puede forzar a mano: pestaña **Actions → Diario grid → Run workflow**.
 - **Vista**: en la herramienta, pestaña "Operar ahora" → sección **"Diario automático"** muestra abiertas, cerradas, gráfico de PnL acumulado y % de acierto, leyendo `estado/operaciones.json` del propio repo.
 
