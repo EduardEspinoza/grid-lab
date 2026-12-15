@@ -1,0 +1,14 @@
+{
+  "_doc": "Config del diario automático. 'activos' = perps USDT vigilados (deben existir en Binance Futures). Horas/días en UTC.",
+  "activos": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT", "LTCUSDT", "LINKUSDT", "AVAXUSDT"],
+  "margen": 200,
+  "apalancamiento": 2,
+  "slPct": 50,
+  "atrMul": 0.6,
+  "horizonteDias": 7,
+  "lookbackDias": 45,
+  "comisionMaker": 0.018,
+  "comisionTaker": 0.045,
+  "mmr": 0.5,
+  "sizing": "binance"
+}

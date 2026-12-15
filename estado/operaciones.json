@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-15T18:06:32.740Z",
+  "abiertas": [
+    {
+      "sym": "LTCUSDT",
+      "mode": "short",
+      "tApertura": 1797357600000,
+      "P0": 39.86,
+      "lo": 31.8,
+      "hi": 46.4,
+      "N": 14,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1797962400000,
+      "staysP": 80,
+      "probUp": 35,
+      "beta": 0.8,
+      "regime": "up"
+    }
+  ],
+  "cerradas": []
+}

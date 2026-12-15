@@ -161,6 +161,16 @@ li{margin:4px 0}
         <div class="bar" style="margin-top:10px"><i id="opScanProg"></i></div>
         <div id="opScanOut" style="margin-top:10px"></div>
       </div>
+      <div class="card">
+        <h3>Diario automático — recomendaciones registradas y su resultado</h3>
+        <div class="small">Un flujo de GitHub Actions corre <code>analizar.js</code> cada día a las 13:05 UTC con el mismo motor y el perfil validado: si algún activo de <code>config.json</code> pasa la puerta de volatilidad, abre una operación de papel y la registra en <code>estado/operaciones.json</code>; cuando sale (rango, SL u horizonte de 7 días), calcula el resultado con las velas reales y la marca como éxito o fracaso. Cada cambio queda como commit con historial.</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
+          <button class="sec" id="opDiarioBtn">Cargar diario</button>
+          <label class="small sec" style="display:flex;gap:6px;align-items:center;cursor:pointer" title="Si abres la página como archivo local (file://) el navegador puede bloquear la lectura del JSON: cárgalo aquí a mano">cargar operaciones.json a mano <input id="opDiarioFile" type="file" accept=".json" style="display:none"></label>
+          <span id="opDiarioEst" class="small"></span>
+        </div>
+        <div id="opDiarioOut" style="margin-top:10px"></div>
+      </div>
     </section>
     <!-- ======== SIMULADOR ======== -->
     <section id="tab-sim">
@@ -2269,6 +2279,71 @@ function labRender(margin,hor,lev,nSkVol,label){
   $('labCsvGood').addEventListener('click',()=>dl(R.filter(r=>r.pnl>0),'lab-exitosos.csv'));
   $('labCsvBad').addEventListener('click',()=>dl(R.filter(r=>r.pnl<=0),'lab-fracasos.csv'));
 }
+/* ================= diario automático (GitHub Actions) ================= */
+let diarioData=null;
+function diarioChip(txt,cls){ return '<span class="chip '+(cls||'')+'">'+txt+'</span>'; }
+function renderDiario(){
+  const out=$('opDiarioOut'); if(!diarioData){ out.innerHTML=''; return; }
+  const A=diarioData.abiertas||[], C=(diarioData.cerradas||[]).slice().sort((x,y)=>x.tCierre-y.tCierre);
+  const act=diarioData.actualizado?isoDT(new Date(diarioData.actualizado).getTime())+' UTC':'—';
+  const exitos=C.filter(c=>c.pnl>0).length, fracs=C.length-exitos;
+  const pnlC=C.reduce((s,c)=>s+c.pnl,0), pnlF=A.reduce((s,o)=>s+(o.pnlActual||0),0);
+  const win=C.length?exitos/C.length*100:0;
+  const worst=Math.min(0,...C.map(c=>c.minEq).filter(v=>typeof v==='number'));
+  let h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
+    +diarioChip('⏱ actualizado '+act,'muted')
+    +diarioChip('📈 abiertas: '+A.length+(pnlF?' ('+(pnlF>0?'+':'')+nf(pnlF,2)+' flotante)':''),pnlF>0?'pos':(pnlF<0?'neg':'muted'))
+    +diarioChip('✔ cerradas: '+C.length,C.length?'muted':'muted')
+    +(C.length?diarioChip('acumulado '+(pnlC>0?'+':'')+nf(pnlC,2)+' USDT',pnlC>0?'pos':'neg')+diarioChip('éxitos '+exitos+'/'+C.length+' ('+nf(win,0)+'%)',win>=50?'pos':'muted')+diarioChip('peor drawdown '+nf(worst,1)+'%','neg'):'')
+    +'</div>';
+  if(!C.length&&!A.length){ h+='<div class="small">Aún no hay operaciones: el flujo diario abre solo cuando algún activo pasa la puerta de volatilidad. También puedes forzar una pasada desde la pestaña Actions del repositorio («Run workflow»).</div>'; }
+  if(C.length) h+=diarioChart(C,pnlC);
+  if(A.length){ h+='<h3 style="margin:10px 0 4px">Abiertas</h3><table><tr><th>activo</th><th>modo</th><th>abierta</th><th>días</th><th>entrada</th><th>rango</th><th>grids</th><th>apal.</th><th>P(se mantiene)</th><th>PnL actual</th></tr>'
+    +A.map(o=>'<tr><td><b>'+o.sym+'</b></td><td>'+(o.mode||'long')+'</td><td>'+dmy(o.tApertura)+'</td><td>'+nf(o.diasActual||((Date.now()-o.tApertura)/DAY),1)+'</td><td>'+nf(o.P0,4)+'</td><td>'+nf(o.lo,2)+'–'+nf(o.hi,2)+'</td><td>'+o.N+'</td><td>'+o.lev+'x</td><td>'+nf(o.staysP||0,0)+'%</td><td class="'+pctCls(o.pnlActual||0)+'">'+((o.pnlActual||0)>0?'+':'')+nf(o.pnlActual||0,2)+'</td></tr>').join('')+'</table>'; }
+  if(C.length){ h+='<h3 style="margin:10px 0 4px">Cerradas</h3><table><tr><th>activo</th><th>abierta</th><th>cerrada</th><th>días</th><th>fin</th><th>PnL</th><th>% margen</th><th>peor equity</th><th>resultado</th></tr>'
+    +C.map(c=>'<tr><td><b>'+c.sym+'</b></td><td>'+dmy(c.tApertura)+'</td><td>'+dmy(c.tCierre)+'</td><td>'+nf(c.dias,1)+'</td><td>'+(c.fin||'—')+'</td><td class="'+pctCls(c.pnl)+'">'+(c.pnl>0?'+':'')+nf(c.pnl,2)+'</td><td class="'+pctCls(c.pnlPct)+'">'+(c.pnlPct>0?'+':'')+nf(c.pnlPct,1)+'%</td><td class="neg">'+nf(c.minEq,1)+'%</td><td>'+(c.pnl>0?'✅ éxito':'❌ fracaso')+'</td></tr>').join('')+'</table>'
+    +'<div class="small" style="margin-top:6px">«fin»: salida-arriba/abajo = el precio cerró fuera del rango · sl = stop · liq = liquidación · horizonte = 7 días cumplidos. CSV descargable en el repo: <code>estado/cerradas.csv</code>.</div>'; }
+  h+='<div class="small" style="margin-top:8px">El P&L es de <b>llenado simulado</b> (compras/ventas a los niveles del grid con velas de 1 h, comisiones y funding reales): sin slippage ni llenados parciales. Es el diario para demostrar si la ventaja existe antes de arriesgar dinero real.</div>';
+  out.innerHTML=h;
+}
+function diarioChart(C,total){
+  const W=Math.min(860,Math.max(320,(document.getElementById('opDiarioOut').clientWidth||600)-24)),H=190;
+  let cum=0; const pts=C.map(c=>{cum+=c.pnl;return {sym:c.sym,cum:+cum.toFixed(2),pnl:c.pnl};});
+  const mx=Math.max(1,...pts.map(p=>Math.abs(p.cum)))*1.15;
+  const yMid=(16+H-30)/2;
+  const sy=v=>yMid-(v/mx)*(yMid-16), sx=i=>pts.length>1?x0+(x1-x0)*i/(pts.length-1):(x0+x1)/2;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;border:1px solid rgba(0,0,0,.08);border-radius:6px;background:#fff">';
+  s+='<line x1="'+x0+'" y1="'+sy(0)+'" x2="'+x1+'" y2="'+sy(0)+'" stroke="#999" stroke-dasharray="3 3"/>';
+  s+='<text x="'+(x0-4)+'" y="'+(sy(mx)+4)+'" font-size="10" fill="#666" text-anchor="end">+'+nf(mx,0)+'</text>';
+  s+='<text x="'+(x0-4)+'" y="'+(sy(0)+4)+'" font-size="10" fill="#666" text-anchor="end">0</text>';
+  s+='<text x="'+(x0-4)+'" y="'+(sy(-mx)+4)+'" font-size="10" fill="#666" text-anchor="end">−'+nf(mx,0)+'</text>';
+  let d=''; pts.forEach((p,i)=>{ d+=(i?'L':'M')+sx(i).toFixed(1)+' '+sy(p.cum).toFixed(1)+' '; });
+  s+='<path d="'+d+'" fill="none" stroke="#2456d6" stroke-width="2"/>';
+  pts.forEach((p,i)=>{ s+='<circle cx="'+sx(i).toFixed(1)+'" cy="'+sy(p.cum).toFixed(1)+'" r="3" fill="'+(p.pnl>0?'#1a9850':'#d73027')+'"><title>'+p.sym+' '+(p.pnl>0?'+':'')+nf(p.pnl,2)+' · acumulado '+(p.cum>0?'+':'')+nf(p.cum,2)+'</title></circle>'; });
+  s+='<text x="'+(W-8)+'" y="'+(yTop+2)+'" font-size="11" fill="#333" text-anchor="end">PnL acumulado: '+(total>0?'+':'')+nf(total,2)+' USDT ('+pts.length+' cerradas)</text>';
+  s+='</svg>';
+  return s;
+}
+async function loadDiario(){
+  $('opDiarioEst').textContent='cargando…';
+  try{
+    const r=await fetch('estado/operaciones.json',{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    diarioData=await r.json();
+    $('opDiarioEst').textContent='';
+    renderDiario();
+  }catch(e){
+    $('opDiarioEst').innerHTML='<span class="neg">no se pudo leer estado/operaciones.json ('+e.message+')</span>';
+    $('opDiarioOut').innerHTML='<div class="small">Si abres la página como <b>archivo local</b> (file://) el navegador bloquea la lectura de archivos vecinos: usa «cargar operaciones.json a mano» (descárgalo del repo) o abre la herramienta desde GitHub Pages, donde se lee solo.</div>';
+  }
+}
+$('opDiarioBtn').addEventListener('click',loadDiario);
+$('opDiarioFile').addEventListener('change',ev=>{
+  const f=ev.target.files&&ev.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ diarioData=JSON.parse(rd.result); $('opDiarioEst').textContent=''; renderDiario(); }catch(e){ $('opDiarioEst').innerHTML='<span class="neg">JSON inválido: '+e.message+'</span>'; } };
+  rd.readAsText(f);
+});
 /* perfil validado persistente */
 try{
   if(!localStorage.getItem('gl:validated')){
@@ -2303,7 +2378,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   const noSide = ['retro','lab','operar'].includes(t.dataset.tab);
   document.getElementById('sidebar').style.display = noSide?'none':'';
   document.querySelector('.wrap').style.gridTemplateColumns = noSide?'1fr':'';
-  if(t.dataset.tab==='operar' && !$('opOut').innerHTML) opRun();
+  if(t.dataset.tab==='operar'){ if(!$('opOut').innerHTML) opRun(); if(!diarioData&&!$('opDiarioOut').innerHTML) loadDiario(); }
   if(t.dataset.tab==='test' && !$('testOut').innerHTML) $('runTests').click();
 }));
 $('demoBtn').textContent='Modo demo';

@@ -1,0 +1,37 @@
+name: Diario grid
+
+on:
+  schedule:
+    # 13:05 UTC cada día, tras el cierre de la vela horaria (00:00 UTC de referencia no necesario)
+    - cron: '5 13 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: diario-grid
+  cancel-in-progress: false
+
+jobs:
+  diario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Ejecutar análisis diario
+        run: node analizar.js
+
+      - name: Commit del estado
+        run: |
+          git config user.name "grid-bot"
+          git config user.email "actions@localhost"
+          git add estado/operaciones.json estado/cerradas.csv
+          git diff --cached --quiet && echo "sin cambios" && exit 0
+          git commit -m "diario: $(date -u +%F) — $(node -e "const s=require('./estado/operaciones.json');console.log(s.abiertas.length+' abiertas, '+s.cerradas.length+' cerradas')")"
+          git push
