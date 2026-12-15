@@ -213,6 +213,7 @@ function procesarDia(estado, view, base, cfg, log) {
   // 2) evaluar entradas nuevas (activos sin operación abierta), solo con datos ≤ base
   const abiertasSym = new Set(aunAbiertas.map(o => o.sym));
   const BH = view['BTCUSDT'] ? view['BTCUSDT'].H : null;
+  const cands = [];
   for (const sym of cfg.activos) {
     if (abiertasSym.has(sym)) continue;
     const v = view[sym]; if (!v || v.H.length < (cfg.lookbackDias * 24) * 0.8) continue;
@@ -233,11 +234,19 @@ function procesarDia(estado, view, base, cfg, log) {
     const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: (symSeed(sym) ^ ((base / DAY) | 0)) >>> 0, volDays: 7, volScale: true });
     const rec = recommend(proj, { margin: cfg.margen, levCap: cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100 });
     if (rec.probs.stays < 0.55) { say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
-    const op = { sym, mode: rec.mode, tApertura: base, P0: +P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: rec.N, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
-      tFin: base + cfg.horizonteDias * DAY, staysP: +(rec.probs.stays * 100).toFixed(0), probUp: +(rec.probUp * 100).toFixed(0), beta: +bt.beta.toFixed(2), regime: reg.dir, conf: rec.conf };
-    aunAbiertas.push(op);
-    say(`  🟢 abierta ${sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${rec.N} grids, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%`);
+    cands.push({ sym, rec, P0, bt, reg });
   }
+  // cupo paralelo: abrir las de mayor confianza hasta el tope
+  cands.sort((a, b) => b.rec.conf - a.rec.conf);
+  const cupo = Math.max(0, (cfg.maxParalelas || 10) - aunAbiertas.length);
+  for (const c of cands.slice(0, cupo)) {
+    const rec = c.rec;
+    const op = { sym: c.sym, mode: rec.mode, tApertura: base, P0: +c.P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: rec.N, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
+      tFin: base + cfg.horizonteDias * DAY, staysP: +(rec.probs.stays * 100).toFixed(0), probUp: +(rec.probUp * 100).toFixed(0), beta: +c.bt.beta.toFixed(2), regime: c.reg.dir, conf: rec.conf };
+    aunAbiertas.push(op);
+    say(`  🟢 abierta ${c.sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${rec.N} grids, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%`);
+  }
+  for (const c of cands.slice(cupo)) say(`  · ${c.sym}: pasa la puerta pero cupo paralelo lleno (${cfg.maxParalelas}) — no abre`);
   estado.abiertas = aunAbiertas;
   // 3) punto de la curva diaria
   const realized = estado.cerradas.reduce((s, c) => s + c.pnl, 0);
