@@ -1850,7 +1850,7 @@ async function opDiag(){
 }
 window.addEventListener('error',e=>{ const el=$('errBanner'); if(el){ el.style.display='block'; el.innerHTML='⚠ '+(e.message||'error')+' · '+(e.filename||'').slice(-24)+':'+(e.lineno||'?'); } });
 window.addEventListener('unhandledrejection',e=>{ const el=$('errBanner'); if(el){ const r=e.reason; el.style.display='block'; el.innerHTML='⚠ '+(r&&r.message?r.message:String(r)); } });
-const VERSION='v13·b3';
+const VERSION='v13·b4';
 const LAB = { bnb:null, btc:null, fund:[], pairs:null, pairT:null, atr:null, dayMin:null, dayMax:null, dayRet:null, dayT:null, rows:[], running:false };
 function lbIdx(arr, t){ let lo=0,hi=arr.length; while(lo<hi){const m=(lo+hi)>>1; if(arr[m]<t)lo=m+1; else hi=m;} return lo; }
 $('labLoad').addEventListener('click', async ()=>{
