@@ -1,0 +1,166 @@
+{
+  "generado": "2026-12-15T20:15:59.082Z",
+  "desde": "2026-09-01",
+  "margen": 100,
+  "horizonteDias": 7,
+  "activos": [
+    "ETHUSDT",
+    "SOLUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LTCUSDT",
+    "LINKUSDT",
+    "AVAXUSDT"
+  ],
+  "resultados": [
+    {
+      "variante": "salir tras 2 h consecutivas fuera",
+      "exitMode": "rango-2h",
+      "slPct": 50,
+      "cerradas": 104,
+      "exitos": 74,
+      "winPct": 71.2,
+      "pnl": 195.18,
+      "media": 1.88,
+      "peor": -15.5,
+      "maxPar": 10,
+      "diasOp": 0,
+      "pnlDiaOp": 0
+    },
+    {
+      "variante": "sin cierre por rango (solo SL y horizonte)",
+      "exitMode": "solo-horizonte",
+      "slPct": 50,
+      "cerradas": 98,
+      "exitos": 70,
+      "winPct": 71.4,
+      "pnl": 186.78,
+      "media": 1.91,
+      "peor": -15.1,
+      "maxPar": 10,
+      "diasOp": 0,
+      "pnlDiaOp": 0
+    },
+    {
+      "variante": "salir tras 4 h consecutivas fuera",
+      "exitMode": "rango-4h",
+      "slPct": 50,
+      "cerradas": 101,
+      "exitos": 71,
+      "winPct": 70.3,
+      "pnl": 171.51,
+      "media": 1.7,
+      "peor": -16.2,
+      "maxPar": 10,
+      "diasOp": 0,
+      "pnlDiaOp": 0
+    },
+    {
+      "variante": "cierre al salir del rango (actual)",
+      "exitMode": "rango",
+      "slPct": 50,
+      "cerradas": 106,
+      "exitos": 71,
+      "winPct": 67,
+      "pnl": 146.73,
+      "media": 1.38,
+      "peor": -15.7,
+      "maxPar": 10,
+      "diasOp": 0,
+      "pnlDiaOp": 0
+    },
+    {
+      "variante": "SL −25% + cierre al salir",
+      "exitMode": "rango",
+      "slPct": 25,
+      "cerradas": 106,
+      "exitos": 71,
+      "winPct": 67,
+      "pnl": 146.73,
+      "media": 1.38,
+      "peor": -15.7,
+      "maxPar": 10,
+      "diasOp": 0,
+      "pnlDiaOp": 0
+    }
+  ],
+  "otrosPeriodos": [
+    {
+      "desde": "2026-03-01",
+      "resultados": [
+        {
+          "variante": "sin cierre por rango (solo SL y horizonte)",
+          "exitMode": "solo-horizonte",
+          "slPct": 50,
+          "cerradas": 259,
+          "exitos": 169,
+          "winPct": 65.3,
+          "pnl": 251.03,
+          "media": 0.97,
+          "peor": -16.5,
+          "maxPar": 10,
+          "diasOp": 0,
+          "pnlDiaOp": 0
+        },
+        {
+          "variante": "salir tras 2 h consecutivas fuera",
+          "exitMode": "rango-2h",
+          "slPct": 50,
+          "cerradas": 277,
+          "exitos": 181,
+          "winPct": 65.3,
+          "pnl": 228.33,
+          "media": 0.82,
+          "peor": -15.5,
+          "maxPar": 10,
+          "diasOp": 0,
+          "pnlDiaOp": 0
+        },
+        {
+          "variante": "salir tras 4 h consecutivas fuera",
+          "exitMode": "rango-4h",
+          "slPct": 50,
+          "cerradas": 274,
+          "exitos": 176,
+          "winPct": 64.2,
+          "pnl": 204.66,
+          "media": 0.75,
+          "peor": -16.2,
+          "maxPar": 10,
+          "diasOp": 0,
+          "pnlDiaOp": 0
+        },
+        {
+          "variante": "cierre al salir del rango (actual)",
+          "exitMode": "rango",
+          "slPct": 50,
+          "cerradas": 284,
+          "exitos": 182,
+          "winPct": 64.1,
+          "pnl": 176.31,
+          "media": 0.62,
+          "peor": -15.7,
+          "maxPar": 10,
+          "diasOp": 0,
+          "pnlDiaOp": 0
+        },
+        {
+          "variante": "SL −25% + cierre al salir",
+          "exitMode": "rango",
+          "slPct": 25,
+          "cerradas": 284,
+          "exitos": 182,
+          "winPct": 64.1,
+          "pnl": 176.31,
+          "media": 0.62,
+          "peor": -15.7,
+          "maxPar": 10,
+          "diasOp": 0,
+          "pnlDiaOp": 0
+        }
+      ]
+    }
+  ]
+}

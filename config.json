@@ -11,5 +11,6 @@
   "comisionMaker": 0.018,
   "comisionTaker": 0.045,
   "mmr": 0.5,
-  "sizing": "binance"
+  "sizing": "binance",
+  "minNotional": { "BTCUSDT": 50, "ETHUSDT": 20, "LTCUSDT": 20, "LINKUSDT": 20, "_default": 5 }
 }

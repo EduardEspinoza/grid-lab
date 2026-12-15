@@ -2282,7 +2282,7 @@ function labRender(margin,hor,lev,nSkVol,label){
   $('labCsvBad').addEventListener('click',()=>dl(R.filter(r=>r.pnl<=0),'lab-fracasos.csv'));
 }
 /* ================= diario automático (GitHub Actions) ================= */
-let diarioData=null, diarioCfg=null, diarioExp=null;
+let diarioData=null, diarioCfg=null, diarioExp=null, diarioSal=null;
 function diarioChip(txt,cls){ return '<span class="chip '+(cls||'')+'">'+txt+'</span>'; }
 function fs2(v,d=2){ return (v>0?'+':'')+nf(v,d); }
 function pf(v){ const a=Math.abs(v); const d=a>=1000?1:(a>=100?2:(a>=1?3:(a>=0.1?4:6))); return nf(v,d); }
@@ -2378,6 +2378,22 @@ function diarioExpHTML(){
   h+='<div class="small" style="margin-top:6px">Lectura honesta: ningún valor gana en todos los periodos — la diferencia entre 5, 10 y 14 días es pequeña y sensible al régimen del mercado; 3 y 21 días pierden claramente. Para repetir: <code>node analizar.js --backfill=FECHA --horizontes=3,5,7,10,14,21</code> (no toca el diario).</div></div></details>';
   return h;
 }
+function diarioSalHTML(){
+  if(!diarioSal||!(diarioSal.resultados||[]).length) return '';
+  const tabla=(rs,desde)=>{
+    const rows=[...rs].sort((a,b)=>b.pnl-a.pnl);
+    let t='<div class="small" style="font-weight:600;margin:10px 0 4px">Recorrido desde '+desde+' (sin lookahead)</div><table style="max-width:680px"><tr><th>gestión de salida</th><th>cerradas</th><th>éxitos</th><th>PnL</th><th>media/op</th><th>peor op</th></tr>';
+    for(const m of rows){ const actual=m.exitMode==='rango'&&m.slPct===(diarioCfg&&diarioCfg.slPct||50);
+      t+='<tr'+(actual?' style="background:rgba(36,86,214,.09);font-weight:600"':'')+'><td>'+(actual?'► ':'')+m.variante+'</td><td>'+m.cerradas+'</td><td>'+m.winPct+'%</td><td class="'+pctCls(m.pnl)+'">'+fs2(m.pnl)+'</td><td class="'+pctCls(m.media)+'">'+fs2(m.media)+'</td><td class="neg">'+nf(m.peor,1)+'</td></tr>'; }
+    return t+'</table>';
+  };
+  let h='<details style="border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:10px"><summary style="cursor:pointer;font-weight:600">🧪 Experimento: gestión de la salida — ¿cuándo cerrar al salir del rango? ('+diarioSal.resultados.length+' variantes'+(diarioSal.otrosPeriodos&&diarioSal.otrosPeriodos.length?' × '+(diarioSal.otrosPeriodos.length+1)+' periodos':'')+')</summary><div>'
+    +'<div class="small" style="margin-top:6px">El SL −50% nunca llega a actuar porque el cierre por rango salta antes: aquí se compara cerrar inmediatamente al salir, esperar confirmación (2 o 4 velas horarias fuera), no cerrar por rango (solo SL y horizonte) y un SL más apretado. La fila ► es la gestión en uso.</div>';
+  h+=tabla(diarioSal.resultados,diarioSal.desde);
+  (diarioSal.otrosPeriodos||[]).forEach(p=>{ h+=tabla(p.resultados,p.desde); });
+  h+='<div class="small" style="margin-top:6px">Lectura honesta: cerrar al instante pierde frente a esperar confirmación o no cerrar por rango en ambos periodos, pero las diferencias son moderadas y sensibles al régimen. Para repetir: <code>node analizar.js --backfill=FECHA --salidas</code> (no toca el diario).</div></div></details>';
+  return h;
+}
 function renderDiario(){
   const out=$('opDiarioOut'); if(!diarioData){ out.innerHTML=''; return; }
   const A=diarioData.abiertas||[], C=(diarioData.cerradas||[]).slice().sort((x,y)=>x.tCierre-y.tCierre);
@@ -2417,6 +2433,7 @@ function renderDiario(){
   else if(C.length) h+=diarioChart(C,pnlC);
   if(C.length) h+=diarioStats(C);
   h+=diarioExpHTML();
+  h+=diarioSalHTML();
   if(A.length){ h+='<h3 style="margin:12px 0 4px">Abiertas ('+A.length+')</h3>'+A.map(o=>tradeRow(o,false)).join(''); }
   if(C.length){ h+='<h3 style="margin:12px 0 4px">Cerradas ('+C.length+') — ordena, filtra y pulsa una fila para revisar la configuración usada</h3>'+diarioCerradasHTML(C)
     +'<div class="small" style="margin-top:6px">«fin»: salida-arriba/abajo = el precio cerró fuera del rango · sl = stop · liq = liquidación · horizonte = 7 días cumplidos. «funding»: pago periódico del perpetuo (largos pagan a cortos si la tasa es positiva) — ya está descontado del PnL.</div>'; }
@@ -2470,6 +2487,7 @@ async function loadDiario(){
   try{
     try{ const rc=await fetch('config.json',{cache:'no-store'}); if(rc.ok) diarioCfg=await rc.json(); }catch(e){}
     try{ const re=await fetch('estado/experimento-horizonte.json',{cache:'no-store'}); if(re.ok) diarioExp=await re.json(); }catch(e){}
+    try{ const rs=await fetch('estado/experimento-salidas.json',{cache:'no-store'}); if(rs.ok) diarioSal=await rs.json(); }catch(e){}
     const r=await fetch('estado/operaciones.json',{cache:'no-store'});
     if(!r.ok) throw new Error('HTTP '+r.status);
     diarioData=await r.json();
