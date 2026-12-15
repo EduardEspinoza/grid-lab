@@ -118,8 +118,8 @@ function recommend(proj, p) {
   let nMax = p.capN ? Math.max(2, Math.min(490, p.capN)) : 490;
   let N = p.N;
   if (p.autoN && p.atr > 0) N = Math.max(5, Math.min(nMax, Math.round(nAtr * (hi - lo) / p.atr)));
-  // margen mínimo viable: N grids × notional mínimo de Binance / apalancamiento (+2% de holgura)
-  const Mfor = L => p.minNot ? Math.ceil(N * p.minNot / L * 1.02) : p.margin;
+  // margen mínimo viable: (N+1) niveles × notional mínimo del exchange × factor 1.6 (calibrado con Binance) / apalancamiento, +2% holgura
+  const Mfor = L => p.minNot ? Math.ceil(p.minNot * (p.minFactor || 1.6) * (N + 1) / L * 1.02) : p.margin;
   let levL = 1, levS = 1;
   for (let L = Math.max(1, Math.floor(p.levCap)); L >= 1; L--) { const b2 = liqBounds(proj.P0, lo, hi, N, L, p.sizing, Mfor(L), 0.00018, 0.00045, p.mmr, mode); if (b2.liqLong <= proj.pMin.p5) { levL = L; break; } }
   for (let L = Math.max(1, Math.floor(p.levCap)); L >= 1; L--) { const b2 = liqBounds(proj.P0, lo, hi, N, L, p.sizing, Mfor(L), 0.00018, 0.00045, p.mmr, mode); if (b2.liqShort >= proj.pMax.p95) { levS = L; break; } }
@@ -255,7 +255,7 @@ function procesarDia(estado, view, base, cfg, log) {
     // notional mínimo de Binance por intervalo de grid → margen mínimo viable para la config calculada
     const mn = (cfg.minNotional && (cfg.minNotional[sym] ?? cfg.minNotional._default)) || 5;
     const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: (symSeed(sym) ^ ((base / DAY) | 0)) >>> 0, volDays: 7, volScale: true });
-    const rec = recommend(proj, { margin: 200, levCap: cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn });
+    const rec = recommend(proj, { margin: 200, levCap: cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn, minFactor: cfg.minFactor });
     if (rec.probs.stays < 0.55) { say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
     cands.push({ sym, rec, P0, bt, reg, margen: rec.margen, mn });
   }
