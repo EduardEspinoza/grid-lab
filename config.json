@@ -13,5 +13,5 @@
   "mmr": 0.5,
   "sizing": "binance",
   "exitMode": "rango-2h",
-  "minNotional": { "BTCUSDT": 50, "ETHUSDT": 20, "LTCUSDT": 34, "LINKUSDT": 20, "_default": 5, "_doc": "LTC calibrado empíricamente con el formulario de Binance (12 grids long 2x pidió 207,35 → ~34 por intervalo, no el MIN_NOTIONAL=20 del exchange). El resto usa el MIN_NOTIONAL oficial sin calibrar: Binance puede pedir algo más; si su formulario pide más, manda su cifra." }
+  "minNotional": { "BTCUSDT": 50, "ETHUSDT": 20, "LTCUSDT": 35, "LINKUSDT": 20, "_default": 5, "_doc": "LTC calibrado empíricamente con el formulario de Binance: 10 grids 2x→176,3 · 12 grids 2x→207,35 · 20 grids 2x→335,7 → ~35 USDT por intervalo. El resto usa el MIN_NOTIONAL oficial sin calibrar: si el formulario de Binance pide más, manda su cifra." }
 }

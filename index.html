@@ -1824,13 +1824,13 @@ async function opRun(){
 let minNotCache=null;
 async function getMinNot(){ // notional mínimo por orden de cada par (Binance exchangeInfo, caché 7 días)
   if(minNotCache) return minNotCache;
-  try{ const t=JSON.parse(localStorage.getItem('gl:minNot_v2')||'null'); if(t&&t.map&&t.ts>Date.now()-7*DAY){ minNotCache=t.map; return minNotCache; } }catch(e){}
+  try{ const t=JSON.parse(localStorage.getItem('gl:minNot_v3')||'null'); if(t&&t.map&&t.ts>Date.now()-7*DAY){ minNotCache=t.map; return minNotCache; } }catch(e){}
   try{
     const ex=await api('/fapi/v1/exchangeInfo');
     const m={}; for(const s of ex.symbols||[]){ const f=(s.filters||[]).find(f=>f.filterType==='MIN_NOTIONAL'); if(f) m[s.symbol]=+f.notional; }
     minNotCache=m;
-    m.LTCUSDT=Math.max(m.LTCUSDT||0,34); // calibración empírica con el formulario de Binance (pidió 207,35 con 12 grids long 2x)
-    try{ localStorage.setItem('gl:minNot_v2',JSON.stringify({ts:Date.now(),map:m})); }catch(e){}
+    m.LTCUSDT=Math.max(m.LTCUSDT||0,35); // calibración empírica con el formulario de Binance (10→176,3 · 12→207,35 · 20→335,7, a 2x)
+    try{ localStorage.setItem('gl:minNot_v3',JSON.stringify({ts:Date.now(),map:m})); }catch(e){}
   }catch(e){ return {BTCUSDT:50,ETHUSDT:20,LTCUSDT:20,LINKUSDT:20}; }
   return minNotCache;
 }
@@ -1852,7 +1852,7 @@ async function opDiag(){
 }
 window.addEventListener('error',e=>{ const el=$('errBanner'); if(el){ el.style.display='block'; el.innerHTML='⚠ '+(e.message||'error')+' · '+(e.filename||'').slice(-24)+':'+(e.lineno||'?'); } });
 window.addEventListener('unhandledrejection',e=>{ const el=$('errBanner'); if(el){ const r=e.reason; el.style.display='block'; el.innerHTML='⚠ '+(r&&r.message?r.message:String(r)); } });
-const VERSION='v13·b6';
+const VERSION='v13·b7';
 try{ const vt=document.getElementById('verTag'); if(vt) vt.textContent=VERSION; }catch(e){}
 const LAB = { bnb:null, btc:null, fund:[], pairs:null, pairT:null, atr:null, dayMin:null, dayMax:null, dayRet:null, dayT:null, rows:[], running:false };
 function lbIdx(arr, t){ let lo=0,hi=arr.length; while(lo<hi){const m=(lo+hi)>>1; if(arr[m]<t)lo=m+1; else hi=m;} return lo; }
