@@ -12,5 +12,6 @@
   "comisionTaker": 0.045,
   "mmr": 0.5,
   "sizing": "binance",
+  "exitMode": "rango-2h",
   "minNotional": { "BTCUSDT": 50, "ETHUSDT": 20, "LTCUSDT": 20, "LINKUSDT": 20, "_default": 5 }
 }

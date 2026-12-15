@@ -2292,7 +2292,7 @@ function tradeCfg(o){ // configuración usada, para revisar cada operación
     +'<tr><td>modo</td><td><b>'+(o.mode||'long')+'</b> · '+o.lev+'x · margen '+mg+' aislado</td></tr>'
     +'<tr><td>rango</td><td>'+pf(o.lo)+' – '+pf(o.hi)+' (ancho '+nf((o.hi/o.lo-1)*100,1)+'%)</td></tr>'
     +'<tr><td>grids</td><td>'+o.N+' (aritméticos, 0.6×ATR)</td></tr>'
-    +'<tr><td>SL</td><td>−'+nf(o.sl,0)+'% · horizonte '+nf(o.horizonteDias,0)+' días · cierre al salir del rango</td></tr>'
+    +'<tr><td>SL</td><td>−'+nf(o.sl,0)+'% · horizonte '+nf(o.horizonteDias,0)+' días · '+(diarioCfg&&diarioCfg.exitMode==='rango-2h'?'cierre al salir del rango (2 h confirmadas fuera)':(diarioCfg&&diarioCfg.exitMode==='solo-horizonte'?'sin cierre por rango (solo SL y horizonte)':'cierre al salir del rango'))+'</td></tr>'
     +'<tr><td>entrada</td><td>'+dmy(o.tApertura)+' · P0 '+pf(o.P0)+'</td></tr>'
     +'<tr><td>señal</td><td>P(se mantiene) '+nf(o.staysP||0,0)+'% · P(sube) '+nf(o.probUp||0,0)+'% · beta BTC '+nf(o.beta||0,2)+' · régimen 7d: '+(o.regime||'—')+'</td></tr>'
     +(o.tCierre?'<tr><td>salida</td><td>'+dmy(o.tCierre)+' · precio '+pf(o.exitP)+' · motivo: <b>'+(o.fin||'—')+'</b></td></tr>'
@@ -2383,7 +2383,7 @@ function diarioSalHTML(){
   const tabla=(rs,desde)=>{
     const rows=[...rs].sort((a,b)=>b.pnl-a.pnl);
     let t='<div class="small" style="font-weight:600;margin:10px 0 4px">Recorrido desde '+desde+' (sin lookahead)</div><table style="max-width:680px"><tr><th>gestión de salida</th><th>cerradas</th><th>éxitos</th><th>PnL</th><th>media/op</th><th>peor op</th></tr>';
-    for(const m of rows){ const actual=m.exitMode==='rango'&&m.slPct===(diarioCfg&&diarioCfg.slPct||50);
+    for(const m of rows){ const actual=m.exitMode===((diarioCfg&&diarioCfg.exitMode)||'rango')&&m.slPct===((diarioCfg&&diarioCfg.slPct)||50);
       t+='<tr'+(actual?' style="background:rgba(36,86,214,.09);font-weight:600"':'')+'><td>'+(actual?'► ':'')+m.variante+'</td><td>'+m.cerradas+'</td><td>'+m.winPct+'%</td><td class="'+pctCls(m.pnl)+'">'+fs2(m.pnl)+'</td><td class="'+pctCls(m.media)+'">'+fs2(m.media)+'</td><td class="neg">'+nf(m.peor,1)+'</td></tr>'; }
     return t+'</table>';
   };

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-15T20:11:50.783Z",
+  "actualizado": "2026-12-15T20:20:44.311Z",
   "curva": [
     {
       "t": 1788267600000,
@@ -32,717 +32,717 @@
     },
     {
       "t": 1788613200000,
-      "realizado": 2.59,
+      "realizado": 2.41,
       "flotante": 15.44,
       "abiertas": 8,
       "cerradas": 2
     },
     {
       "t": 1788699600000,
-      "realizado": 7.15,
-      "flotante": 19.72,
+      "realizado": 2.41,
+      "flotante": 24.07,
       "abiertas": 8,
-      "cerradas": 3
+      "cerradas": 2
     },
     {
       "t": 1788786000000,
-      "realizado": 16.52,
-      "flotante": 17.19,
+      "realizado": 11.78,
+      "flotante": 21.14,
       "abiertas": 8,
-      "cerradas": 5
+      "cerradas": 4
     },
     {
       "t": 1788872400000,
-      "realizado": 20.9,
-      "flotante": 3.47,
+      "realizado": 16.16,
+      "flotante": 8.39,
       "abiertas": 7,
-      "cerradas": 6
+      "cerradas": 5
     },
     {
       "t": 1788958800000,
-      "realizado": 21.82,
-      "flotante": 2.12,
-      "abiertas": 5,
-      "cerradas": 9
+      "realizado": 31,
+      "flotante": -6.57,
+      "abiertas": 4,
+      "cerradas": 8
     },
     {
       "t": 1789045200000,
-      "realizado": 17.19,
-      "flotante": -12.35,
-      "abiertas": 6,
+      "realizado": 17.86,
+      "flotante": -4.82,
+      "abiertas": 4,
       "cerradas": 10
     },
     {
       "t": 1789131600000,
-      "realizado": 11.77,
-      "flotante": -3.13,
-      "abiertas": 8,
+      "realizado": 12.41,
+      "flotante": 2.28,
+      "abiertas": 6,
       "cerradas": 12
     },
     {
       "t": 1789218000000,
-      "realizado": 9.16,
-      "flotante": 1.49,
-      "abiertas": 7,
-      "cerradas": 13
+      "realizado": 12.41,
+      "flotante": 4.72,
+      "abiertas": 6,
+      "cerradas": 12
     },
     {
       "t": 1789304400000,
-      "realizado": 9.16,
-      "flotante": -7.78,
-      "abiertas": 7,
-      "cerradas": 13
+      "realizado": 12.41,
+      "flotante": -2.66,
+      "abiertas": 6,
+      "cerradas": 12
     },
     {
       "t": 1789390800000,
-      "realizado": 9.16,
-      "flotante": -1.62,
-      "abiertas": 7,
-      "cerradas": 13
+      "realizado": 12.41,
+      "flotante": 3.07,
+      "abiertas": 6,
+      "cerradas": 12
     },
     {
       "t": 1789477200000,
-      "realizado": 5.4,
+      "realizado": 12.41,
       "flotante": 2.29,
       "abiertas": 6,
-      "cerradas": 14
+      "cerradas": 12
     },
     {
       "t": 1789563600000,
-      "realizado": -0.42,
-      "flotante": -6.86,
-      "abiertas": 3,
-      "cerradas": 17
+      "realizado": 9.29,
+      "flotante": -8.86,
+      "abiertas": 4,
+      "cerradas": 14
     },
     {
       "t": 1789650000000,
-      "realizado": 1.65,
+      "realizado": 11.39,
       "flotante": 0,
       "abiertas": 0,
-      "cerradas": 20
+      "cerradas": 18
     },
     {
       "t": 1789736400000,
-      "realizado": 1.65,
+      "realizado": 11.39,
       "flotante": 0,
       "abiertas": 3,
-      "cerradas": 20
+      "cerradas": 18
     },
     {
       "t": 1789822800000,
-      "realizado": 7.06,
+      "realizado": 16.93,
       "flotante": 5.46,
       "abiertas": 4,
-      "cerradas": 21
+      "cerradas": 19
     },
     {
       "t": 1789909200000,
-      "realizado": 7.06,
+      "realizado": 16.93,
       "flotante": 10.95,
       "abiertas": 4,
-      "cerradas": 21
+      "cerradas": 19
     },
     {
       "t": 1789995600000,
-      "realizado": 20.31,
-      "flotante": 15.33,
+      "realizado": 16.93,
+      "flotante": 29.55,
       "abiertas": 9,
-      "cerradas": 22
+      "cerradas": 19
     },
     {
       "t": 1790082000000,
-      "realizado": 20.31,
-      "flotante": 20.83,
+      "realizado": 16.93,
+      "flotante": 37.96,
+      "abiertas": 9,
+      "cerradas": 19
+    },
+    {
+      "t": 1790168400000,
+      "realizado": 24.35,
+      "flotante": 30.22,
+      "abiertas": 9,
+      "cerradas": 20
+    },
+    {
+      "t": 1790254800000,
+      "realizado": 37.17,
+      "flotante": -0.66,
       "abiertas": 9,
       "cerradas": 22
     },
     {
-      "t": 1790168400000,
-      "realizado": 27.52,
-      "flotante": 12.46,
+      "t": 1790341200000,
+      "realizado": 51,
+      "flotante": 28.38,
       "abiertas": 9,
       "cerradas": 23
     },
     {
-      "t": 1790254800000,
-      "realizado": 40.27,
-      "flotante": -20.48,
-      "abiertas": 9,
-      "cerradas": 25
-    },
-    {
-      "t": 1790341200000,
-      "realizado": 40.27,
-      "flotante": 23.5,
-      "abiertas": 9,
-      "cerradas": 25
-    },
-    {
       "t": 1790427600000,
-      "realizado": 40.27,
-      "flotante": 24.94,
+      "realizado": 51,
+      "flotante": 29.88,
       "abiertas": 9,
-      "cerradas": 25
+      "cerradas": 23
     },
     {
       "t": 1790514000000,
-      "realizado": 58.9,
-      "flotante": 9.48,
+      "realizado": 71.92,
+      "flotante": 12.18,
       "abiertas": 6,
-      "cerradas": 31
+      "cerradas": 28
     },
     {
       "t": 1790600400000,
-      "realizado": 58.9,
-      "flotante": 6.24,
+      "realizado": 71.92,
+      "flotante": 8.98,
       "abiertas": 9,
-      "cerradas": 31
+      "cerradas": 28
     },
     {
       "t": 1790686800000,
-      "realizado": 61.26,
-      "flotante": 18,
+      "realizado": 74.28,
+      "flotante": 20.66,
       "abiertas": 9,
-      "cerradas": 32
+      "cerradas": 29
     },
     {
       "t": 1790773200000,
-      "realizado": 65.02,
-      "flotante": 12.68,
+      "realizado": 78.04,
+      "flotante": 15.38,
       "abiertas": 8,
-      "cerradas": 34
+      "cerradas": 31
     },
     {
       "t": 1790859600000,
-      "realizado": 65.02,
-      "flotante": -1.55,
+      "realizado": 82.14,
+      "flotante": -3.03,
       "abiertas": 8,
-      "cerradas": 34
+      "cerradas": 32
     },
     {
       "t": 1790946000000,
-      "realizado": 65.02,
-      "flotante": 14.85,
+      "realizado": 82.14,
+      "flotante": 13.19,
       "abiertas": 8,
-      "cerradas": 34
+      "cerradas": 32
     },
     {
       "t": 1791032400000,
-      "realizado": 66.44,
-      "flotante": -3,
-      "abiertas": 5,
-      "cerradas": 37
+      "realizado": 81.08,
+      "flotante": -2.02,
+      "abiertas": 6,
+      "cerradas": 34
     },
     {
       "t": 1791118800000,
-      "realizado": 66.26,
-      "flotante": 0.3,
-      "abiertas": 2,
-      "cerradas": 40
+      "realizado": 80.9,
+      "flotante": 0.79,
+      "abiertas": 3,
+      "cerradas": 37
     },
     {
       "t": 1791205200000,
-      "realizado": 72.22,
-      "flotante": 1.41,
-      "abiertas": 2,
-      "cerradas": 41
+      "realizado": 86.86,
+      "flotante": 1.51,
+      "abiertas": 3,
+      "cerradas": 38
     },
     {
       "t": 1791291600000,
-      "realizado": 73.45,
-      "flotante": 1.34,
+      "realizado": 88.09,
+      "flotante": 5.07,
       "abiertas": 2,
-      "cerradas": 42
+      "cerradas": 39
     },
     {
       "t": 1791378000000,
-      "realizado": 73.45,
-      "flotante": -6.58,
+      "realizado": 89.81,
+      "flotante": -3.99,
       "abiertas": 5,
-      "cerradas": 42
+      "cerradas": 40
     },
     {
       "t": 1791464400000,
-      "realizado": 73.45,
-      "flotante": -13.59,
+      "realizado": 89.81,
+      "flotante": -10.2,
       "abiertas": 5,
-      "cerradas": 42
+      "cerradas": 40
     },
     {
       "t": 1791550800000,
-      "realizado": 48.79,
-      "flotante": 0.42,
-      "abiertas": 4,
-      "cerradas": 44
+      "realizado": 89.81,
+      "flotante": -12.86,
+      "abiertas": 6,
+      "cerradas": 40
     },
     {
       "t": 1791637200000,
-      "realizado": 48.79,
-      "flotante": 0.56,
-      "abiertas": 4,
-      "cerradas": 44
+      "realizado": 89.81,
+      "flotante": -5.22,
+      "abiertas": 6,
+      "cerradas": 40
     },
     {
       "t": 1791723600000,
-      "realizado": 48.79,
-      "flotante": 0.43,
-      "abiertas": 4,
-      "cerradas": 44
+      "realizado": 84.52,
+      "flotante": -2.37,
+      "abiertas": 5,
+      "cerradas": 41
     },
     {
       "t": 1791810000000,
-      "realizado": 48.79,
-      "flotante": 2.79,
-      "abiertas": 4,
-      "cerradas": 44
+      "realizado": 84.52,
+      "flotante": 2.94,
+      "abiertas": 5,
+      "cerradas": 41
     },
     {
       "t": 1791896400000,
-      "realizado": 52.06,
+      "realizado": 84.09,
       "flotante": -1.81,
       "abiertas": 8,
-      "cerradas": 47
+      "cerradas": 45
     },
     {
       "t": 1791982800000,
-      "realizado": 52.06,
+      "realizado": 84.09,
       "flotante": -8.33,
       "abiertas": 8,
-      "cerradas": 47
+      "cerradas": 45
     },
     {
       "t": 1792069200000,
-      "realizado": 46.32,
+      "realizado": 78.35,
       "flotante": -25.43,
       "abiertas": 9,
-      "cerradas": 48
+      "cerradas": 46
     },
     {
       "t": 1792155600000,
-      "realizado": 46.32,
+      "realizado": 78.35,
       "flotante": -2.84,
       "abiertas": 9,
-      "cerradas": 48
+      "cerradas": 46
     },
     {
       "t": 1792242000000,
-      "realizado": 46.32,
+      "realizado": 78.35,
       "flotante": -14.24,
       "abiertas": 9,
-      "cerradas": 48
+      "cerradas": 46
     },
     {
       "t": 1792328400000,
-      "realizado": 46.32,
+      "realizado": 78.35,
       "flotante": -13.48,
       "abiertas": 9,
-      "cerradas": 48
+      "cerradas": 46
     },
     {
       "t": 1792414800000,
-      "realizado": 35.42,
+      "realizado": 67.45,
       "flotante": 0.77,
       "abiertas": 2,
-      "cerradas": 55
+      "cerradas": 53
     },
     {
       "t": 1792501200000,
-      "realizado": 35.42,
+      "realizado": 67.45,
       "flotante": 0.91,
       "abiertas": 2,
-      "cerradas": 55
+      "cerradas": 53
     },
     {
       "t": 1792587600000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": 0,
       "abiertas": 0,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1792674000000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": 0,
       "abiertas": 0,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1792760400000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": 0,
       "abiertas": 0,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1792846800000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": 0,
       "abiertas": 0,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1792933200000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": 0,
       "abiertas": 1,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1793019600000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": 0.27,
       "abiertas": 4,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1793106000000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": -0.38,
       "abiertas": 4,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1793192400000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": 0.58,
       "abiertas": 4,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1793278800000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": 2.36,
       "abiertas": 6,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1793365200000,
-      "realizado": 35.87,
+      "realizado": 67.9,
       "flotante": 4.33,
       "abiertas": 9,
-      "cerradas": 57
+      "cerradas": 55
     },
     {
       "t": 1793451600000,
-      "realizado": 33.98,
+      "realizado": 66.01,
       "flotante": 8.02,
       "abiertas": 8,
-      "cerradas": 58
+      "cerradas": 56
     },
     {
       "t": 1793538000000,
-      "realizado": 39.96,
+      "realizado": 71.99,
       "flotante": 2.03,
       "abiertas": 5,
-      "cerradas": 61
+      "cerradas": 59
     },
     {
       "t": 1793624400000,
-      "realizado": 39.96,
+      "realizado": 71.99,
       "flotante": 2.2,
       "abiertas": 5,
-      "cerradas": 61
+      "cerradas": 59
     },
     {
       "t": 1793710800000,
-      "realizado": 39.96,
+      "realizado": 71.99,
       "flotante": 2.39,
       "abiertas": 5,
-      "cerradas": 61
+      "cerradas": 59
     },
     {
       "t": 1793797200000,
-      "realizado": 40.31,
+      "realizado": 73.6,
       "flotante": 2.03,
       "abiertas": 9,
-      "cerradas": 63
+      "cerradas": 61
     },
     {
       "t": 1793883600000,
-      "realizado": 42.25,
+      "realizado": 75.54,
       "flotante": -6.8,
       "abiertas": 6,
-      "cerradas": 66
+      "cerradas": 64
     },
     {
       "t": 1793970000000,
-      "realizado": 42.25,
+      "realizado": 75.54,
       "flotante": 9.95,
       "abiertas": 6,
-      "cerradas": 66
+      "cerradas": 64
     },
     {
       "t": 1794056400000,
-      "realizado": 42.25,
+      "realizado": 75.54,
       "flotante": 11.41,
       "abiertas": 6,
-      "cerradas": 66
+      "cerradas": 64
     },
     {
       "t": 1794142800000,
-      "realizado": 42.25,
+      "realizado": 75.54,
       "flotante": 11.36,
       "abiertas": 6,
-      "cerradas": 66
+      "cerradas": 64
     },
     {
       "t": 1794229200000,
-      "realizado": 47.04,
+      "realizado": 80.33,
       "flotante": 13.37,
       "abiertas": 9,
-      "cerradas": 67
+      "cerradas": 65
     },
     {
       "t": 1794315600000,
-      "realizado": 61.85,
+      "realizado": 95.14,
       "flotante": 3.63,
       "abiertas": 4,
-      "cerradas": 72
+      "cerradas": 70
     },
     {
       "t": 1794402000000,
-      "realizado": 61.85,
+      "realizado": 95.14,
       "flotante": 6.01,
       "abiertas": 4,
-      "cerradas": 72
+      "cerradas": 70
     },
     {
       "t": 1794488400000,
-      "realizado": 61.85,
+      "realizado": 95.14,
       "flotante": 11.83,
       "abiertas": 5,
-      "cerradas": 72
+      "cerradas": 70
     },
     {
       "t": 1794574800000,
-      "realizado": 61.85,
+      "realizado": 95.14,
       "flotante": 16.18,
       "abiertas": 9,
-      "cerradas": 72
+      "cerradas": 70
     },
     {
       "t": 1794661200000,
-      "realizado": 61.85,
+      "realizado": 95.14,
       "flotante": 38.61,
       "abiertas": 9,
-      "cerradas": 72
+      "cerradas": 70
     },
     {
       "t": 1794747600000,
-      "realizado": 98.72,
+      "realizado": 132.13,
       "flotante": 21.35,
       "abiertas": 9,
-      "cerradas": 77
+      "cerradas": 75
     },
     {
       "t": 1794834000000,
-      "realizado": 98.72,
+      "realizado": 132.13,
       "flotante": 32.43,
       "abiertas": 9,
-      "cerradas": 77
+      "cerradas": 75
     },
     {
       "t": 1794920400000,
-      "realizado": 98.72,
+      "realizado": 132.13,
       "flotante": 23.22,
       "abiertas": 9,
-      "cerradas": 77
+      "cerradas": 75
     },
     {
       "t": 1795006800000,
-      "realizado": 98.72,
+      "realizado": 132.13,
       "flotante": 28.65,
       "abiertas": 9,
-      "cerradas": 77
+      "cerradas": 75
     },
     {
       "t": 1795093200000,
-      "realizado": 123.29,
+      "realizado": 156.7,
       "flotante": 1.82,
       "abiertas": 5,
-      "cerradas": 81
+      "cerradas": 79
     },
     {
       "t": 1795179600000,
-      "realizado": 123.29,
+      "realizado": 156.7,
       "flotante": 16.43,
       "abiertas": 7,
-      "cerradas": 81
+      "cerradas": 79
     },
     {
       "t": 1795266000000,
-      "realizado": 152.45,
+      "realizado": 185.86,
       "flotante": 5.3,
       "abiertas": 9,
-      "cerradas": 86
+      "cerradas": 84
     },
     {
       "t": 1795352400000,
-      "realizado": 152.45,
+      "realizado": 185.86,
       "flotante": -9.86,
       "abiertas": 9,
-      "cerradas": 86
+      "cerradas": 84
     },
     {
       "t": 1795438800000,
-      "realizado": 152.45,
+      "realizado": 185.86,
       "flotante": -17.82,
       "abiertas": 9,
-      "cerradas": 86
+      "cerradas": 84
     },
     {
       "t": 1795525200000,
-      "realizado": 152.45,
+      "realizado": 185.86,
       "flotante": -9.81,
       "abiertas": 9,
-      "cerradas": 86
+      "cerradas": 84
     },
     {
       "t": 1795611600000,
-      "realizado": 152.45,
+      "realizado": 185.86,
       "flotante": 11.87,
       "abiertas": 9,
-      "cerradas": 86
+      "cerradas": 84
     },
     {
       "t": 1795698000000,
-      "realizado": 157.47,
+      "realizado": 190.88,
       "flotante": -26.38,
       "abiertas": 7,
-      "cerradas": 88
+      "cerradas": 86
     },
     {
       "t": 1795784400000,
-      "realizado": 115.31,
+      "realizado": 148.34,
       "flotante": 0,
       "abiertas": 0,
-      "cerradas": 95
+      "cerradas": 93
     },
     {
       "t": 1795870800000,
-      "realizado": 115.31,
+      "realizado": 148.34,
       "flotante": 0,
       "abiertas": 0,
-      "cerradas": 95
+      "cerradas": 93
     },
     {
       "t": 1795957200000,
-      "realizado": 115.31,
+      "realizado": 148.34,
       "flotante": 0,
       "abiertas": 0,
-      "cerradas": 95
+      "cerradas": 93
     },
     {
       "t": 1796043600000,
-      "realizado": 115.31,
+      "realizado": 148.34,
       "flotante": 0,
       "abiertas": 2,
-      "cerradas": 95
+      "cerradas": 93
     },
     {
       "t": 1796130000000,
-      "realizado": 115.31,
+      "realizado": 148.34,
       "flotante": -3.27,
       "abiertas": 2,
-      "cerradas": 95
+      "cerradas": 93
     },
     {
       "t": 1796216400000,
-      "realizado": 115.31,
+      "realizado": 148.34,
       "flotante": -1.38,
       "abiertas": 2,
-      "cerradas": 95
+      "cerradas": 93
     },
     {
       "t": 1796302800000,
-      "realizado": 115.31,
+      "realizado": 148.34,
       "flotante": 10.08,
       "abiertas": 9,
-      "cerradas": 95
+      "cerradas": 93
     },
     {
       "t": 1796389200000,
-      "realizado": 115.31,
+      "realizado": 148.34,
       "flotante": 3.28,
+      "abiertas": 9,
+      "cerradas": 93
+    },
+    {
+      "t": 1796475600000,
+      "realizado": 156.3,
+      "flotante": 74.58,
+      "abiertas": 9,
+      "cerradas": 94
+    },
+    {
+      "t": 1796562000000,
+      "realizado": 165.64,
+      "flotante": 36.17,
       "abiertas": 9,
       "cerradas": 95
     },
     {
-      "t": 1796475600000,
-      "realizado": 132.61,
-      "flotante": 65.24,
-      "abiertas": 9,
-      "cerradas": 97
-    },
-    {
-      "t": 1796562000000,
-      "realizado": 132.61,
-      "flotante": 25.96,
-      "abiertas": 9,
-      "cerradas": 97
-    },
-    {
       "t": 1796648400000,
-      "realizado": 101.23,
-      "flotante": 49.16,
-      "abiertas": 7,
-      "cerradas": 99
+      "realizado": 150.17,
+      "flotante": 47.87,
+      "abiertas": 8,
+      "cerradas": 96
     },
     {
       "t": 1796734800000,
-      "realizado": 101.23,
-      "flotante": 47.91,
-      "abiertas": 7,
-      "cerradas": 99
+      "realizado": 150.17,
+      "flotante": 47.4,
+      "abiertas": 8,
+      "cerradas": 96
     },
     {
       "t": 1796821200000,
-      "realizado": 146.73,
-      "flotante": 0,
-      "abiertas": 0,
-      "cerradas": 106
+      "realizado": 195.67,
+      "flotante": -1.31,
+      "abiertas": 1,
+      "cerradas": 103
     },
     {
       "t": 1796907600000,
-      "realizado": 146.73,
-      "flotante": 0,
-      "abiertas": 0,
-      "cerradas": 106
+      "realizado": 195.67,
+      "flotante": -1.29,
+      "abiertas": 1,
+      "cerradas": 103
     },
     {
       "t": 1796994000000,
-      "realizado": 146.73,
-      "flotante": 0,
-      "abiertas": 1,
-      "cerradas": 106
+      "realizado": 195.67,
+      "flotante": -0.13,
+      "abiertas": 2,
+      "cerradas": 103
     },
     {
       "t": 1797080400000,
-      "realizado": 146.73,
+      "realizado": 195.18,
       "flotante": -2.85,
       "abiertas": 1,
-      "cerradas": 106
+      "cerradas": 104
     },
     {
       "t": 1797166800000,
-      "realizado": 146.73,
+      "realizado": 195.18,
       "flotante": -5.38,
       "abiertas": 1,
-      "cerradas": 106
+      "cerradas": 104
     },
     {
       "t": 1797253200000,
-      "realizado": 146.73,
+      "realizado": 195.18,
       "flotante": -3.91,
       "abiertas": 1,
-      "cerradas": 106
+      "cerradas": 104
     },
     {
       "t": 1797339600000,
-      "realizado": 146.73,
+      "realizado": 195.18,
       "flotante": -3.4,
       "abiertas": 1,
-      "cerradas": 106
+      "cerradas": 104
     }
   ],
   "abiertas": [
@@ -789,11 +789,11 @@
       "pnlActual": 3.15,
       "minEqActual": 0,
       "diasActual": 2,
-      "tCierre": 1788595200000,
-      "exitP": 750.13,
+      "tCierre": 1788598800000,
+      "exitP": 747.98,
       "funding": 0.02,
-      "pnl": 4.17,
-      "pnlPct": 4.17,
+      "pnl": 4.15,
+      "pnlPct": 4.15,
       "minEq": 0,
       "fin": "salida-arriba",
       "dias": 2.8
@@ -818,43 +818,14 @@
       "pnlActual": 0.24,
       "minEqActual": -0.7,
       "diasActual": 2,
-      "tCierre": 1788588000000,
-      "exitP": 53.58,
+      "tCierre": 1788591600000,
+      "exitP": 53.73,
       "funding": -0.01,
-      "pnl": -1.58,
-      "pnlPct": -1.58,
-      "minEq": -1.8,
+      "pnl": -1.74,
+      "pnlPct": -1.74,
+      "minEq": -2.3,
       "fin": "salida-arriba",
-      "dias": 2.7
-    },
-    {
-      "sym": "DOGEUSDT",
-      "mode": "long",
-      "tApertura": 1788440400000,
-      "P0": 0.0836,
-      "lo": 0.077007,
-      "hi": 0.093806,
-      "N": 13,
-      "lev": 2,
-      "sl": 50,
-      "horizonteDias": 7,
-      "tFin": 1789045200000,
-      "staysP": 80,
-      "probUp": 64,
-      "beta": 1.18,
-      "regime": "down",
-      "conf": 0.53,
-      "pnlActual": 2.76,
-      "minEqActual": -0.3,
-      "diasActual": 2,
-      "tCierre": 1788627600000,
-      "exitP": 0.0942,
-      "funding": 0.02,
-      "pnl": 4.56,
-      "pnlPct": 4.56,
-      "minEq": -0.3,
-      "fin": "salida-arriba",
-      "dias": 2.2
+      "dias": 2.8
     },
     {
       "sym": "ETHUSDT",
@@ -905,14 +876,14 @@
       "pnlActual": 5.07,
       "minEqActual": -3.2,
       "diasActual": 5,
-      "tCierre": 1788735600000,
-      "exitP": 13.227,
+      "tCierre": 1788760800000,
+      "exitP": 13.342,
       "funding": 0.07,
       "pnl": 6.97,
       "pnlPct": 6.97,
       "minEq": -3.2,
       "fin": "salida-arriba",
-      "dias": 5.4
+      "dias": 5.7
     },
     {
       "sym": "SOLUSDT",
@@ -1002,33 +973,33 @@
       "dias": 6
     },
     {
-      "sym": "LINKUSDT",
+      "sym": "DOGEUSDT",
       "mode": "long",
-      "tApertura": 1788786000000,
-      "P0": 13.261,
-      "lo": 12.08,
-      "hi": 16.67,
-      "N": 10,
+      "tApertura": 1788440400000,
+      "P0": 0.0836,
+      "lo": 0.077007,
+      "hi": 0.093806,
+      "N": 13,
       "lev": 2,
       "sl": 50,
       "horizonteDias": 7,
-      "tFin": 1789390800000,
+      "tFin": 1789045200000,
       "staysP": 80,
-      "probUp": 79,
-      "beta": 1.16,
-      "regime": "up",
-      "conf": 0.76,
-      "pnlActual": -4.85,
-      "minEqActual": -5.6,
-      "diasActual": 1,
-      "tCierre": 1788948000000,
-      "exitP": 12.072,
-      "funding": 0.02,
-      "pnl": -8.33,
-      "pnlPct": -8.33,
-      "minEq": -9.4,
-      "fin": "salida-abajo",
-      "dias": 1.9
+      "probUp": 64,
+      "beta": 1.18,
+      "regime": "down",
+      "conf": 0.53,
+      "pnlActual": 4.99,
+      "minEqActual": -0.3,
+      "diasActual": 5,
+      "tCierre": 1788955200000,
+      "exitP": 0.0913,
+      "funding": 0.05,
+      "pnl": 5.59,
+      "pnlPct": 5.59,
+      "minEq": -0.3,
+      "fin": "horizonte",
+      "dias": 6
     },
     {
       "sym": "BNBUSDT",
@@ -1050,14 +1021,43 @@
       "pnlActual": -0.92,
       "minEqActual": -3.1,
       "diasActual": 4,
-      "tCierre": 1788991200000,
-      "exitP": 719.26,
+      "tCierre": 1788994800000,
+      "exitP": 722.77,
       "funding": 0.03,
-      "pnl": -4.63,
-      "pnlPct": -4.63,
+      "pnl": -4.17,
+      "pnlPct": -4.17,
       "minEq": -4.8,
       "fin": "salida-abajo",
       "dias": 4.4
+    },
+    {
+      "sym": "LINKUSDT",
+      "mode": "long",
+      "tApertura": 1788786000000,
+      "P0": 13.261,
+      "lo": 12.08,
+      "hi": 16.67,
+      "N": 10,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1789390800000,
+      "staysP": 80,
+      "probUp": 79,
+      "beta": 1.16,
+      "regime": "up",
+      "conf": 0.76,
+      "pnlActual": -7.24,
+      "minEqActual": -9.4,
+      "diasActual": 2,
+      "tCierre": 1788966000000,
+      "exitP": 11.995,
+      "funding": 0.02,
+      "pnl": -8.97,
+      "pnlPct": -8.97,
+      "minEq": -10.5,
+      "fin": "salida-abajo",
+      "dias": 2.1
     },
     {
       "sym": "LTCUSDT",
@@ -1108,72 +1108,14 @@
       "pnlActual": -4.13,
       "minEqActual": -4.6,
       "diasActual": 3,
-      "tCierre": 1789120800000,
-      "exitP": 7.356,
+      "tCierre": 1789124400000,
+      "exitP": 7.354,
       "funding": 0.02,
-      "pnl": -6.71,
-      "pnlPct": -6.71,
-      "minEq": -6.7,
+      "pnl": -6.74,
+      "pnlPct": -6.74,
+      "minEq": -7.4,
       "fin": "salida-abajo",
       "dias": 3.9
-    },
-    {
-      "sym": "DOGEUSDT",
-      "mode": "long",
-      "tApertura": 1788699600000,
-      "P0": 0.0896,
-      "lo": 0.077481,
-      "hi": 0.1089,
-      "N": 19,
-      "lev": 2,
-      "sl": 50,
-      "horizonteDias": 7,
-      "tFin": 1789304400000,
-      "staysP": 80,
-      "probUp": 64,
-      "beta": 1.24,
-      "regime": "up",
-      "conf": 0.52,
-      "pnlActual": -2.7,
-      "minEqActual": -5.5,
-      "diasActual": 5,
-      "tCierre": 1789214400000,
-      "exitP": 0.085,
-      "funding": 0.05,
-      "pnl": -2.61,
-      "pnlPct": -2.61,
-      "minEq": -5.5,
-      "fin": "horizonte",
-      "dias": 6
-    },
-    {
-      "sym": "LINKUSDT",
-      "mode": "long",
-      "tApertura": 1788958800000,
-      "P0": 12.198,
-      "lo": 10.82,
-      "hi": 15.21,
-      "N": 10,
-      "lev": 2,
-      "sl": 50,
-      "horizonteDias": 7,
-      "tFin": 1789563600000,
-      "staysP": 80,
-      "probUp": 71,
-      "beta": 1.18,
-      "regime": "up",
-      "conf": 0.64,
-      "pnlActual": -4.69,
-      "minEqActual": -6.1,
-      "diasActual": 5,
-      "tCierre": 1789473600000,
-      "exitP": 11.408,
-      "funding": 0.02,
-      "pnl": -3.76,
-      "pnlPct": -3.76,
-      "minEq": -6.1,
-      "fin": "horizonte",
-      "dias": 6
     },
     {
       "sym": "BNBUSDT",
@@ -1234,35 +1176,6 @@
       "dias": 6
     },
     {
-      "sym": "ETHUSDT",
-      "mode": "long",
-      "tApertura": 1789131600000,
-      "P0": 2509.74,
-      "lo": 2390.2,
-      "hi": 2787.7,
-      "N": 10,
-      "lev": 2,
-      "sl": 50,
-      "horizonteDias": 7,
-      "tFin": 1789736400000,
-      "staysP": 80,
-      "probUp": 75,
-      "beta": 1.16,
-      "regime": "flat",
-      "conf": 0.7,
-      "pnlActual": 0.18,
-      "minEqActual": -1,
-      "diasActual": 4,
-      "tCierre": 1789506000000,
-      "exitP": 2389.24,
-      "funding": 0.01,
-      "pnl": -2.7,
-      "pnlPct": -2.7,
-      "minEq": -3.9,
-      "fin": "salida-abajo",
-      "dias": 4.3
-    },
-    {
       "sym": "SOLUSDT",
       "mode": "long",
       "tApertura": 1789131600000,
@@ -1288,6 +1201,35 @@
       "pnl": 0.64,
       "pnlPct": 0.64,
       "minEq": -3.8,
+      "fin": "horizonte",
+      "dias": 6
+    },
+    {
+      "sym": "ETHUSDT",
+      "mode": "long",
+      "tApertura": 1789131600000,
+      "P0": 2509.74,
+      "lo": 2390.2,
+      "hi": 2787.7,
+      "N": 10,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1789736400000,
+      "staysP": 80,
+      "probUp": 75,
+      "beta": 1.16,
+      "regime": "flat",
+      "conf": 0.7,
+      "pnlActual": -2,
+      "minEqActual": -3.9,
+      "diasActual": 5,
+      "tCierre": 1789646400000,
+      "exitP": 2458.83,
+      "funding": 0.02,
+      "pnl": 0.03,
+      "pnlPct": 0.03,
+      "minEq": -3.9,
       "fin": "horizonte",
       "dias": 6
     },
@@ -1366,43 +1308,14 @@
       "beta": 1.15,
       "regime": "up",
       "conf": 0.51,
-      "tCierre": 1789815600000,
-      "exitP": 9.318,
+      "tCierre": 1789819200000,
+      "exitP": 9.348,
       "funding": 0.01,
-      "pnl": 5.41,
-      "pnlPct": 5.41,
+      "pnl": 5.54,
+      "pnlPct": 5.54,
       "minEq": -0.4,
       "fin": "salida-arriba",
-      "dias": 0.9
-    },
-    {
-      "sym": "AVAXUSDT",
-      "mode": "long",
-      "tApertura": 1789822800000,
-      "P0": 9.348,
-      "lo": 8.27,
-      "hi": 11.47,
-      "N": 8,
-      "lev": 2,
-      "sl": 50,
-      "horizonteDias": 7,
-      "tFin": 1790427600000,
-      "staysP": 80,
-      "probUp": 71,
-      "beta": 1.12,
-      "regime": "up",
-      "conf": 0.63,
-      "pnlActual": 8.93,
-      "minEqActual": -1.5,
-      "diasActual": 1,
-      "tCierre": 1789948800000,
-      "exitP": 11.517,
-      "funding": 0.02,
-      "pnl": 13.25,
-      "pnlPct": 13.25,
-      "minEq": -1.5,
-      "fin": "salida-arriba",
-      "dias": 1.5
+      "dias": 1
     },
     {
       "sym": "ADAUSDT",
@@ -1424,14 +1337,14 @@
       "pnlActual": 7.14,
       "minEqActual": -0.2,
       "diasActual": 4,
-      "tCierre": 1790082000000,
-      "exitP": 0.2535,
+      "tCierre": 1790107200000,
+      "exitP": 0.2521,
       "funding": 0.04,
-      "pnl": 7.21,
-      "pnlPct": 7.21,
+      "pnl": 7.42,
+      "pnlPct": 7.42,
       "minEq": -0.2,
       "fin": "salida-arriba",
-      "dias": 4
+      "dias": 4.3
     },
     {
       "sym": "BNBUSDT",
@@ -1482,14 +1395,43 @@
       "pnlActual": 5.75,
       "minEqActual": -2,
       "diasActual": 4,
-      "tCierre": 1790222400000,
-      "exitP": 68.51,
+      "tCierre": 1790233200000,
+      "exitP": 68.93,
       "funding": 0.08,
-      "pnl": 9.37,
-      "pnlPct": 9.37,
+      "pnl": 9.44,
+      "pnlPct": 9.44,
       "minEq": -2,
       "fin": "salida-arriba",
-      "dias": 4.6
+      "dias": 4.8
+    },
+    {
+      "sym": "AVAXUSDT",
+      "mode": "long",
+      "tApertura": 1789822800000,
+      "P0": 9.348,
+      "lo": 8.27,
+      "hi": 11.47,
+      "N": 8,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1790427600000,
+      "staysP": 80,
+      "probUp": 71,
+      "beta": 1.12,
+      "regime": "up",
+      "conf": 0.63,
+      "pnlActual": 10.5,
+      "minEqActual": -1.5,
+      "diasActual": 5,
+      "tCierre": 1790337600000,
+      "exitP": 10.575,
+      "funding": 0.05,
+      "pnl": 13.83,
+      "pnlPct": 13.83,
+      "minEq": -1.5,
+      "fin": "horizonte",
+      "dias": 6
     },
     {
       "sym": "SOLUSDT",
@@ -1517,35 +1459,6 @@
       "pnl": 4.7,
       "pnlPct": 4.7,
       "minEq": -3.1,
-      "fin": "horizonte",
-      "dias": 6
-    },
-    {
-      "sym": "AVAXUSDT",
-      "mode": "long",
-      "tApertura": 1789995600000,
-      "P0": 11.444,
-      "lo": 9.55,
-      "hi": 16.7,
-      "N": 13,
-      "lev": 2,
-      "sl": 50,
-      "horizonteDias": 7,
-      "tFin": 1790600400000,
-      "staysP": 80,
-      "probUp": 80,
-      "beta": 1.14,
-      "regime": "up",
-      "conf": 0.77,
-      "pnlActual": -3.15,
-      "minEqActual": -10.1,
-      "diasActual": 5,
-      "tCierre": 1790510400000,
-      "exitP": 10.902,
-      "funding": 0.08,
-      "pnl": -2.29,
-      "pnlPct": -2.29,
-      "minEq": -10.1,
       "fin": "horizonte",
       "dias": 6
     },
@@ -1753,6 +1666,35 @@
       "dias": 6
     },
     {
+      "sym": "AVAXUSDT",
+      "mode": "long",
+      "tApertura": 1790341200000,
+      "P0": 10.575,
+      "lo": 8.5,
+      "hi": 15.98,
+      "N": 20,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1790946000000,
+      "staysP": 80,
+      "probUp": 74,
+      "beta": 1.15,
+      "regime": "up",
+      "conf": 0.68,
+      "pnlActual": 6.45,
+      "minEqActual": -2.9,
+      "diasActual": 5,
+      "tCierre": 1790856000000,
+      "exitP": 10.965,
+      "funding": 0.09,
+      "pnl": 4.1,
+      "pnlPct": 4.1,
+      "minEq": -2.9,
+      "fin": "horizonte",
+      "dias": 6
+    },
+    {
       "sym": "SOLUSDT",
       "mode": "long",
       "tApertura": 1790514000000,
@@ -1807,35 +1749,6 @@
       "pnl": 0.74,
       "pnlPct": 0.74,
       "minEq": -4.3,
-      "fin": "horizonte",
-      "dias": 6
-    },
-    {
-      "sym": "AVAXUSDT",
-      "mode": "long",
-      "tApertura": 1790514000000,
-      "P0": 10.902,
-      "lo": 9.25,
-      "hi": 14.89,
-      "N": 20,
-      "lev": 2,
-      "sl": 50,
-      "horizonteDias": 7,
-      "tFin": 1791118800000,
-      "staysP": 80,
-      "probUp": 72,
-      "beta": 1.16,
-      "regime": "down",
-      "conf": 0.65,
-      "pnlActual": 3.34,
-      "minEqActual": -5.5,
-      "diasActual": 5,
-      "tCierre": 1791028800000,
-      "exitP": 11.075,
-      "funding": 0.08,
-      "pnl": 2.48,
-      "pnlPct": 2.48,
-      "minEq": -5.5,
       "fin": "horizonte",
       "dias": 6
     },
@@ -1985,6 +1898,35 @@
       "dias": 6
     },
     {
+      "sym": "AVAXUSDT",
+      "mode": "long",
+      "tApertura": 1790859600000,
+      "P0": 10.965,
+      "lo": 9.51,
+      "hi": 14.31,
+      "N": 20,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1791464400000,
+      "staysP": 80,
+      "probUp": 72,
+      "beta": 1.21,
+      "regime": "up",
+      "conf": 0.65,
+      "pnlActual": 3.73,
+      "minEqActual": -3.5,
+      "diasActual": 5,
+      "tCierre": 1791374400000,
+      "exitP": 11.098,
+      "funding": 0.07,
+      "pnl": 1.72,
+      "pnlPct": 1.72,
+      "minEq": -3.5,
+      "fin": "horizonte",
+      "dias": 6
+    },
+    {
       "sym": "ADAUSDT",
       "mode": "long",
       "tApertura": 1791205200000,
@@ -2001,46 +1943,46 @@
       "beta": 1.83,
       "regime": "up",
       "conf": 0.45,
-      "pnlActual": -5.93,
-      "minEqActual": -6.6,
-      "diasActual": 3,
-      "tCierre": 1791478800000,
-      "exitP": 0.2252,
-      "funding": 0.02,
-      "pnl": -13.2,
-      "pnlPct": -13.2,
+      "pnlActual": -3.06,
+      "minEqActual": -13.8,
+      "diasActual": 5,
+      "tCierre": 1791720000000,
+      "exitP": 0.2474,
+      "funding": 0.04,
+      "pnl": -5.29,
+      "pnlPct": -5.29,
       "minEq": -13.8,
-      "fin": "salida-abajo",
-      "dias": 3.2
+      "fin": "horizonte",
+      "dias": 6
     },
     {
       "sym": "AVAXUSDT",
       "mode": "long",
-      "tApertura": 1791291600000,
-      "P0": 11.513,
-      "lo": 10.41,
-      "hi": 14.15,
-      "N": 15,
+      "tApertura": 1791378000000,
+      "P0": 11.098,
+      "lo": 9.84,
+      "hi": 13.49,
+      "N": 12,
       "lev": 2,
       "sl": 50,
       "horizonteDias": 7,
-      "tFin": 1791896400000,
+      "tFin": 1791982800000,
       "staysP": 80,
-      "probUp": 73,
+      "probUp": 68,
       "beta": 1.33,
-      "regime": "flat",
-      "conf": 0.66,
-      "pnlActual": -6.52,
-      "minEqActual": -6.9,
-      "diasActual": 2,
-      "tCierre": 1791471600000,
-      "exitP": 9.992,
+      "regime": "up",
+      "conf": 0.59,
+      "pnlActual": 0.15,
+      "minEqActual": -9.5,
+      "diasActual": 5,
+      "tCierre": 1791892800000,
+      "exitP": 10.272,
       "funding": 0.01,
-      "pnl": -11.46,
-      "pnlPct": -11.46,
-      "minEq": -12.5,
-      "fin": "salida-abajo",
-      "dias": 2.1
+      "pnl": -3.7,
+      "pnlPct": -3.7,
+      "minEq": -9.5,
+      "fin": "horizonte",
+      "dias": 6
     },
     {
       "sym": "LINKUSDT",
@@ -2555,14 +2497,14 @@
       "pnlActual": -0.11,
       "minEqActual": -1.3,
       "diasActual": 5,
-      "tCierre": 1793757600000,
-      "exitP": 52.61,
+      "tCierre": 1793793600000,
+      "exitP": 54.57,
       "funding": 0.03,
-      "pnl": -1.23,
-      "pnlPct": -1.23,
-      "minEq": -1.3,
-      "fin": "salida-abajo",
-      "dias": 5.5
+      "pnl": 0.03,
+      "pnlPct": 0.03,
+      "minEq": -1.6,
+      "fin": "horizonte",
+      "dias": 6
     },
     {
       "sym": "LINKUSDT",
@@ -2700,8 +2642,8 @@
       "pnlActual": 4.1,
       "minEqActual": -3,
       "diasActual": 4,
-      "tCierre": 1794200400000,
-      "exitP": 1.0941,
+      "tCierre": 1794204000000,
+      "exitP": 1.0912,
       "funding": -0.04,
       "pnl": 4.79,
       "pnlPct": 4.79,
@@ -2903,14 +2845,14 @@
       "pnlActual": 6.17,
       "minEqActual": -1.1,
       "diasActual": 5,
-      "tCierre": 1794690000000,
-      "exitP": 0.0569,
+      "tCierre": 1794693600000,
+      "exitP": 0.0561,
       "funding": -0.04,
-      "pnl": 8.04,
-      "pnlPct": 8.04,
+      "pnl": 8.12,
+      "pnlPct": 8.12,
       "minEq": -1.1,
       "fin": "salida-abajo",
-      "dias": 5.3
+      "dias": 5.4
     },
     {
       "sym": "ADAUSDT",
@@ -2990,11 +2932,11 @@
       "pnlActual": 3.83,
       "minEqActual": -0.1,
       "diasActual": 2,
-      "tCierre": 1794686400000,
-      "exitP": 582.64,
+      "tCierre": 1794690000000,
+      "exitP": 578.57,
       "funding": 0,
-      "pnl": 4.86,
-      "pnlPct": 4.86,
+      "pnl": 4.9,
+      "pnlPct": 4.9,
       "minEq": -0.1,
       "fin": "salida-abajo",
       "dias": 2.3
@@ -3425,14 +3367,14 @@
       "pnlActual": -7.56,
       "minEqActual": -8.6,
       "diasActual": 5,
-      "tCierre": 1795752000000,
-      "exitP": 44.62,
+      "tCierre": 1795755600000,
+      "exitP": 44.77,
       "funding": 0.01,
-      "pnl": -10.04,
-      "pnlPct": -10.04,
-      "minEq": -10.4,
+      "pnl": -10.42,
+      "pnlPct": -10.42,
+      "minEq": -10.6,
       "fin": "salida-arriba",
-      "dias": 5.6
+      "dias": 5.7
     },
     {
       "sym": "AVAXUSDT",
@@ -3522,35 +3464,6 @@
       "dias": 6
     },
     {
-      "sym": "ETHUSDT",
-      "mode": "short",
-      "tApertura": 1796043600000,
-      "P0": 1658.77,
-      "lo": 1328.9,
-      "hi": 1834.6,
-      "N": 10,
-      "lev": 2,
-      "sl": 50,
-      "horizonteDias": 7,
-      "tFin": 1796648400000,
-      "staysP": 80,
-      "probUp": 22,
-      "beta": 1.15,
-      "regime": "down",
-      "conf": 0.74,
-      "pnlActual": 4.22,
-      "minEqActual": -2.5,
-      "diasActual": 4,
-      "tCierre": 1796472000000,
-      "exitP": 1281.24,
-      "funding": -0.05,
-      "pnl": 9.34,
-      "pnlPct": 9.34,
-      "minEq": -2.5,
-      "fin": "salida-abajo",
-      "dias": 5
-    },
-    {
       "sym": "DOGEUSDT",
       "mode": "short",
       "tApertura": 1796043600000,
@@ -3570,8 +3483,8 @@
       "pnlActual": 3.44,
       "minEqActual": -2.8,
       "diasActual": 4,
-      "tCierre": 1796428800000,
-      "exitP": 0.0456,
+      "tCierre": 1796432400000,
+      "exitP": 0.0444,
       "funding": -0.03,
       "pnl": 7.96,
       "pnlPct": 7.96,
@@ -3582,31 +3495,31 @@
     {
       "sym": "ETHUSDT",
       "mode": "short",
-      "tApertura": 1796475600000,
-      "P0": 1281.24,
-      "lo": 849.9,
-      "hi": 1492.3,
-      "N": 9,
+      "tApertura": 1796043600000,
+      "P0": 1658.77,
+      "lo": 1328.9,
+      "hi": 1834.6,
+      "N": 10,
       "lev": 2,
       "sl": 50,
       "horizonteDias": 7,
-      "tFin": 1797080400000,
+      "tFin": 1796648400000,
       "staysP": 80,
-      "probUp": 16,
-      "beta": 1.04,
+      "probUp": 22,
+      "beta": 1.15,
       "regime": "down",
-      "conf": 0.78,
-      "pnlActual": -10.21,
-      "minEqActual": -11.7,
-      "diasActual": 1,
-      "tCierre": 1796630400000,
-      "exitP": 1503.45,
-      "funding": -0.01,
-      "pnl": -15.73,
-      "pnlPct": -15.73,
-      "minEq": -16.2,
-      "fin": "salida-arriba",
-      "dias": 1.8
+      "conf": 0.74,
+      "pnlActual": 9.34,
+      "minEqActual": -2.5,
+      "diasActual": 5,
+      "tCierre": 1796475600000,
+      "exitP": 1294.22,
+      "funding": -0.05,
+      "pnl": 9.34,
+      "pnlPct": 9.34,
+      "minEq": -2.5,
+      "fin": "salida-abajo",
+      "dias": 5
     },
     {
       "sym": "DOGEUSDT",
@@ -3628,14 +3541,14 @@
       "pnlActual": -13.42,
       "minEqActual": -14.2,
       "diasActual": 1,
-      "tCierre": 1796608800000,
-      "exitP": 0.0498,
+      "tCierre": 1796619600000,
+      "exitP": 0.0497,
       "funding": -0.02,
-      "pnl": -15.65,
-      "pnlPct": -15.65,
-      "minEq": -16,
+      "pnl": -15.47,
+      "pnlPct": -15.47,
+      "minEq": -16.9,
       "fin": "salida-arriba",
-      "dias": 1.5
+      "dias": 1.7
     },
     {
       "sym": "BNBUSDT",
@@ -3837,6 +3750,35 @@
       "pnl": 7.97,
       "pnlPct": 7.97,
       "minEq": -4.4,
+      "fin": "horizonte",
+      "dias": 6
+    },
+    {
+      "sym": "ETHUSDT",
+      "mode": "short",
+      "tApertura": 1796562000000,
+      "P0": 1434.75,
+      "lo": 957.8,
+      "hi": 1714.4,
+      "N": 10,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1797166800000,
+      "staysP": 80,
+      "probUp": 23,
+      "beta": 1.02,
+      "regime": "down",
+      "conf": 0.72,
+      "pnlActual": -0.13,
+      "minEqActual": -5.1,
+      "diasActual": 5,
+      "tCierre": 1797076800000,
+      "exitP": 1465.6,
+      "funding": 0,
+      "pnl": -0.49,
+      "pnlPct": -0.49,
+      "minEq": -5.1,
       "fin": "horizonte",
       "dias": 6
     }
