@@ -1773,10 +1773,12 @@ async function opRun(){
     const pw=pre.pairs.slice(p0,pre.pairs.length);
     const bt=estimateBeta(pw);
     const proj=project(P0,pw,{beta:bt.beta,days:7,paths:800,seed:20261213,volDays:7,volScale:true});
-    // tamaño
-    const margin=200, lev=2;
-    const nMax=Math.min(490,Math.floor(margin*lev/10));
-    const N=Math.max(5,Math.min(nMax,Math.round(0.6*(hi-lo)/Math.max(atrNow,1e-9))));
+    // tamaño: margen mínimo viable = N grids × notional mínimo del par / apalancamiento (+2%)
+    const lev=2;
+    const mnMap=await getMinNot();
+    const mn=mnMap[sym]||5;
+    const N=Math.max(5,Math.min(490,Math.round(0.6*(hi-lo)/Math.max(atrNow,1e-9))));
+    const margen=Math.ceil(N*mn/lev*1.02);
     const paso=(hi-lo)/N;
     const oos=OOS_MAP[sym];
     // veredicto
@@ -1796,7 +1798,7 @@ async function opRun(){
     else if(caut){ vCls='v-warn'; vTxt='🟠 CAUTELA — '+(hardFail?'':(untested?'activo sin validar':'condiciones débiles')); vIcon='⚠'; }
     else { vCls='v-no'; vTxt='🔴 NO ABRIR AHORA'; vIcon='✘'; }
     // render
-    let html=`<div class="card ${vCls}" style="padding:14px"><b>${vTxt}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0,2)} USDT · perfil validado: largo · SL −50% · 2x · margen 200 aislado · horizonte 7 días</div></div>`;
+    let html=`<div class="card ${vCls}" style="padding:14px"><b>${vTxt}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0,2)} USDT · perfil validado: largo · SL −50% · 2x · margen mínimo viable (${margen} USDT para esta config) · horizonte 7 días</div></div>`;
     html+=`<div class="card">`;
     for(const c of checks){
       const ic=c.ok===true?'<span class="chk-ok">✔</span>':(c.ok===false?'<span class="chk-no">✘</span>':'<span class="chk-warn">⚠</span>');
@@ -1807,8 +1809,8 @@ async function opRun(){
       html+=`<div class="card"><h3>Parámetros para Binance (futuros USDⓈ-M, margen AISLADO)</h3><div class="pbox">
       Par: <b>${sym}</b> · Modo: <b>LARGO</b><br>
       Rango: <b>${nf(lo,1)} – ${nf(hi,1)} USDT</b> · Grids: <b>${N}</b> (aritmético) · paso ≈ ${nf(paso,2)} USDT (${nf(paso/P0*100,2)}%)<br>
-      Margen: <b>200 USDT</b> · Apalancamiento: <b>2x</b> · Orden inicial: no<br>
-      SL: cerrar todo si el patrimonio cae a <b>−100 USDT</b> · cerrar el bot si el precio sale del rango<br>
+      Margen: <b>${margen} USDT</b> (mínimo viable: ${N} grids × ${mn} mín. Binance ÷ ${lev}x, +2% holgura) · Apalancamiento: <b>2x</b> · Orden inicial: no<br>
+      Orden ≈ ${nf(margen*lev/(2*N),2)} USDT de notional por nivel · SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen/2)} USDT</b> · cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b><br>
       Horizonte: revisar/repensar a los <b>7 días</b></div>`;
       html+=`<div class="small">Proyección 7 días (800 rutas): cierre P25 ${nf(proj.end.p25,1)} · P50 ${nf(proj.end.p50,1)} · P75 ${nf(proj.end.p75,1)} · P5–P95 ${nf(proj.end.p5,1)}–${nf(proj.end.p95,1)}. Escenario adverso (P5 de mínimos): ${nf(proj.pMin.p5,1)} — <b>antes de crear el grid, verifica en Binance que su precio de liquidación quede por debajo de ese nivel</b>; si no, no abras.</div>`;
       html+=`<div class="small">Recuerda: los parámetros se recalculan con el precio al abrir (vuelven a variar). El SL puede atravesarse en vela violenta; nunca subas el margen para "recuperar".</div>`;
@@ -1817,6 +1819,18 @@ async function opRun(){
     $('opOut').innerHTML=html;
     setStatus('✔ análisis de '+sym+' completado');
   }catch(e){ showError(e.message); }
+}
+let minNotCache=null;
+async function getMinNot(){ // notional mínimo por orden de cada par (Binance exchangeInfo, caché 7 días)
+  if(minNotCache) return minNotCache;
+  try{ const t=JSON.parse(localStorage.getItem('gl:minNot')||'null'); if(t&&t.map&&t.ts>Date.now()-7*DAY){ minNotCache=t.map; return minNotCache; } }catch(e){}
+  try{
+    const ex=await api('/fapi/v1/exchangeInfo');
+    const m={}; for(const s of ex.symbols||[]){ const f=(s.filters||[]).find(f=>f.filterType==='MIN_NOTIONAL'); if(f) m[s.symbol]=+f.notional; }
+    minNotCache=m;
+    try{ localStorage.setItem('gl:minNot',JSON.stringify({ts:Date.now(),map:m})); }catch(e){}
+  }catch(e){ return {BTCUSDT:50,ETHUSDT:20,LTCUSDT:20,LINKUSDT:20}; }
+  return minNotCache;
 }
 let diagBusy=false;
 async function opDiag(){
@@ -2287,9 +2301,11 @@ function diarioChip(txt,cls){ return '<span class="chip '+(cls||'')+'">'+txt+'</
 function fs2(v,d=2){ return (v>0?'+':'')+nf(v,d); }
 function pf(v){ const a=Math.abs(v); const d=a>=1000?1:(a>=100?2:(a>=1?3:(a>=0.1?4:6))); return nf(v,d); }
 function tradeCfg(o){ // configuración usada, para revisar cada operación
-  const mg=(diarioCfg&&diarioCfg.margen)||200;
+  const mg=o.margen||(diarioCfg&&diarioCfg.margen)||200;
+  const mn=o.mn||((diarioCfg&&diarioCfg.minNotional&&(diarioCfg.minNotional[o.sym]??diarioCfg.minNotional._default))||5);
   return '<table style="max-width:560px">'
-    +'<tr><td>modo</td><td><b>'+(o.mode||'long')+'</b> · '+o.lev+'x · margen '+mg+' aislado</td></tr>'
+    +'<tr><td>modo</td><td><b>'+(o.mode||'long')+'</b> · '+o.lev+'x · margen <b>'+nf(mg,0)+' USDT</b> aislado (mínimo viable: '+o.N+' grids × '+mn+' / '+o.lev+' +2%)</td></tr>'
+    +'<tr><td>orden</td><td>≈ '+nf(mg*o.lev/(2*o.N),2)+' USDT de notional por nivel · mínimo Binance '+mn+' por intervalo</td></tr>'
     +'<tr><td>rango</td><td>'+pf(o.lo)+' – '+pf(o.hi)+' (ancho '+nf((o.hi/o.lo-1)*100,1)+'%)</td></tr>'
     +'<tr><td>grids</td><td>'+o.N+' (aritméticos, 0.6×ATR)</td></tr>'
     +'<tr><td>SL</td><td>−'+nf(o.sl,0)+'% · horizonte '+nf(o.horizonteDias,0)+' días · '+(diarioCfg&&diarioCfg.exitMode==='rango-2h'?'cierre al salir del rango (2 h confirmadas fuera)':(diarioCfg&&diarioCfg.exitMode==='solo-horizonte'?'sin cierre por rango (solo SL y horizonte)':'cierre al salir del rango'))+'</td></tr>'
@@ -2313,13 +2329,13 @@ function tradeRow(o,cerrada){
 function diarioStats(C){
   const fins={}, syms={};
   for(const c of C){ fins[c.fin]=(fins[c.fin]||{n:0,w:0,p:0}); fins[c.fin].n++; if(c.pnl>0)fins[c.fin].w++; fins[c.fin].p+=c.pnl;
-    syms[c.sym]=(syms[c.sym]||{n:0,w:0,p:0}); syms[c.sym].n++; if(c.pnl>0)syms[c.sym].w++; syms[c.sym].p+=c.pnl; }
+    syms[c.sym]=(syms[c.sym]||{n:0,w:0,p:0,pct:0,mg:0}); syms[c.sym].n++; if(c.pnl>0)syms[c.sym].w++; syms[c.sym].p+=c.pnl; syms[c.sym].pct+=(c.pnlPct||0); syms[c.sym].mg+=(c.margen||0); }
   const finTxt={horizonte:'horizonte 7d',sl:'SL −50%',liq:'liquidación','salida-arriba':'salió por arriba','salida-abajo':'salió por abajo'};
   let h='<div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:10px">';
   h+='<div><div class="small" style="font-weight:600">Por motivo de salida</div><table style="max-width:340px"><tr><th>motivo</th><th>n</th><th>éxitos</th><th>PnL</th></tr>'
     +Object.keys(fins).sort((a,b)=>fins[b].n-fins[a].n).map(f=>'<tr><td>'+finTxt[f]+'</td><td>'+fins[f].n+'</td><td>'+fins[f].w+'</td><td class="'+pctCls(fins[f].p)+'">'+fs2(fins[f].p)+'</td></tr>').join('')+'</table></div>';
-  h+='<div><div class="small" style="font-weight:600">Por activo</div><table style="max-width:340px"><tr><th>activo</th><th>n</th><th>éxitos</th><th>PnL</th></tr>'
-    +Object.keys(syms).sort((a,b)=>syms[b].p-syms[a].p).map(s=>'<tr><td><b>'+s.replace('USDT','')+'</b></td><td>'+syms[s].n+'</td><td>'+syms[s].w+'</td><td class="'+pctCls(syms[s].p)+'">'+fs2(syms[s].p)+'</td></tr>').join('')+'</table></div>';
+  h+='<div><div class="small" style="font-weight:600">Por activo</div><table style="max-width:420px"><tr><th>activo</th><th>n</th><th>éxitos</th><th>margin medio</th><th>PnL</th><th>% medio</th></tr>'
+    +Object.keys(syms).sort((a,b)=>syms[b].p-syms[a].p).map(s=>'<tr><td><b>'+s.replace('USDT','')+'</b></td><td>'+syms[s].n+'</td><td>'+syms[s].w+'</td><td>'+nf(syms[s].mg/syms[s].n,0)+'</td><td class="'+pctCls(syms[s].p)+'">'+fs2(syms[s].p)+'</td><td class="'+pctCls(syms[s].pct)+'">'+fs2(syms[s].pct/syms[s].n,1)+'%</td></tr>').join('')+'</table></div>';
   h+='</div>';
   return h;
 }
@@ -2363,23 +2379,28 @@ window.dSort=v=>{ diarioView.sort=v; diarioView.page=1; renderDiario(); };
 window.dSym=v=>{ diarioView.sym=v; diarioView.page=1; renderDiario(); };
 window.dPage=p=>{ diarioView.page=p; renderDiario(); $('opDiarioOut').scrollIntoView({block:'start'}); };
 function diarioExpHTML(){
-  if(!diarioExp||!(diarioExp.resultados||[]).length) return '';
+  if(!diarioExp) return '';
+  const periodos=diarioExp.periodos||(diarioExp.resultados?[{desde:diarioExp.desde,resultados:diarioExp.resultados}]:[]);
+  if(!periodos.length) return '';
   const H=(diarioCfg&&diarioCfg.horizonteDias)||7;
+  const margTxt=typeof diarioExp.margen==='number'?('margen '+diarioExp.margen+' USDT,'):(diarioExp.margen?diarioExp.margen+',':'');
   const tabla=(rs,desde)=>{
     const rows=[...rs].sort((a,b)=>b.pnl-a.pnl);
-    let t='<div class="small" style="font-weight:600;margin:10px 0 4px">Recorrido desde '+desde+' (sin lookahead, margen '+diarioExp.margen+' USDT, mismos activos)</div><table style="max-width:680px"><tr><th>horizonte</th><th>cerradas</th><th>éxitos</th><th>PnL</th><th>media/op</th><th>USDT por día-op</th><th>peor op</th></tr>';
+    let t='<div class="small" style="font-weight:600;margin:10px 0 4px">Recorrido desde '+desde+' (sin lookahead, '+margTxt+' mismos activos)</div><table style="max-width:680px"><tr><th>horizonte</th><th>cerradas</th><th>éxitos</th><th>PnL</th><th>media/op</th><th>USDT por día-op</th><th>peor op</th></tr>';
     for(const m of rows){ t+='<tr'+(m.horizonteDias===H?' style="background:rgba(36,86,214,.09);font-weight:600"':'')+'><td>'+(m.horizonteDias===H?'► ':'')+m.horizonteDias+' días</td><td>'+m.cerradas+'</td><td>'+m.winPct+'%</td><td class="'+pctCls(m.pnl)+'">'+fs2(m.pnl)+'</td><td class="'+pctCls(m.media)+'">'+fs2(m.media)+'</td><td>'+nf(m.pnlDiaOp,3)+'</td><td class="neg">'+nf(m.peor,1)+'</td></tr>'; }
     return t+'</table>';
   };
-  let h='<details style="border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:10px"><summary style="cursor:pointer;font-weight:600">🧪 Experimento: ¿conviene cerrar a 7 días? ('+diarioExp.resultados.length+' horizontes probados'+(diarioExp.otrosPeriodos&&diarioExp.otrosPeriodos.length?' × '+(diarioExp.otrosPeriodos.length+1)+' periodos':'')+') — pulsa para ver</summary><div>'
+  let h='<details style="border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:10px"><summary style="cursor:pointer;font-weight:600">🧪 Experimento: ¿conviene cerrar a 7 días? ('+periodos[0].resultados.length+' horizontes probados × '+periodos.length+' periodos) — pulsa para ver</summary><div>'
     +'<div class="small" style="margin-top:6px">Mismo recorrido día a día (misma lógica y semillas), cambiando únicamente el límite de días. «USDT/día-op» = PnL por día de capital ocupado, para comparar horizontes justamente. La fila ► es el horizonte en uso.</div>';
-  h+=tabla(diarioExp.resultados,diarioExp.desde);
-  (diarioExp.otrosPeriodos||[]).forEach(p=>{ h+=tabla(p.resultados,p.desde); });
+  periodos.forEach(p=>{ h+=tabla(p.resultados,p.desde); });
   h+='<div class="small" style="margin-top:6px">Lectura honesta: ningún valor gana en todos los periodos — la diferencia entre 5, 10 y 14 días es pequeña y sensible al régimen del mercado; 3 y 21 días pierden claramente. Para repetir: <code>node analizar.js --backfill=FECHA --horizontes=3,5,7,10,14,21</code> (no toca el diario).</div></div></details>';
   return h;
 }
 function diarioSalHTML(){
-  if(!diarioSal||!(diarioSal.resultados||[]).length) return '';
+  if(!diarioSal) return '';
+  const periodos=diarioSal.periodos||(diarioSal.resultados?[{desde:diarioSal.desde,resultados:diarioSal.resultados}]:[]);
+  if(!periodos.length) return '';
+  const margTxt=typeof diarioSal.margen==='number'?('margen '+diarioSal.margen+' USDT,'):(diarioSal.margen?diarioSal.margen+',':'');
   const tabla=(rs,desde)=>{
     const rows=[...rs].sort((a,b)=>b.pnl-a.pnl);
     let t='<div class="small" style="font-weight:600;margin:10px 0 4px">Recorrido desde '+desde+' (sin lookahead)</div><table style="max-width:680px"><tr><th>gestión de salida</th><th>cerradas</th><th>éxitos</th><th>PnL</th><th>media/op</th><th>peor op</th></tr>';
@@ -2387,10 +2408,9 @@ function diarioSalHTML(){
       t+='<tr'+(actual?' style="background:rgba(36,86,214,.09);font-weight:600"':'')+'><td>'+(actual?'► ':'')+m.variante+'</td><td>'+m.cerradas+'</td><td>'+m.winPct+'%</td><td class="'+pctCls(m.pnl)+'">'+fs2(m.pnl)+'</td><td class="'+pctCls(m.media)+'">'+fs2(m.media)+'</td><td class="neg">'+nf(m.peor,1)+'</td></tr>'; }
     return t+'</table>';
   };
-  let h='<details style="border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:10px"><summary style="cursor:pointer;font-weight:600">🧪 Experimento: gestión de la salida — ¿cuándo cerrar al salir del rango? ('+diarioSal.resultados.length+' variantes'+(diarioSal.otrosPeriodos&&diarioSal.otrosPeriodos.length?' × '+(diarioSal.otrosPeriodos.length+1)+' periodos':'')+')</summary><div>'
+  let h='<details style="border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:10px"><summary style="cursor:pointer;font-weight:600">🧪 Experimento: gestión de la salida — ¿cuándo cerrar al salir del rango? ('+periodos[0].resultados.length+' variantes × '+periodos.length+' periodos)</summary><div>'
     +'<div class="small" style="margin-top:6px">El SL −50% nunca llega a actuar porque el cierre por rango salta antes: aquí se compara cerrar inmediatamente al salir, esperar confirmación (2 o 4 velas horarias fuera), no cerrar por rango (solo SL y horizonte) y un SL más apretado. La fila ► es la gestión en uso.</div>';
-  h+=tabla(diarioSal.resultados,diarioSal.desde);
-  (diarioSal.otrosPeriodos||[]).forEach(p=>{ h+=tabla(p.resultados,p.desde); });
+  periodos.forEach(p=>{ h+=tabla(p.resultados,p.desde); });
   h+='<div class="small" style="margin-top:6px">Lectura honesta: cerrar al instante pierde frente a esperar confirmación o no cerrar por rango en ambos periodos, pero las diferencias son moderadas y sensibles al régimen. Para repetir: <code>node analizar.js --backfill=FECHA --salidas</code> (no toca el diario).</div></div></details>';
   return h;
 }
@@ -2402,10 +2422,13 @@ function renderDiario(){
   const pnlC=C.reduce((s,c)=>s+c.pnl,0), pnlF=A.reduce((s,o)=>s+(o.pnlActual||0),0);
   const win=C.length?exitos/C.length*100:0;
   const worst=Math.min(0,...C.map(c=>c.minEq).filter(v=>typeof v==='number'));
-  const MG=(diarioCfg&&diarioCfg.margen)||200, MAXP=(diarioCfg&&diarioCfg.maxParalelas)||10;
-  const maxPar=Math.max(A.length,...(diarioData.curva||[]).map(p=>p.abiertas||0));
-  const capMax=maxPar*MG, retMax=capMax?pnlC/capMax*100:0;
   const kv=diarioData.curva||[];
+  const margenes=C.map(c=>c.margen).filter(Number.isFinite);
+  const MG=margenes.length?margenes.reduce((s,x)=>s+x,0)/margenes.length:((diarioCfg&&diarioCfg.margen)||200);
+  const MAXP=(diarioCfg&&diarioCfg.maxParalelas)||10;
+  const maxPar=Math.max(A.length,...kv.map(p=>p.abiertas||0));
+  const capMax=Math.max(A.reduce((s,o)=>s+(o.margen||0),0),...kv.map(p=>p.capital||0));
+  const retMax=capMax?pnlC/capMax*100:0;
   const avgPar=kv.length?kv.reduce((s,p)=>s+p.abiertas,0)/kv.length:A.length;
   const pnls=C.map(c=>c.pnl);
   const best=Math.max(...pnls), worstPnl=Math.min(...pnls);
@@ -2424,8 +2447,8 @@ function renderDiario(){
       +diarioChip('duración media '+nf(avgD,1)+' d','muted')
       +diarioChip('<span title="Suma del funding de todas las cerradas (ya descontado del PnL): con tasa positiva los largos pagan a los cortos cada 8 h">funding neto ⓘ</span> '+fs2(fundTot),fundTot>0?'pos':'neg')
       +diarioChip('peor drawdown '+nf(worst,1)+'%','neg')
-      +diarioChip('<span title="Cada operación usa siempre '+MG+' USDT de margen aislado; el PnL se suma en USDT sin reinvertir ganancias">capital fijo '+MG+'/op ⓘ</span>','muted')
-      +diarioChip('máx en paralelo: '+maxPar+' ops = '+nf(capMax,0)+' USDT','muted')
+      +diarioChip('<span title="Cada operación usa el margen mínimo viable: N grids × notional mínimo del par / apalancamiento (+2% de holgura). Varía por activo y por rango.">margen mín. viable ⓘ (media '+nf(MG,0)+')</span>','muted')
+      +diarioChip('capital máx en uso: '+nf(capMax,0)+' USDT','muted')
       +diarioChip('sobre capital máx usado: '+nf(retMax,1)+'%',retMax>0?'pos':'neg'):'')
     +'</div>';
   if(!C.length&&!A.length){ h+='<div class="small">Aún no hay operaciones: el flujo diario abre solo cuando algún activo pasa la puerta de volatilidad. También puedes forzar una pasada desde la pestaña Actions del repositorio («Run workflow»).</div>'; }
@@ -2437,7 +2460,7 @@ function renderDiario(){
   if(A.length){ h+='<h3 style="margin:12px 0 4px">Abiertas ('+A.length+')</h3>'+A.map(o=>tradeRow(o,false)).join(''); }
   if(C.length){ h+='<h3 style="margin:12px 0 4px">Cerradas ('+C.length+') — ordena, filtra y pulsa una fila para revisar la configuración usada</h3>'+diarioCerradasHTML(C)
     +'<div class="small" style="margin-top:6px">«fin»: salida-arriba/abajo = el precio cerró fuera del rango · sl = stop · liq = liquidación · horizonte = 7 días cumplidos. «funding»: pago periódico del perpetuo (largos pagan a cortos si la tasa es positiva) — ya está descontado del PnL.</div>'; }
-  h+='<div class="small" style="margin-top:8px"><b>Qué asume la curva:</b> cada operación usa siempre un margen fijo de <b>'+MG+' USDT</b> (config.json, aislado, 2x); el PnL de todas se <b>suma en USDT sin reinversión</b> — por eso el eje empieza en 0 (es ganancia acumulada, no el saldo de una cuenta). Las operaciones en paralelo (activos distintos el mismo día) cada una usa su propio margen, con tope de '+MAXP+' a la vez: en este histórico llegaron a ser '+maxPar+' ('+nf(capMax,0)+' USDT de capital en uso, media '+nf(avgPar,1)+'). No hay interés compuesto: el resultado no crece exponencialmente porque nunca se reinvierte. El histórico se llenó una vez con un recorrido simulado desde el 01-09-2026: cada día decidió solo con datos anteriores a ese día (sin mirar el futuro). Desde entonces, GitHub Actions añade cada día real. El P&L es de <b>llenado simulado</b> (compras/ventas a los niveles del grid con velas de 1 h, comisiones y funding reales): sin slippage ni llenados parciales. Es el diario para demostrar si la ventaja existe antes de arriesgar dinero real.</div>';
+  h+='<div class="small" style="margin-top:8px"><b>Qué asume la curva:</b> cada operación usa el <b>margen mínimo viable</b> para su config (N grids × notional mínimo del par / apalancamiento, +2% de holgura) — por eso varía entre activos y entre operaciones; la media de este histórico es '+nf(MG,0)+' USDT/op. El PnL de todas se <b>suma en USDT sin reinversión</b> — el eje empieza en 0 (es ganancia acumulada, no el saldo de una cuenta), y el área clara es el <b>capital en uso</b> (suma de márgenes de las operaciones abiertas; máximo '+nf(capMax,0)+' USDT, media '+nf(kv.length?kv.reduce((s,p)=>s+(p.capital||0),0)/kv.length:0,0)+'). Las operaciones en paralelo tienen tope de '+MAXP+'. No hay interés compuesto: el resultado no crece exponencialmente porque nunca se reinvierte. El histórico se llenó una vez con un recorrido simulado desde el 01-09-2026: cada día decidió solo con datos anteriores a ese día (sin mirar el futuro). Desde entonces, GitHub Actions añade cada día real. El P&L es de <b>llenado simulado</b> (compras/ventas a los niveles del grid con velas de 1 h, comisiones y funding reales): sin slippage ni llenados parciales. Es el diario para demostrar si la ventaja existe antes de arriesgar dinero real.</div>';
   out.innerHTML=h;
 }
 function diarioChart(C,total){
@@ -2462,23 +2485,34 @@ function diarioCurve(curva,pnlC,pnlF){
   const W=Math.min(860,Math.max(320,($('opDiarioOut').clientWidth||600)-24)),H=210;
   const P=curva, n=P.length;
   const real=P.map(p=>p.realizado), tot=P.map(p=>p.realizado+p.flotante);
+  const caps=P.map(p=>p.capital||0), hasCap=caps.some(v=>v>0), mxCap=Math.max(1,...caps);
   const mx=Math.max(1,...real.map(Math.abs),...tot.map(Math.abs))*1.15;
   const x0=52,x1=W-12,yMid=(16+H-34)/2;
   const sy=v=>yMid-(v/mx)*(yMid-16), sx=i=>n>1?x0+(x1-x0)*i/(n-1):(x0+x1)/2;
+  const yCap=v=>(H-30)-((v/mxCap)*((H-30)-18));
   let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;border:1px solid rgba(0,0,0,.08);border-radius:6px;background:#fff">';
   s+='<line x1="'+x0+'" y1="'+sy(0)+'" x2="'+x1+'" y2="'+sy(0)+'" stroke="#999" stroke-dasharray="3 3"/>';
   s+='<text x="'+(x0-4)+'" y="'+(sy(mx)+4)+'" font-size="10" fill="#666" text-anchor="end">+'+nf(mx,0)+'</text>';
   s+='<text x="'+(x0-4)+'" y="'+(sy(0)+4)+'" font-size="10" fill="#666" text-anchor="end">0</text>';
   s+='<text x="'+(x0-4)+'" y="'+(sy(-mx)+4)+'" font-size="10" fill="#666" text-anchor="end">−'+nf(mx,0)+'</text>';
+  if(hasCap){
+    let area='M'+x0+' '+(H-30)+' ';
+    caps.forEach((v,i)=>{ area+='L'+sx(i).toFixed(1)+' '+yCap(v).toFixed(1)+' '; });
+    area+='L'+sx(n-1).toFixed(1)+' '+(H-30)+' Z';
+    s+='<path d="'+area+'" fill="rgba(127,167,232,.18)" stroke="none"/>';
+    let dc=''; caps.forEach((v,i)=>{ dc+=(i?'L':'M')+sx(i).toFixed(1)+' '+yCap(v).toFixed(1)+' '; });
+    s+='<path d="'+dc+'" fill="none" stroke="#7fa7e8" stroke-width="1.3" stroke-dasharray="5 3"/>';
+    s+='<text x="'+x1+'" y="14" font-size="10.5" fill="#7fa7e8" text-anchor="end">capital en uso (máx '+nf(mxCap,0)+' USDT, escala propia)</text>';
+  }
   const line=arr=>{let d='';arr.forEach((v,i)=>{d+=(i?'L':'M')+sx(i).toFixed(1)+' '+sy(v).toFixed(1)+' ';});return d;};
   s+='<path d="'+line(tot)+'" fill="none" stroke="#8a93a5" stroke-width="1.4" stroke-dasharray="4 3"/>';
   s+='<path d="'+line(real)+'" fill="none" stroke="#2456d6" stroke-width="2"/>';
   const labels=[0,Math.floor(n/2),n-1];
   labels.forEach(i=>{ s+='<text x="'+sx(i).toFixed(1)+'" y="'+(H-6)+'" font-size="10" fill="#666" text-anchor="'+(i===0?'start':(i===n-1?'end':'middle'))+'">'+dmy(P[i].t).slice(0,5)+'</text>'; });
   s+='<circle cx="'+sx(n-1).toFixed(1)+'" cy="'+sy(real[n-1]).toFixed(1)+'" r="3.5" fill="#2456d6"><title>hoy: '+fs2(real[n-1])+' realizado</title></circle>';
-  s+='<text x="'+(W-8)+'" y="14" font-size="11" fill="#333" text-anchor="end">';
+  s+='<text x="'+(x0+4)+'" y="14" font-size="11" fill="#333">';
   s+='<tspan fill="#2456d6">■</tspan> realizado '+fs2(pnlC)+' USDT · <tspan fill="#8a93a5">■</tspan> total (con flotante '+fs2(pnlF)+') · '+n+' días</text>';
-  s+='<text x="'+x0+'" y="'+(H-16)+'" font-size="10" fill="#666">eje Y: PnL acumulado en USDT con capital fijo de '+((diarioCfg&&diarioCfg.margen)||200)+' por operación (sin reinversión) — no es el saldo de una cuenta</text>';
+  s+='<text x="'+x0+'" y="'+(H-16)+'" font-size="10" fill="#666">eje Y: PnL acumulado en USDT, sin reinversión — no es el saldo de una cuenta</text>';
   s+='</svg>';
   return s;
 }

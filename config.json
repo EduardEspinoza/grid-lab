@@ -1,8 +1,8 @@
 {
   "_doc": "Config del diario automático. 'activos' = perps USDT vigilados (deben existir en Binance Futures). Horas/días en UTC.",
   "activos": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT", "LTCUSDT", "LINKUSDT", "AVAXUSDT"],
-  "margen": 100,
   "maxParalelas": 10,
+  "_margen_doc": "El margen ya no es fijo: cada operación usa el mínimo viable = N grids × notional mínimo del par / apalancamiento (+2%). Binance exige ese mínimo por intervalo de grid.",
   "apalancamiento": 2,
   "slPct": 50,
   "atrMul": 0.6,

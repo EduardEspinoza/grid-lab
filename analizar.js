@@ -115,19 +115,20 @@ function recommend(proj, p) {
   const probs = proj.probRange(lo, hi);
   let mode = proj.probAbove >= 0.55 ? 'long' : (proj.probAbove <= 0.45 ? 'short' : 'neutral');
   const nAtr = p.atrMul || 1.3;
-  let nMax = Math.max(5, Math.min(490, Math.floor(p.margin * (p.levCap || 12) / 10)));
-  if (p.capN) nMax = Math.min(nMax, p.capN); // notional mínimo de Binance por orden
+  let nMax = p.capN ? Math.max(2, Math.min(490, p.capN)) : 490;
   let N = p.N;
   if (p.autoN && p.atr > 0) N = Math.max(5, Math.min(nMax, Math.round(nAtr * (hi - lo) / p.atr)));
+  // margen mínimo viable: N grids × notional mínimo de Binance / apalancamiento (+2% de holgura)
+  const Mfor = L => p.minNot ? Math.ceil(N * p.minNot / L * 1.02) : p.margin;
   let levL = 1, levS = 1;
-  for (let L = Math.max(1, Math.floor(p.levCap)); L >= 1; L--) { const b2 = liqBounds(proj.P0, lo, hi, N, L, p.sizing, p.margin, 0.00018, 0.00045, p.mmr, mode); if (b2.liqLong <= proj.pMin.p5) { levL = L; break; } }
-  for (let L = Math.max(1, Math.floor(p.levCap)); L >= 1; L--) { const b2 = liqBounds(proj.P0, lo, hi, N, L, p.sizing, p.margin, 0.00018, 0.00045, p.mmr, mode); if (b2.liqShort >= proj.pMax.p95) { levS = L; break; } }
+  for (let L = Math.max(1, Math.floor(p.levCap)); L >= 1; L--) { const b2 = liqBounds(proj.P0, lo, hi, N, L, p.sizing, Mfor(L), 0.00018, 0.00045, p.mmr, mode); if (b2.liqLong <= proj.pMin.p5) { levL = L; break; } }
+  for (let L = Math.max(1, Math.floor(p.levCap)); L >= 1; L--) { const b2 = liqBounds(proj.P0, lo, hi, N, L, p.sizing, Mfor(L), 0.00018, 0.00045, p.mmr, mode); if (b2.liqShort >= proj.pMax.p95) { levS = L; break; } }
   let leverage = mode === 'long' ? levL : (mode === 'short' ? levS : Math.min(levL, levS));
   const staysScore = Math.max(0, Math.min(1, (probs.stays - 0.55) / 0.4));
   const dirScore = Math.max(0, Math.min(1, (Math.abs(proj.probAbove - 0.5) - 0.05) / 0.25));
   const conf = 0.6 * staysScore + 0.4 * dirScore;
   leverage = Math.max(2, Math.min(leverage, Math.round(2 + conf * ((p.levCap || 12) - 2))));
-  return { lo: sig(lo), hi: sig(hi), mode, leverage, N, probs, probUp: proj.probAbove, conf: +conf.toFixed(2) };
+  return { lo: sig(lo), hi: sig(hi), mode, leverage, N, margen: Mfor(leverage), mn: p.minNot || null, probs, probUp: proj.probAbove, conf: +conf.toFixed(2) };
 }
 
 /* ---------- motor: simulación (llenado paper a niveles, velas 1h) ---------- */
@@ -192,9 +193,22 @@ function guardarEstado(estado, cfg) {
   fs.mkdirSync(path.join(ROOT, 'estado'), { recursive: true });
   estado.actualizado = new Date().toISOString();
   fs.writeFileSync(path.join(ROOT, 'estado', 'operaciones.json'), JSON.stringify(estado, null, 2));
-  const head = 'sym,apertura,cierre,dias,modo,P0,rango_inf,rango_sup,grids,apalancamiento,sl_pct,fin,salida_precio,pnl_usdt,pnl_pct,funding_usdt,peor_patrimonio_pct,p_stays,prob_up,beta,regimen,resultado';
-  const csv = [head].concat(estado.cerradas.map(c => [c.sym, new Date(c.tApertura).toISOString(), new Date(c.tCierre).toISOString(), c.dias, c.mode || 'long', c.P0, c.lo, c.hi, c.N, c.lev, c.sl, c.fin, c.exitP, c.pnl, c.pnlPct, c.funding ?? '', c.minEq, c.staysP ?? '', c.probUp ?? '', c.beta ?? '', c.regime ?? '', c.pnl > 0 ? 'exito' : 'fracaso'].join(','))).join('\n');
+  const head = 'sym,apertura,cierre,dias,modo,margen_usdt,P0,rango_inf,rango_sup,grids,apalancamiento,sl_pct,fin,salida_precio,pnl_usdt,pnl_pct,funding_usdt,peor_patrimonio_pct,p_stays,prob_up,beta,regimen,resultado';
+  const csv = [head].concat(estado.cerradas.map(c => [c.sym, new Date(c.tApertura).toISOString(), new Date(c.tCierre).toISOString(), c.dias, c.mode || 'long', c.margen ?? '', c.P0, c.lo, c.hi, c.N, c.lev, c.sl, c.fin, c.exitP, c.pnl, c.pnlPct, c.funding ?? '', c.minEq, c.staysP ?? '', c.probUp ?? '', c.beta ?? '', c.regime ?? '', c.pnl > 0 ? 'exito' : 'fracaso'].join(','))).join('\n');
   fs.writeFileSync(path.join(ROOT, 'estado', 'cerradas.csv'), csv);
+}
+
+/* guarda experimentos: acumula periodos por 'desde' sin duplicar */
+function guardarExperimento(file, obj) {
+  let prev = null; try { prev = JSON.parse(fs.readFileSync(path.join(ROOT, 'estado', file), 'utf8')); } catch (e) { }
+  const periodos = [];
+  const put = (desde, resultados) => { if (!resultados || !resultados.length) return; const i = periodos.findIndex(p => p.desde === desde); const e = { desde, resultados }; if (i >= 0) periodos[i] = e; else periodos.push(e); };
+  if (prev && prev.periodos) prev.periodos.forEach(p => put(p.desde, p.resultados));
+  else if (prev) { put(prev.desde, prev.resultados); (prev.otrosPeriodos || []).forEach(p => put(p.desde, p.resultados)); }
+  put(obj.desde, obj.resultados);
+  periodos.sort((a, b) => a.desde < b.desde ? -1 : 1);
+  fs.mkdirSync(path.join(ROOT, 'estado'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'estado', file), JSON.stringify({ generado: obj.generado, margen: obj.margen, activos: obj.activos, horizonteDias: obj.horizonteDias, periodos }, null, 2));
 }
 
 /* ---------- un día de decisión (sin mirar el futuro) ---------- */
@@ -210,11 +224,11 @@ function procesarDia(estado, view, base, cfg, log) {
     if (C.length < 24) { aunAbiertas.push(op); continue; }
     const f0 = lbIdx(v.F.map(f => f.t), op.tApertura);
     const exMode = cfg.exitMode || 'rango';
-    const res = simulate(C, { lo: op.lo, hi: op.hi, N: op.N, mode: op.mode || 'long', leverage: op.lev, margin: cfg.margen, sizing: cfg.sizing || 'binance', closeOnExit: exMode !== 'solo-horizonte', exitConfirm: exMode === 'rango-2h' ? 2 : (exMode === 'rango-4h' ? 4 : 1), maker: cfg.comisionMaker / 100, taker: cfg.comisionTaker / 100, mmr: cfg.mmr / 100, itv: '1h', horDias: op.horizonteDias || cfg.horizonteDias, fund: v.F.slice(f0, v.F.length), sl: op.sl / 100, tp: 0 });
+    const res = simulate(C, { lo: op.lo, hi: op.hi, N: op.N, mode: op.mode || 'long', leverage: op.lev, margin: op.margen || 200, sizing: cfg.sizing || 'binance', closeOnExit: exMode !== 'solo-horizonte', exitConfirm: exMode === 'rango-2h' ? 2 : (exMode === 'rango-4h' ? 4 : 1), maker: cfg.comisionMaker / 100, taker: cfg.comisionTaker / 100, mmr: cfg.mmr / 100, itv: '1h', horDias: op.horizonteDias || cfg.horizonteDias, fund: v.F.slice(f0, v.F.length), sl: op.sl / 100, tp: 0 });
     if (res.error) { aunAbiertas.push(op); continue; }
     if (!res.cerrada) { op.pnlActual = res.pnlEnd; op.minEqActual = res.minEq; op.diasActual = +((C[C.length - 1].t + 3600000 - op.tApertura) / DAY).toFixed(1); aunAbiertas.push(op); continue; }
-    const pnl = res.pnlEnd;
-    estado.cerradas.push({ ...op, tCierre: res.exitT, exitP: res.exitP, funding: res.funding, pnl, pnlPct: +(pnl / cfg.margen * 100).toFixed(2), minEq: res.minEq, fin: res.endReason, dias: +((res.exitT - op.tApertura) / DAY).toFixed(1) });
+    const pnl = res.pnlEnd, mgOp = op.margen || 200;
+    estado.cerradas.push({ ...op, tCierre: res.exitT, exitP: res.exitP, funding: res.funding, pnl, pnlPct: +(pnl / mgOp * 100).toFixed(2), minEq: res.minEq, fin: res.endReason, dias: +((res.exitT - op.tApertura) / DAY).toFixed(1) });
     say(`  ✖ cerrada ${op.sym}: ${pnl > 0 ? '+' : ''}${nf(pnl, 2)} USDT (${res.endReason}, ${nf(res.exitP, 4)})`);
   }
   // 2) evaluar entradas nuevas (activos sin operación abierta), solo con datos ≤ base
@@ -238,31 +252,30 @@ function procesarDia(estado, view, base, cfg, log) {
     if (pw.length < 200) continue;
     const bt = estimateBeta(pw);
     const reg = trendStat(past, 7);
-    // notional mínimo de Binance: cada orden del grid debe cumplirlo → tope de grids
+    // notional mínimo de Binance por intervalo de grid → margen mínimo viable para la config calculada
     const mn = (cfg.minNotional && (cfg.minNotional[sym] ?? cfg.minNotional._default)) || 5;
-    const capN = Math.floor(cfg.margen * cfg.apalancamiento / mn);
-    if (capN < 5) { say(`  · ${sym}: margen ${cfg.margen} insuficiente — Binance exige ${mn} por orden (máx ${capN} grids viables)`); continue; }
     const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: (symSeed(sym) ^ ((base / DAY) | 0)) >>> 0, volDays: 7, volScale: true });
-    const rec = recommend(proj, { margin: cfg.margen, levCap: cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, capN });
+    const rec = recommend(proj, { margin: 200, levCap: cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn });
     if (rec.probs.stays < 0.55) { say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
-    cands.push({ sym, rec, P0, bt, reg });
+    cands.push({ sym, rec, P0, bt, reg, margen: rec.margen, mn });
   }
   // cupo paralelo: abrir las de mayor confianza hasta el tope
   cands.sort((a, b) => b.rec.conf - a.rec.conf);
   const cupo = Math.max(0, (cfg.maxParalelas || 10) - aunAbiertas.length);
   for (const c of cands.slice(0, cupo)) {
     const rec = c.rec;
-    const op = { sym: c.sym, mode: rec.mode, tApertura: base, P0: +c.P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: rec.N, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
+    const op = { sym: c.sym, mode: rec.mode, margen: c.margen, mn: c.mn, tApertura: base, P0: +c.P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: rec.N, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
       tFin: base + cfg.horizonteDias * DAY, staysP: +(rec.probs.stays * 100).toFixed(0), probUp: +(rec.probUp * 100).toFixed(0), beta: +c.bt.beta.toFixed(2), regime: c.reg.dir, conf: rec.conf };
     aunAbiertas.push(op);
-    say(`  🟢 abierta ${c.sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${rec.N} grids, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%`);
+    say(`  🟢 abierta ${c.sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${rec.N} grids, margen mínimo ${nf(c.margen, 0)} USDT, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%`);
   }
   for (const c of cands.slice(cupo)) say(`  · ${c.sym}: pasa la puerta pero cupo paralelo lleno (${cfg.maxParalelas}) — no abre`);
   estado.abiertas = aunAbiertas;
-  // 3) punto de la curva diaria
+  // 3) punto de la curva diaria (capital = suma de márgenes de las abiertas)
   const realized = estado.cerradas.reduce((s, c) => s + c.pnl, 0);
   const floating = estado.abiertas.reduce((s, o) => s + (o.pnlActual || 0), 0);
-  estado.curva.push({ t: base, realizado: +realized.toFixed(2), flotante: +floating.toFixed(2), abiertas: estado.abiertas.length, cerradas: estado.cerradas.length });
+  const capital = estado.abiertas.reduce((s, o) => s + (o.margen || 0), 0);
+  estado.curva.push({ t: base, realizado: +realized.toFixed(2), flotante: +floating.toFixed(2), capital, abiertas: estado.abiertas.length, cerradas: estado.cerradas.length });
 }
 
 /* ---------- main ---------- */
@@ -314,8 +327,7 @@ async function main() {
       console.log(`horizonte ${H}d: ${m.cerradas} cerradas, ${m.winPct}% éxitos, PnL ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)}, media ${m.media > 0 ? '+' : ''}${nf(m.media, 2)}/op, ${nf(m.pnlDiaOp, 2)} USDT/día-op, peor ${nf(m.peor, 1)}`);
     }
     resultados.sort((a, b) => b.pnl - a.pnl);
-    fs.mkdirSync(path.join(ROOT, 'estado'), { recursive: true });
-    fs.writeFileSync(path.join(ROOT, 'estado', 'experimento-horizonte.json'), JSON.stringify({ generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: cfg.margen, activos: cfg.activos, resultados }, null, 2));
+    guardarExperimento('experimento-horizonte.json', { generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: 'mínimo viable por operación', activos: cfg.activos, resultados });
     console.log('\n=== comparativa (ordenada por PnL) ===');
     console.log('horizonte | cerradas | éxitos | PnL | media/op | USDT por día-op | peor op');
     for (const m of resultados) console.log(`${m.horizonteDias}d | ${m.cerradas} | ${m.winPct}% | ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)} | ${m.media > 0 ? '+' : ''}${nf(m.media, 2)} | ${nf(m.pnlDiaOp, 3)} | ${nf(m.peor, 1)}`);
@@ -343,8 +355,7 @@ async function main() {
       console.log(`${v.id}: ${m.cerradas} cerradas, ${m.winPct}% éxitos, PnL ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)}, media ${m.media > 0 ? '+' : ''}${nf(m.media, 2)}/op, peor ${nf(m.peor, 1)}`);
     }
     resultados.sort((a, b) => b.pnl - a.pnl);
-    fs.mkdirSync(path.join(ROOT, 'estado'), { recursive: true });
-    fs.writeFileSync(path.join(ROOT, 'estado', 'experimento-salidas.json'), JSON.stringify({ generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: cfg.margen, horizonteDias: cfg.horizonteDias, activos: cfg.activos, resultados, otrosPeriodos: [] }, null, 2));
+    guardarExperimento('experimento-salidas.json', { generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: 'mínimo viable por operación', horizonteDias: cfg.horizonteDias, activos: cfg.activos, resultados });
     console.log('\n=== comparativa de salidas (ordenada por PnL) ===');
     for (const m of resultados) console.log(`${m.variante} | ${m.cerradas} | ${m.winPct}% | ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)} | media ${m.media > 0 ? '+' : ''}${nf(m.media, 2)} | peor ${nf(m.peor, 1)}`);
     console.log('guardado en estado/experimento-salidas.json (el diario real no se toca)');
@@ -380,8 +391,11 @@ function metrics(est, cfg) {
   const dias = C.reduce((s, c) => s + (c.dias || 0), 0);
   const wins = C.filter(c => c.pnl > 0).length;
   const maxPar = Math.max(0, ...est.curva.map(p => p.abiertas));
+  const capMax = Math.max(0, ...est.curva.map(p => p.capital || 0));
+  const margenMed = C.length ? C.reduce((s, c) => s + (c.margen || cfg.margen || 200), 0) / C.length : 0;
+  const pctMed = C.length ? C.reduce((s, c) => s + (c.pnlPct || 0), 0) / C.length : 0;
   return { horizonteDias: cfg.horizonteDias, cerradas: C.length, exitos: wins, winPct: C.length ? +(wins / C.length * 100).toFixed(1) : 0,
-    pnl: +pnl.toFixed(2), media: C.length ? +(pnl / C.length).toFixed(2) : 0,
+    pnl: +pnl.toFixed(2), media: C.length ? +(pnl / C.length).toFixed(2) : 0, pctMed: +pctMed.toFixed(2), margenMed: +margenMed.toFixed(0), capMax,
     diasOp: +dias.toFixed(0), pnlDiaOp: dias ? +(pnl / dias).toFixed(3) : 0, maxPar,
     peor: C.length ? Math.min(...C.map(c => c.pnl)) : 0, mejor: C.length ? Math.max(...C.map(c => c.pnl)) : 0,
     fins: C.reduce((m, c) => { m[c.fin] = (m[c.fin] || 0) + 1; return m; }, {}) };
