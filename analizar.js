@@ -34,6 +34,8 @@ function estimateBeta(pairs) { const n = pairs.length; if (n < 24) return { beta
   return { beta: sxx > 0 ? sxy / sxx : 0.5 }; }
 function lbIdx(arr, t) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < t) lo = m + 1; else hi = m; } return lo; }
 function symSeed(sym) { let h = 0; for (let i = 0; i < sym.length; i++) h = (h * 31 + sym.charCodeAt(i)) | 0; return h >>> 0; }
+/* redondeo adaptativo: 1 decimal para precios ≥100, 2 para ≥1, 4 para ≥0,1, 6 por debajo */
+function sig(v) { const a = Math.abs(v); const d = a >= 100 ? 1 : (a >= 1 ? 2 : (a >= 0.1 ? 4 : 6)); return +v.toFixed(d); }
 
 /* ---------- API Binance ---------- */
 async function j(u) { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + u.slice(0, 90)); return r.json(); }
@@ -124,7 +126,7 @@ function recommend(proj, p) {
   const dirScore = Math.max(0, Math.min(1, (Math.abs(proj.probAbove - 0.5) - 0.05) / 0.25));
   const conf = 0.6 * staysScore + 0.4 * dirScore;
   leverage = Math.max(2, Math.min(leverage, Math.round(2 + conf * ((p.levCap || 12) - 2))));
-  return { lo: +lo.toFixed(1), hi: +hi.toFixed(1), mode, leverage, N, probs, probUp: proj.probAbove, conf: +conf.toFixed(2) };
+  return { lo: sig(lo), hi: sig(hi), mode, leverage, N, probs, probUp: proj.probAbove, conf: +conf.toFixed(2) };
 }
 
 /* ---------- motor: simulación (llenado paper a niveles, velas 1h) ---------- */

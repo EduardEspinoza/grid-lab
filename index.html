@@ -1247,7 +1247,8 @@ function recommend(proj,p){
     conf=0.6*staysScore+0.4*dirScore;
     leverage=Math.max(2,Math.min(leverage,Math.round(2+conf*(p.levCap-2))));
   }
-  return { lo:+lo.toFixed(1), hi:+hi.toFixed(1), mode, leverage, conf, N, autoN, probs, probUp:proj.probAbove, levL, levS, reg:p.reg||null };
+  const sigR=v=>{const a=Math.abs(v);const d=a>=100?1:(a>=1?2:(a>=0.1?4:6));return +v.toFixed(d);};
+  return { lo:sigR(lo), hi:sigR(hi), mode, leverage, conf, N, autoN, probs, probUp:proj.probAbove, levL, levS, reg:p.reg||null };
 }
 function projParams(){ return {
   itv:$('p_itv').value,
@@ -1835,7 +1836,7 @@ async function opDiag(){
 }
 window.addEventListener('error',e=>{ const el=$('errBanner'); if(el){ el.style.display='block'; el.innerHTML='⚠ '+(e.message||'error')+' · '+(e.filename||'').slice(-24)+':'+(e.lineno||'?'); } });
 window.addEventListener('unhandledrejection',e=>{ const el=$('errBanner'); if(el){ const r=e.reason; el.style.display='block'; el.innerHTML='⚠ '+(r&&r.message?r.message:String(r)); } });
-const VERSION='v13·b2';
+const VERSION='v13·b3';
 const LAB = { bnb:null, btc:null, fund:[], pairs:null, pairT:null, atr:null, dayMin:null, dayMax:null, dayRet:null, dayT:null, rows:[], running:false };
 function lbIdx(arr, t){ let lo=0,hi=arr.length; while(lo<hi){const m=(lo+hi)>>1; if(arr[m]<t)lo=m+1; else hi=m;} return lo; }
 $('labLoad').addEventListener('click', async ()=>{
@@ -2284,16 +2285,17 @@ function labRender(margin,hor,lev,nSkVol,label){
 let diarioData=null, diarioCfg=null;
 function diarioChip(txt,cls){ return '<span class="chip '+(cls||'')+'">'+txt+'</span>'; }
 function fs2(v,d=2){ return (v>0?'+':'')+nf(v,d); }
+function pf(v){ const a=Math.abs(v); const d=a>=1000?1:(a>=100?2:(a>=1?3:(a>=0.1?4:6))); return nf(v,d); }
 function tradeCfg(o){ // configuración usada, para revisar cada operación
   const mg=(diarioCfg&&diarioCfg.margen)||200;
   return '<table style="max-width:560px">'
     +'<tr><td>modo</td><td><b>'+(o.mode||'long')+'</b> · '+o.lev+'x · margen '+mg+' aislado</td></tr>'
-    +'<tr><td>rango</td><td>'+nf(o.lo,2)+' – '+nf(o.hi,2)+' (ancho '+nf((o.hi/o.lo-1)*100,1)+'%)</td></tr>'
+    +'<tr><td>rango</td><td>'+pf(o.lo)+' – '+pf(o.hi)+' (ancho '+nf((o.hi/o.lo-1)*100,1)+'%)</td></tr>'
     +'<tr><td>grids</td><td>'+o.N+' (aritméticos, 0.6×ATR)</td></tr>'
     +'<tr><td>SL</td><td>−'+nf(o.sl,0)+'% · horizonte '+nf(o.horizonteDias,0)+' días · cierre al salir del rango</td></tr>'
-    +'<tr><td>entrada</td><td>'+dmy(o.tApertura)+' · P0 '+nf(o.P0,4)+'</td></tr>'
+    +'<tr><td>entrada</td><td>'+dmy(o.tApertura)+' · P0 '+pf(o.P0)+'</td></tr>'
     +'<tr><td>señal</td><td>P(se mantiene) '+nf(o.staysP||0,0)+'% · P(sube) '+nf(o.probUp||0,0)+'% · beta BTC '+nf(o.beta||0,2)+' · régimen 7d: '+(o.regime||'—')+'</td></tr>'
-    +(o.tCierre?'<tr><td>salida</td><td>'+dmy(o.tCierre)+' · precio '+nf(o.exitP,4)+' · motivo: <b>'+(o.fin||'—')+'</b></td></tr>'
+    +(o.tCierre?'<tr><td>salida</td><td>'+dmy(o.tCierre)+' · precio '+pf(o.exitP)+' · motivo: <b>'+(o.fin||'—')+'</b></td></tr>'
     +'<tr><td title="Pago periódico del perpetuo para anclarlo al spot: con tasa positiva los largos pagan a los cortos; negativa, al revés. Ya descontado del PnL.">funding ⓘ</td><td class="'+pctCls(-(o.funding||0))+'">'+fs2(-(o.funding||0))+' USDT</td></tr>':'')
     +'</table>';
 }
