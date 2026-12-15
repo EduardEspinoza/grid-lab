@@ -20,6 +20,16 @@ Herramienta de un solo archivo (`index.html`) para analizar, validar y operar gr
 
 No requiere build ni dependencias: es un único HTML estático.
 
+## Diario automático (paper-trading con GitHub Actions)
+
+La carpeta incluye un circuito que registra solo las recomendaciones y su resultado real:
+
+- **`analizar.js`** — el motor en Node (sin dependencias): descarga velas de 1 h de cada activo de `config.json`, aplica el perfil validado (puerta de volatilidad ATR > media 30 días, proyección referenciada en BTC, P(se mantiene) ≥ 55%), abre operaciones de papel y las cierra calculando el P&L con velas reales (salida del rango, SL −50% u horizonte de 7 días). Escribe `estado/operaciones.json` y `estado/cerradas.csv`.
+- **`.github/workflows/grid-diario.yml`** — lo corre GitHub cada día a las 13:05 UTC y guarda el resultado como commit (usa el `GITHUB_TOKEN` interno: no hay tokens que proteger). También se puede forzar a mano: pestaña **Actions → Diario grid → Run workflow**.
+- **Vista**: en la herramienta, pestaña "Operar ahora" → sección **"Diario automático"** muestra abiertas, cerradas, gráfico de PnL acumulado y % de acierto, leyendo `estado/operaciones.json` del propio repo.
+
+Para probarlo en local sin GitHub: `node analizar.js` en esta carpeta.
+
 ## Notas técnicas
 
 - Los datos de velas y funding se descargan del API público de Binance Futures (`/fapi/v1`) y se guardan en caché local del navegador; el primer análisis de cada activo descarga, los siguientes usan caché.
