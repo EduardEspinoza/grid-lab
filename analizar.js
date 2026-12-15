@@ -361,6 +361,44 @@ async function main() {
     console.log('guardado en estado/experimento-salidas.json (el diario real no se toca)');
     return;
   }
+  const argAnios = process.argv.find(a => a.startsWith('--validar-anios'));
+  if (argAnios) {
+    /* validación en escenarios variados: ventanas aleatorias de 90 días por 2021-2026 */
+    const K = +argAnios.split('=')[1] || 10;
+    const diasWin = 90;
+    const rnd = mulberry32(20261215); // semilla fija: reproducible
+    const tMinStart = Date.UTC(2021, 5, 1); // jun-2021: cobertura de la mayoría de perps
+    const spanEnd = hoy - diasWin * DAY;
+    const spanLen = spanEnd - tMinStart;
+    const resultados = [];
+    for (let k = 0; k < K; k++) {
+      const t0 = tMinStart + Math.floor(rnd() * spanLen);
+      const from = t0 - (cfg.lookbackDias + 2) * DAY;
+      const winEnd = t0 + diasWin * DAY;
+      console.log(`■■■ ventana ${k + 1}/${K} desde ${new Date(t0).toISOString().slice(0, 10)} ■■■`);
+      const datos = {};
+      for (const sym of syms) {
+        console.log(`  descargando ${sym}…`);
+        datos[sym] = { H: await fetchRange(sym, Math.max(0, from), winEnd), F: await fetchFunding(sym, Math.max(0, from), winEnd).catch(() => []) };
+      }
+      const cfgW = { ...cfg };
+      const est = replay(cfgW, datos, syms, t0, winEnd, () => { });
+      const m = metrics(est, cfgW);
+      m.desde = new Date(t0).toISOString().slice(0, 10);
+      m.hasta = new Date(winEnd).toISOString().slice(0, 10);
+      resultados.push(m);
+      console.log(`  → ${m.cerradas} cerradas, ${m.winPct}% éxitos, PnL ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)}, peor op ${nf(m.peor, 1)}`);
+    }
+    resultados.sort((a, b) => a.desde < b.desde ? -1 : 1);
+    guardarExperimento('experimento-anios.json', { generado: new Date().toISOString(), margen: 'mínimo viable por operación', horizonteDias: cfg.horizonteDias, activos: cfg.activos, desde: 'ventanas aleatorias 2021-2026', resultados });
+    const tot = resultados.reduce((s, m) => s + m.pnl, 0);
+    const totOp = resultados.reduce((s, m) => s + m.cerradas, 0);
+    const totWin = resultados.reduce((s, m) => s + m.exitos, 0);
+    console.log(`\n=== RESUMEN ${K} ventanas de ${diasWin} días (2021-2026) ===`);
+    console.log(`PnL total ${tot > 0 ? '+' : ''}${nf(tot, 2)} USDT · ${totOp} operaciones · ${nf(totOp ? totWin / totOp * 100 : 0, 0)}% éxitos`);
+    console.log('guardado en estado/experimento-anios.json (el diario real no se toca)');
+    return;
+  }
   const estado = replay(cfg, datos, syms, t0, hoy, console.log);
   guardarEstado(estado, cfg);
   const realized = estado.cerradas.reduce((s, c) => s + c.pnl, 0);

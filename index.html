@@ -1815,6 +1815,14 @@ async function opRun(){
       <div class="small" style="margin-top:4px">⚠ Binance puede exigir un mínimo de inversión <b>mayor</b> al calculado aquí (su fórmula interna añade holguras y varía con el momento — p. ej. ha pedido 207 con esta config de LTC). Si su formulario pide más, <b>usa la cifra de Binance</b>: los porcentajes de rentabilidad de este plan no cambian, solo el tamaño absoluto de cada orden.</div>`;
       html+=`<div class="small">Proyección 7 días (800 rutas): cierre P25 ${nf(proj.end.p25,1)} · P50 ${nf(proj.end.p50,1)} · P75 ${nf(proj.end.p75,1)} · P5–P95 ${nf(proj.end.p5,1)}–${nf(proj.end.p95,1)}. Escenario adverso (P5 de mínimos): ${nf(proj.pMin.p5,1)} — <b>antes de crear el grid, verifica en Binance que su precio de liquidación quede por debajo de ese nivel</b>; si no, no abras.</div>`;
       html+=`<div class="small">Recuerda: los parámetros se recalculan con el precio al abrir (vuelven a variar). El SL puede atravesarse en vela violenta; nunca subas el margen para "recuperar".</div>`;
+    } else {
+      html+=`<div class="card"><h3>La mejor config posible ahora (aun así: el filtro dice NO abrir)</h3><div class="pbox">
+      Par: <b>${sym}</b> · Modo: <b>LARGO</b><br>
+      Rango: <b>${nf(lo,1)} – ${nf(hi,1)} USDT</b> · Grids: <b>${N}</b> (aritmético) · paso ≈ ${nf(paso,2)} USDT (${nf(paso/P0*100,2)}%)<br>
+      Margen: <b>${margen} USDT</b> (mínimo viable: ${N+1} niveles × ${mn} mín. exchange × 1.6 ÷ ${lev}x, +2%) · Apalancamiento: <b>2x</b> · Orden inicial: no<br>
+      Orden ≈ ${nf(margen*lev/(2*N),2)} USDT de notional por nivel · SL −${Math.round(margen/2)} USDT · cerrar tras 2 velas 1h fuera del rango<br>
+      Horizonte: 7 días</div>
+      <div class="small" style="margin-top:4px">⚠ <b>Esta es la mejor configuración para este momento, pero el filtro de entrada dice NO abrir</b> (${checks.filter(c=>c.ok===false).map(c=>c.t.toLowerCase()).join('; ')}). Históricamente, los grids abiertos con esta condición tuvieron expectativa claramente negativa. Si decides ignorar el filtro, esta config es la que usaría el motor — el riesgo es tuyo y sabiendo lo que dicen los datos.</div>`;
     }
     html+=`<div class="small" style="margin-top:6px">Pulsa «Analizar ahora» de nuevo para recalcular con el precio del momento.</div>`;
     $('opOut').innerHTML=html;
@@ -1851,7 +1859,7 @@ async function opDiag(){
 }
 window.addEventListener('error',e=>{ const el=$('errBanner'); if(el){ el.style.display='block'; el.innerHTML='⚠ '+(e.message||'error')+' · '+(e.filename||'').slice(-24)+':'+(e.lineno||'?'); } });
 window.addEventListener('unhandledrejection',e=>{ const el=$('errBanner'); if(el){ const r=e.reason; el.style.display='block'; el.innerHTML='⚠ '+(r&&r.message?r.message:String(r)); } });
-const VERSION='v13·b8';
+const VERSION='v13·b9';
 try{ const vt=document.getElementById('verTag'); if(vt) vt.textContent=VERSION; }catch(e){}
 const LAB = { bnb:null, btc:null, fund:[], pairs:null, pairT:null, atr:null, dayMin:null, dayMax:null, dayRet:null, dayT:null, rows:[], running:false };
 function lbIdx(arr, t){ let lo=0,hi=arr.length; while(lo<hi){const m=(lo+hi)>>1; if(arr[m]<t)lo=m+1; else hi=m;} return lo; }
@@ -2298,7 +2306,7 @@ function labRender(margin,hor,lev,nSkVol,label){
   $('labCsvBad').addEventListener('click',()=>dl(R.filter(r=>r.pnl<=0),'lab-fracasos.csv'));
 }
 /* ================= diario automático (GitHub Actions) ================= */
-let diarioData=null, diarioCfg=null, diarioExp=null, diarioSal=null;
+let diarioData=null, diarioCfg=null, diarioExp=null, diarioSal=null, diarioAnios=null;
 function diarioChip(txt,cls){ return '<span class="chip '+(cls||'')+'">'+txt+'</span>'; }
 function fs2(v,d=2){ return (v>0?'+':'')+nf(v,d); }
 function pf(v){ const a=Math.abs(v); const d=a>=1000?1:(a>=100?2:(a>=1?3:(a>=0.1?4:6))); return nf(v,d); }
@@ -2417,6 +2425,19 @@ function diarioSalHTML(){
   h+='<div class="small" style="margin-top:6px">Lectura honesta: cerrar al instante pierde frente a esperar confirmación o no cerrar por rango en ambos periodos, pero las diferencias son moderadas y sensibles al régimen. Para repetir: <code>node analizar.js --backfill=FECHA --salidas</code> (no toca el diario).</div></div></details>';
   return h;
 }
+function diarioAniosHTML(){
+  if(!diarioAnios) return '';
+  const rows=(diarioAnios.periodos&&diarioAnios.periodos[0]&&diarioAnios.periodos[0].resultados)||diarioAnios.resultados||[];
+  if(!rows.length) return '';
+  const tot=rows.reduce((s,m)=>s+m.pnl,0), nOp=rows.reduce((s,m)=>s+m.cerradas,0), nWin=rows.reduce((s,m)=>s+m.exitos,0);
+  const positivas=rows.filter(m=>m.pnl>0).length;
+  let t='<div class="small" style="font-weight:600;margin:10px 0 4px">Ventanas de 90 días, fechas aleatorias (semilla fija 20261215, sin lookahead, margen mínimo viable)</div><table style="max-width:720px"><tr><th>ventana</th><th>cerradas</th><th>éxitos</th><th>PnL</th><th>media/op</th><th>capital máx</th><th>peor op</th></tr>'
+    +rows.map(m=>'<tr><td>'+m.desde+' → '+m.hasta+'</td><td>'+m.cerradas+'</td><td>'+m.winPct+'%</td><td class="'+pctCls(m.pnl)+'">'+fs2(m.pnl)+'</td><td class="'+pctCls(m.media)+'">'+fs2(m.media)+'</td><td>'+nf(m.capMax||0,0)+'</td><td class="neg">'+nf(m.peor,1)+'</td></tr>').join('')
+    +'<tr style="font-weight:600;border-top:2px solid var(--line)"><td>TOTAL ('+positivas+'/'+rows.length+' ventanas +)</td><td>'+nOp+'</td><td>'+nf(nOp?nWin/nOp*100:0,1)+'%</td><td class="'+pctCls(tot)+'">'+fs2(tot)+'</td><td colspan="3"></td></tr></table>';
+  return '<details style="border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:10px"><summary style="cursor:pointer;font-weight:600">🧪 Validación multi-año: '+rows.length+' ventanas aleatorias 2021–2026 — pulsa para ver</summary><div>'
+    +'<div class="small" style="margin-top:6px">Cada ventana es un recorrido día a día completo con el perfil vigente (mismos activos y reglas), empezando en una fecha aleatoria entre 2021 y 2026: escenarios de tendencia, rango, crisis y exuberancia distintos. No toca el diario real. Para repetir o ampliar: <code>node analizar.js --backfill=HOY --validar-anios=12</code>.</div>'
+    +t+'</div></details>';
+}
 function renderDiario(){
   const out=$('opDiarioOut'); if(!diarioData){ out.innerHTML=''; return; }
   const A=diarioData.abiertas||[], C=(diarioData.cerradas||[]).slice().sort((x,y)=>x.tCierre-y.tCierre);
@@ -2460,6 +2481,7 @@ function renderDiario(){
   if(C.length) h+=diarioStats(C);
   h+=diarioExpHTML();
   h+=diarioSalHTML();
+  h+=diarioAniosHTML();
   if(A.length){ h+='<h3 style="margin:12px 0 4px">Abiertas ('+A.length+')</h3>'+A.map(o=>tradeRow(o,false)).join(''); }
   if(C.length){ h+='<h3 style="margin:12px 0 4px">Cerradas ('+C.length+') — ordena, filtra y pulsa una fila para revisar la configuración usada</h3>'+diarioCerradasHTML(C)
     +'<div class="small" style="margin-top:6px">«fin»: salida-arriba/abajo = el precio cerró fuera del rango · sl = stop · liq = liquidación · horizonte = 7 días cumplidos. «funding»: pago periódico del perpetuo (largos pagan a cortos si la tasa es positiva) — ya está descontado del PnL.</div>'; }
@@ -2525,6 +2547,7 @@ async function loadDiario(){
     try{ const rc=await fetch('config.json',{cache:'no-store'}); if(rc.ok) diarioCfg=await rc.json(); }catch(e){}
     try{ const re=await fetch('estado/experimento-horizonte.json',{cache:'no-store'}); if(re.ok) diarioExp=await re.json(); }catch(e){}
     try{ const rs=await fetch('estado/experimento-salidas.json',{cache:'no-store'}); if(rs.ok) diarioSal=await rs.json(); }catch(e){}
+    try{ const ra=await fetch('estado/experimento-anios.json',{cache:'no-store'}); if(ra.ok) diarioAnios=await ra.json(); }catch(e){}
     const r=await fetch('estado/operaciones.json',{cache:'no-store'});
     if(!r.ok) throw new Error('HTTP '+r.status);
     diarioData=await r.json();
