@@ -1859,7 +1859,7 @@ async function opDiag(){
 }
 window.addEventListener('error',e=>{ const el=$('errBanner'); if(el){ el.style.display='block'; el.innerHTML='⚠ '+(e.message||'error')+' · '+(e.filename||'').slice(-24)+':'+(e.lineno||'?'); } });
 window.addEventListener('unhandledrejection',e=>{ const el=$('errBanner'); if(el){ const r=e.reason; el.style.display='block'; el.innerHTML='⚠ '+(r&&r.message?r.message:String(r)); } });
-const VERSION='v13·b9';
+const VERSION='v13·b10';
 try{ const vt=document.getElementById('verTag'); if(vt) vt.textContent=VERSION; }catch(e){}
 const LAB = { bnb:null, btc:null, fund:[], pairs:null, pairT:null, atr:null, dayMin:null, dayMax:null, dayRet:null, dayT:null, rows:[], running:false };
 function lbIdx(arr, t){ let lo=0,hi=arr.length; while(lo<hi){const m=(lo+hi)>>1; if(arr[m]<t)lo=m+1; else hi=m;} return lo; }
@@ -2616,8 +2616,14 @@ $('advBtn').addEventListener('click',()=>{
   nav.style.display=mostrar?'flex':'none';
   if(!mostrar){ const t=document.querySelector('.tab[data-tab="operar"]'); t.click(); }
 });
-/* arranque: modo simple — Operar ahora activo */
+/* arranque: modo simple — Operar ahora activo; ?sym=XXX preselecciona y analiza la moneda */
 (function(){ $('mainNav').style.display='none';
+  try{
+    const q=new URLSearchParams(location.search).get('sym') || (location.hash.match(/sym=([^&]+)/)||[])[1];
+    if(q){ let s=q.trim().toUpperCase();
+      if(s&&!s.endsWith('USDT')&&!s.endsWith('USD')&&!s.endsWith('PERP')) s=s+'USDT';
+      $('op_sym').value=s; }
+  }catch(e){}
   const t=document.querySelector('.tab[data-tab="operar"]');
   t.dispatchEvent(new Event('click'));
 })();
