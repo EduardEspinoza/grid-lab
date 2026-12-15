@@ -361,6 +361,33 @@ async function main() {
     console.log('guardado en estado/experimento-salidas.json (el diario real no se toca)');
     return;
   }
+  const argApa = process.argv.find(a => a.startsWith('--apalancamientos'));
+  if (argApa) {
+    /* experimento: tope de apalancamiento — el motor sube el apalancamiento por caso
+       según confianza y seguridad de liquidación; el margen es siempre el mínimo viable */
+    const Ls = argApa.split('=')[1].split(',').map(x => +x.trim()).filter(x => x >= 1 && x <= 20);
+    const resultados = [];
+    for (const L of Ls) {
+      const cfgL = { ...cfg, apalancamiento: L };
+      console.log(`■■■ apalancamiento máx ${L}x ■■■`);
+      const est = replay(cfgL, datos, syms, t0, hoy, () => { });
+      const m = metrics(est, cfgL);
+      const C = est.cerradas;
+      m.apalancamiento = L;
+      m.levMedia = C.length ? +(C.reduce((s, c) => s + (c.lev || 2), 0) / C.length).toFixed(2) : 0;
+      m.levMaxUsada = Math.max(0, ...C.map(c => c.lev || 0));
+      m.liqs = (m.fins && m.fins.liq) || 0;
+      m.pctMed = m.pctMed || 0;
+      resultados.push(m);
+      console.log(`  → ${m.cerradas} cerradas, ${m.winPct}% éxitos, PnL ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)}, lev media ${m.levMedia}x, liq ${m.liqs}, peor ${nf(m.peor, 1)}`);
+    }
+    resultados.sort((a, b) => a.apalancamiento - b.apalancamiento);
+    guardarExperimento('experimento-apalancamiento.json', { generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: 'mínimo viable por operación', horizonteDias: cfg.horizonteDias, activos: cfg.activos, resultados });
+    console.log('\n=== comparativa de apalancamiento ===');
+    for (const m of resultados) console.log(`${m.apalancamiento}x máx | lev media ${m.levMedia}x | liq ${m.liqs} | ${m.cerradas} | ${m.winPct}% | ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)} | media ${m.media > 0 ? '+' : ''}${nf(m.media, 2)} | peor ${nf(m.peor, 1)}`);
+    console.log('guardado en estado/experimento-apalancamiento.json (el diario real no se toca)');
+    return;
+  }
   const argAnios = process.argv.find(a => a.startsWith('--validar-anios'));
   if (argAnios) {
     /* validación en escenarios variados: ventanas aleatorias de 90 días por 2021-2026 */
