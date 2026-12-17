@@ -257,10 +257,9 @@ function guardarExperimento(file, obj) {
 /* view: {H,F} de CADA activo recortados a `base` (velas con t < base). Mutará estado. */
 function procesarDia(estado, view, base, cfg, log) {
   const say = log || (() => { });
-  // esquema de capital: 'minimo-viable' = margen mínimo del exchange por operación (el
-  // apalancamiento libera margen, no agranda la posición); 'capital-fijo' = margen fijo por
-  // operación y apalancamiento escalado por confianza (2x–tope): operación muy clara → más
-  // notional con el mismo capital. La seguridad de liquidación se comprueba siempre en recommend.
+  // esquema de capital: 'minimo-viable' (por defecto) = margen mínimo del exchange para el
+  // apalancamiento recomendado; 'capital-fijo' = margen fijo por operación (opción secundaria).
+  // En ambos el apalancamiento se escala por la confianza del caso: 2x–apalancamientoClaro.
   const esquemaFijo = cfg.esquema === 'capital-fijo';
   // 1) cerrar abiertas cuya salida ocurrió con velas hasta `base`
   const aunAbiertas = [];
@@ -315,7 +314,7 @@ function procesarDia(estado, view, base, cfg, log) {
     // notional mínimo de Binance por intervalo de grid → margen mínimo viable para la config calculada
     const mn = (cfg.minNotional && (cfg.minNotional[sym] ?? cfg.minNotional._default)) || 5;
     const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: (symSeed(sym) ^ ((base / DAY) | 0)) >>> 0, volDays: 7, volScale: true });
-    const rec = recommend(proj, { margin: esquemaFijo ? (cfg.capitalPorOperacion || 100) : 200, levCap: esquemaFijo ? (cfg.apalancamientoClaro || 6) : cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn, minFactor: cfg.minFactor });
+    const rec = recommend(proj, { margin: 200, levCap: cfg.apalancamientoClaro || cfg.apalancamiento || 3, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn, minFactor: cfg.minFactor });
     if (rec.probs.stays < 0.55) { say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
     // puerta de entrada tardía: el movimiento ya está maduro, el grid entra donde no le queda recorrido
     const PT = cfg.puertaTardia || null;
@@ -345,8 +344,7 @@ function procesarDia(estado, view, base, cfg, log) {
     // cero (solo grid), 'auto' abre solo si el borde direccional (|probUp−0.5|) supera posUmbral
     const borde = Math.abs(rec.probUp - 0.5);
     const conPos = cfg.posInicial === 'no' ? false : (cfg.posInicial === 'auto' ? borde >= (cfg.posUmbral || 0.1) : true);
-    // en capital-fijo: margen fijo y apalancamiento por confianza; N acotado para que cada
-    // nivel respete el notional mínimo del exchange con ese margen y ese apalancamiento
+    // en capital-fijo: N acotado para que cada nivel respete el notional mínimo con ese margen
     const margenOp = esquemaFijo ? (cfg.capitalPorOperacion || 100) : rec.margen;
     const nop = esquemaFijo ? Math.max(5, Math.min(rec.N, Math.floor(margenOp * rec.leverage / (c.mn * (cfg.minFactor || 1.6) * 1.02)) - 1)) : rec.N;
     const op = {
