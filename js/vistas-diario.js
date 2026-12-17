@@ -75,22 +75,20 @@ async function opRun() {
     html += '</div>';
     if (!hardFail) {
       html += `<div class="card"><h3>Parámetros para Binance (futuros USDⓈ-M, margen AISLADO)</h3><div class="pbox">
-      Par: <b>${sym}</b> · Modo: <b>LARGO</b><br>
-      Rango: <b>${nf(lo, 1)} – ${nf(hi, 1)} USDT</b> · Grids: <b>${N}</b> (aritmético) · paso ≈ ${nf(paso, 2)} USDT (${nf(paso / P0 * 100, 2)}%)<br>
-      Margen: <b>${margen} USDT</b> (mínimo viable: ${N + 1} niveles × ${mn} mín. exchange × 1.6 ÷ ${lev}x, +2% holgura — calibrado con el formulario de Binance) · Apalancamiento: <b>2x</b> · Orden inicial: ${posInicialTxt}<br>
-      Orden ≈ ${nf(margen * lev / (2 * N), 2)} USDT de notional por nivel · SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen / 2)} USDT</b> · cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b><br>
-      Horizonte: revisar/repensar a los <b>7 días</b></div>
-      <div class="small" style="margin-top:4px">⚠ Binance puede exigir un mínimo de inversión <b>mayor</b> al calculado aquí (su fórmula interna añade holguras y varía con el momento — p. ej. ha pedido 207 con esta config de LTC). Si su formulario pide más, <b>usa la cifra de Binance</b>: los porcentajes de rentabilidad de este plan no cambian, solo el tamaño absoluto de cada orden.</div>`;
-      html += `<div class="small">Proyección 7 días (800 rutas): cierre P25 ${nf(proj.end.p25, 1)} · P50 ${nf(proj.end.p50, 1)} · P75 ${nf(proj.end.p75, 1)} · P5–P95 ${nf(proj.end.p5, 1)}–${nf(proj.end.p95, 1)}. Escenario adverso (P5 de mínimos): ${nf(proj.pMin.p5, 1)} — <b>antes de crear el grid, verifica en Binance que su precio de liquidación quede por debajo de ese nivel</b>; si no, no abras.</div>`;
-      html += `<div class="small">Recuerda: los parámetros se recalculan con el precio al abrir (vuelven a variar). El SL puede atravesarse en vela violenta; nunca subas el margen para "recuperar".</div>`;
+      Par: <b>${sym}</b> · Modo: <b>LARGO</b> (orden inicial: ${posInicialTxt})<br>
+      Rango: <b>${nf(lo, 1)} – ${nf(hi, 1)} USDT</b> · Grids: <b>${N}</b> · paso ≈ ${nf(paso, 2)} USDT<br>
+      Margen: <b>${margen} USDT</b> · Apalancamiento: <b>2x</b><br>
+      SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen / 2)} USDT</b><br>
+      Salida: cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b> · Horizonte: revisar a los <b>7 días</b></div>
+      <div class="small" style="margin-top:4px">⚠ Si el formulario de Binance pide un margen mayor, <b>usa la cifra de Binance</b>. Antes de crear el bot, verifica que su precio de liquidación quede por debajo de ${nf(proj.pMin.p5, 1)} (P5 de mínimos); si no, no abras.</div>`;
     } else {
       html += `<div class="card"><h3>La mejor config posible ahora (aun así: el filtro dice NO abrir)</h3><div class="pbox">
-      Par: <b>${sym}</b> · Modo: <b>LARGO</b><br>
-      Rango: <b>${nf(lo, 1)} – ${nf(hi, 1)} USDT</b> · Grids: <b>${N}</b> (aritmético) · paso ≈ ${nf(paso, 2)} USDT (${nf(paso / P0 * 100, 2)}%)<br>
-      Margen: <b>${margen} USDT</b> (mínimo viable: ${N + 1} niveles × ${mn} mín. exchange × 1.6 ÷ ${lev}x, +2%) · Apalancamiento: <b>2x</b> · Orden inicial: ${posInicialTxt}<br>
-      Orden ≈ ${nf(margen * lev / (2 * N), 2)} USDT de notional por nivel · SL −${Math.round(margen / 2)} USDT · cerrar tras 2 velas 1h fuera del rango<br>
-      Horizonte: 7 días</div>
-      <div class="small" style="margin-top:4px">⚠ <b>Esta es la mejor configuración para este momento, pero el filtro de entrada dice NO abrir</b> (${checks.filter(c => c.ok === false).map(c => c.t.toLowerCase()).join('; ')}). Históricamente, los grids abiertos con esta condición tuvieron expectativa claramente negativa. Si decides ignorar el filtro, esta config es la que usaría el motor — el riesgo es tuyo y sabiendo lo que dicen los datos.</div>`;
+      Par: <b>${sym}</b> · Modo: <b>LARGO</b> (orden inicial: ${posInicialTxt})<br>
+      Rango: <b>${nf(lo, 1)} – ${nf(hi, 1)} USDT</b> · Grids: <b>${N}</b> · paso ≈ ${nf(paso, 2)} USDT<br>
+      Margen: <b>${margen} USDT</b> · Apalancamiento: <b>2x</b><br>
+      SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen / 2)} USDT</b><br>
+      Salida: cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b> · Horizonte: revisar a los <b>7 días</b></div>
+      <div class="small" style="margin-top:4px">⚠ <b>El filtro de entrada dice NO abrir</b> (${checks.filter(c => c.ok === false).map(c => c.t.toLowerCase()).join('; ')}). Si decides ignorar el filtro, esta es la config que usaría el motor — el riesgo es tuyo sabiendo lo que dicen los datos.</div>`;
     }
     html += `<div class="small" style="margin-top:6px">Pulsa «Analizar ahora» de nuevo para recalcular con el precio del momento.</div>`;
     $('opOut').innerHTML = html;
