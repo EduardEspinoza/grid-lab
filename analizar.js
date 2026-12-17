@@ -282,7 +282,7 @@ function procesarDia(estado, view, base, cfg, log) {
   const BH = view['BTCUSDT'] ? view['BTCUSDT'].H : null;
   const cands = [];
   for (const sym of cfg.activos) {
-    if (abiertasSym.has(sym)) continue;
+    if (abiertasSym.has(sym)) { estado.rachas = estado.rachas || {}; estado.rachas[sym] = 0; continue; }
     const v = view[sym]; if (!v || v.H.length < (cfg.lookbackDias * 24) * 0.8) continue;
     const past = v.H.slice(Math.max(0, v.H.length - cfg.lookbackDias * 24));
     const P0 = past[past.length - 1].c;
@@ -290,7 +290,7 @@ function procesarDia(estado, view, base, cfg, log) {
     // puerta de volatilidad: ATR actual vs media de 30 días (720 velas)
     const trs = []; for (let i = 1; i < past.length; i++) { const tr = Math.max(past[i].h - past[i].l, Math.abs(past[i].h - past[i - 1].c), Math.abs(past[i].l - past[i - 1].c)); trs.push(tr); }
     const atrMedia = trs.slice(-720).reduce((s, x) => s + x, 0) / Math.max(1, Math.min(720, trs.length));
-    if (!(atrN > atrMedia)) { say(`  · ${sym}: puerta de volatilidad NO pasa (ATR ${nf(atrN, 4)} vs media ${nf(atrMedia, 4)})`); continue; }
+    if (!(atrN > atrMedia)) { estado.rachas = estado.rachas || {}; estado.rachas[sym] = 0; say(`  · ${sym}: puerta de volatilidad NO pasa (ATR ${nf(atrN, 4)} vs media ${nf(atrMedia, 4)})`); continue; }
     // pares alineados con BTC para la proyección
     if (!BH || BH.length < 200) continue;
     const map2 = new Map(); for (let i = 1; i < BH.length; i++) map2.set(BH[i].t, Math.log(BH[i].c / BH[i - 1].c));
@@ -315,7 +315,7 @@ function procesarDia(estado, view, base, cfg, log) {
     const mn = (cfg.minNotional && (cfg.minNotional[sym] ?? cfg.minNotional._default)) || 5;
     const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: (symSeed(sym) ^ ((base / DAY) | 0)) >>> 0, volDays: 7, volScale: true });
     const rec = recommend(proj, { margin: 200, levCap: cfg.apalancamientoClaro || cfg.apalancamiento || 3, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn, minFactor: cfg.minFactor });
-    if (rec.probs.stays < 0.55) { say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
+    if (rec.probs.stays < 0.55) { estado.rachas = estado.rachas || {}; estado.rachas[sym] = 0; say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
     // puerta de entrada tardía: el movimiento ya está maduro, el grid entra donde no le queda recorrido
     const PT = cfg.puertaTardia || null;
     if (PT) {
@@ -326,13 +326,19 @@ function procesarDia(estado, view, base, cfg, log) {
       if (PT.avanceMaxPct && dirLate > PT.avanceMaxPct) motivos.push(`el precio ya recorrió ${nf(dirLate, 0)}% del movimiento (máx ${PT.avanceMaxPct}%)`);
       if (PT.rangoPosMax && posAdj > PT.rangoPosMax) motivos.push(`precio pegado al extremo favorable del rango (${nf(posAdj, 0)}%, máx ${PT.rangoPosMax}%)`);
       if (PT.trendDiasMax && trendDias > PT.trendDiasMax) motivos.push(`tendencia previa de ${trendDias} días (máx ${PT.trendDiasMax}) — cerca del giro`);
-      if (motivos.length) { say(`  · ${sym}: entrada tardía, no abre → ${motivos.join('; ')}`); estado.bloqueadasTardia = (estado.bloqueadasTardia || 0) + 1; continue; }
+      if (motivos.length) { say(`  · ${sym}: entrada tardía, no abre → ${motivos.join('; ')}`); estado.bloqueadasTardia = (estado.bloqueadasTardia || 0) + 1; estado.rachas = estado.rachas || {}; estado.rachas[sym] = 0; continue; }
     }
     // estándar único estricto: sin aval OOS positivo no se opera con dinero real
     if (cfg.soloValidados) {
       const aval = cfg.avalOOS ? cfg.avalOOS[sym] : undefined;
       if (!(aval > 0)) { say(`  · ${sym}: sin aval OOS positivo (${aval === undefined ? 'sin registro' : nf(aval, 2)}) → no abre`); continue; }
     }
+    // estabilidad: los criterios deben cumplirse diasEstables días seguidos antes de entrar
+    // (las puertas cambian de estado cada ~4 días: un día suelto no es señal, es ruido)
+    estado.rachas = estado.rachas || {};
+    const racha = (estado.rachas[sym] || 0) + 1;
+    estado.rachas[sym] = racha;
+    if (racha < (cfg.diasEstables || 0)) { say(`  · ${sym}: criterios al día ${racha}/${cfg.diasEstables} — esperando estabilidad`); continue; }
     cands.push({ sym, rec, P0, bt, reg, margen: rec.margen, mn, tarde });
   }
   // cupo paralelo: abrir las de mayor confianza hasta el tope

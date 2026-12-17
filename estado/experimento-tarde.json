@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-17T18:56:19.854Z",
+  "generado": "2026-12-17T19:03:48.546Z",
   "margen": "mínimo viable por operación",
   "activos": [
     "BTCUSDT",
@@ -171,46 +171,44 @@
         {
           "puerta": "sin",
           "horizonteDias": 7,
-          "cerradas": 47,
-          "exitos": 32,
-          "winPct": 68.1,
-          "pnl": 176.97,
-          "media": 3.77,
-          "pctMed": 3.77,
-          "margenMed": 100,
-          "capMax": 400,
-          "diasOp": 269,
-          "pnlDiaOp": 0.657,
+          "cerradas": 24,
+          "exitos": 15,
+          "winPct": 62.5,
+          "pnl": 122.63,
+          "media": 5.11,
+          "pctMed": 5.52,
+          "margenMed": 116,
+          "capMax": 539,
+          "diasOp": 140,
+          "pnlDiaOp": 0.878,
           "maxPar": 4,
-          "peor": -25.99,
-          "mejor": 26.58,
+          "peor": -17.31,
+          "mejor": 37.93,
           "fins": {
-            "salida-arriba": 4,
-            "horizonte": 41,
-            "salida-abajo": 2
+            "horizonte": 22,
+            "salida-arriba": 2
           }
         },
         {
           "puerta": "con",
-          "bloqueadas": 76,
+          "bloqueadas": 77,
           "horizonteDias": 7,
-          "cerradas": 38,
-          "exitos": 25,
-          "winPct": 65.8,
-          "pnl": 137.54,
-          "media": 3.62,
-          "pctMed": 3.62,
-          "margenMed": 100,
-          "capMax": 400,
-          "diasOp": 221,
-          "pnlDiaOp": 0.624,
+          "cerradas": 18,
+          "exitos": 10,
+          "winPct": 55.6,
+          "pnl": 73.43,
+          "media": 4.08,
+          "pctMed": 4.84,
+          "margenMed": 139,
+          "capMax": 552,
+          "diasOp": 104,
+          "pnlDiaOp": 0.709,
           "maxPar": 4,
-          "peor": -20.39,
-          "mejor": 26.58,
+          "peor": -17.31,
+          "mejor": 35.09,
           "fins": {
-            "salida-arriba": 2,
-            "horizonte": 33,
-            "salida-abajo": 3
+            "horizonte": 16,
+            "salida-arriba": 2
           }
         }
       ]

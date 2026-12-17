@@ -76,6 +76,14 @@ async function opRun() {
     const PT = (diarioCfg && diarioCfg.puertaTardia) || null;
     checks.push({ ok: volOk, t: 'Volatilidad viva', d: 'ATR actual ' + nf(atrNow, 2) + ' = ' + nf(atrRatio, 2) + '× su media 30d. ' + (volOk ? 'Pasa.' : 'Por debajo de la media: el grid se muere de hambre de oscilación.') });
     checks.push({ ok: staysP >= 0.55, t: 'El rango se sostiene', d: 'P(de mantenerse 7 días) = ' + nf(staysP * 100, 0) + '% (mínimo 55%). ' + (staysP >= 0.55 ? 'Pasa.' : 'Lo probable es que el precio salga del rango antes de tiempo.') });
+    // estabilidad: ayer también pasaba volatilidad y rango (racha de 2 días, como el diario)
+    const atrAyer = pre.atr[H.length - 25], mediaAyer = pre.atrMean30[H.length - 25];
+    const d0a = lbIdx(pre.dayT, tEnd - DAY - 180 * DAY), d1a = lbIdx(pre.dayT, tEnd - DAY);
+    const wMinA = pre.dayMin.slice(d0a, d1a), wMaxA = pre.dayMax.slice(d0a, d1a);
+    const loFa = q(wMinA, .10), hiFa = q(wMaxA, .90);
+    let staysA = 0; for (let k = 0; k < wMinA.length; k++) if (wMinA[k] >= loFa && wMaxA[k] <= hiFa) staysA++;
+    const estable = atrAyer > mediaAyer && wMinA.length > 0 && (staysA / wMinA.length) >= 0.55;
+    checks.push({ ok: estable, t: 'Condiciones estables (2 días)', d: 'Ayer también pasaba volatilidad y rango: ' + (estable ? 'sí — no es un destello de un día.' : 'no — las condiciones de hoy son un destello; se esperará a que se sostengan.') });
     const dirLate = recModeLate(sym, proj.probAbove, runUp, runDown);
     if (PT) {
       let tardeOk = true; const motivos = [];

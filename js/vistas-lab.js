@@ -39,12 +39,20 @@ $('opScan').addEventListener('click', async () => {
           const lo = P0 * (1 + loF), hi = P0 * (1 + hiF);
           let stays = 0; for (let k2 = 0; k2 < sl2.length; k2++) if (sl2[k2] >= loF && sh2[k2] <= hiF) stays++;
           const staysP = stays / Math.max(1, sl2.length);
+          // estabilidad (racha de 2 días, igual que el diario): ayer también pasaba vol+rango
+          const atrAyer = atr[H.length - 25], mediaAyer = atrM[H.length - 25];
+          const d0a = lbIdx(dT, tEnd - DAY - 180 * DAY), d1a = lbIdx(dT, tEnd - DAY);
+          const wMinA = pre.dayMin.slice(d0a, d1a), wMaxA = pre.dayMax.slice(d0a, d1a);
+          const loFa = q(wMinA, .10), hiFa = q(wMaxA, .90);
+          let staysA = 0; for (let k2 = 0; k2 < wMinA.length; k2++) if (wMinA[k2] >= loFa && wMaxA[k2] <= hiFa) staysA++;
+          const estable = atrAyer > mediaAyer && wMinA.length > 0 && (staysA / wMinA.length) >= 0.55;
           // estándar único estricto (el mismo del diario): 🟢 solo con aval OOS positivo
           const AVAL = (diarioCfg && diarioCfg.avalOOS) || OOS_MAP;
           const oos = AVAL[sym];
           let motivo;
           if (!volOk) motivo = 'sin volatilidad viva';
           else if (staysP < 0.55) motivo = 'rango débil (' + nf(staysP * 100, 0) + '%)';
+          else if (!estable) motivo = 'no llevan 2 días seguidos cumpliéndose';
           else if (oos === undefined) motivo = 'sin aval OOS — valídalo con «Sugerencia»';
           else if (oos <= 0) motivo = 'OOS negativo (' + nf(oos, 2) + ')';
           const verdict = motivo ? '🔴 no' : '🟢 sí', cls = motivo ? 'neg' : 'pos';
