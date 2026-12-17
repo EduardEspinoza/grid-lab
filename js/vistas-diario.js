@@ -42,7 +42,7 @@ async function opRun() {
     const bt = estimateBeta(pw);
     const proj = project(P0, pw, { beta: bt.beta, days: 7, paths: 800, seed: 20261213, volDays: 7, volScale: true });
     // tamaño: margen mínimo viable = N grids × notional mínimo del par / apalancamiento (+2%)
-    const lev = 2;
+    const lev = (diarioCfg && diarioCfg.apalancamiento) || 2;
     const mnMap = await getMinNot();
     const mn = mnMap[sym] || 5;
     const N = Math.max(5, Math.min(490, Math.round(0.6 * (hi - lo) / Math.max(atrNow, 1e-9))));
@@ -66,7 +66,7 @@ async function opRun() {
     else if (caut) { vCls = 'v-warn'; vTxt = '🟠 CAUTELA — ' + (hardFail ? '' : (untested ? 'activo sin validar' : 'condiciones débiles')); vIcon = '⚠'; }
     else { vCls = 'v-no'; vTxt = '🔴 NO ABRIR AHORA'; vIcon = '✘'; }
     // render
-    let html = `<div class="card ${vCls}" style="padding:14px"><b>${vTxt}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0, 2)} USDT · perfil validado: largo · SL −50% · 2x · margen mínimo viable (${margen} USDT para esta config) · horizonte 7 días</div></div>`;
+    let html = `<div class="card ${vCls}" style="padding:14px"><b>${vTxt}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0, 2)} USDT · perfil validado: largo · SL −50% · ${lev}x · margen mínimo viable (${margen} USDT para esta config) · horizonte 7 días</div></div>`;
     html += `<div class="card">`;
     for (const c of checks) {
       const ic = c.ok === true ? '<span class="chk-ok">✔</span>' : (c.ok === false ? '<span class="chk-no">✘</span>' : '<span class="chk-warn">⚠</span>');
@@ -77,7 +77,7 @@ async function opRun() {
       html += `<div class="card"><h3>Parámetros para Binance (futuros USDⓈ-M, margen AISLADO)</h3><div class="pbox">
       Par: <b>${sym}</b> · Modo: <b>LARGO</b> (orden inicial: ${posInicialTxt})<br>
       Rango: <b>${nf(lo, 1)} – ${nf(hi, 1)} USDT</b> · Grids: <b>${N}</b> · paso ≈ ${nf(paso, 2)} USDT<br>
-      Margen: <b>${margen} USDT</b> · Apalancamiento: <b>2x</b><br>
+      Margen: <b>${margen} USDT</b> · Apalancamiento: <b>${lev}x</b><br>
       SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen / 2)} USDT</b><br>
       Salida: cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b> · Horizonte: revisar a los <b>7 días</b></div>
       <div class="small" style="margin-top:4px">⚠ Si el formulario de Binance pide un margen mayor, <b>usa la cifra de Binance</b>. Antes de crear el bot, verifica que su precio de liquidación quede por debajo de ${nf(proj.pMin.p5, 1)} (P5 de mínimos); si no, no abras.</div>`;
@@ -85,7 +85,7 @@ async function opRun() {
       html += `<div class="card"><h3>La mejor config posible ahora (aun así: el filtro dice NO abrir)</h3><div class="pbox">
       Par: <b>${sym}</b> · Modo: <b>LARGO</b> (orden inicial: ${posInicialTxt})<br>
       Rango: <b>${nf(lo, 1)} – ${nf(hi, 1)} USDT</b> · Grids: <b>${N}</b> · paso ≈ ${nf(paso, 2)} USDT<br>
-      Margen: <b>${margen} USDT</b> · Apalancamiento: <b>2x</b><br>
+      Margen: <b>${margen} USDT</b> · Apalancamiento: <b>${lev}x</b><br>
       SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen / 2)} USDT</b><br>
       Salida: cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b> · Horizonte: revisar a los <b>7 días</b></div>
       <div class="small" style="margin-top:4px">⚠ <b>El filtro de entrada dice NO abrir</b> (${checks.filter(c => c.ok === false).map(c => c.t.toLowerCase()).join('; ')}). Si decides ignorar el filtro, esta es la config que usaría el motor — el riesgo es tuyo sabiendo lo que dicen los datos.</div>`;

@@ -49,13 +49,13 @@ document.querySelectorAll('#mainNav .navlink').forEach(t => t.addEventListener('
 
 /* ---------- perfil validado persistente ---------- */
 try {
-  if (!localStorage.getItem('gl:validated')) {
-    localStorage.setItem('gl:validated', JSON.stringify({ mode: 'long', atrMul: 0.6, lev: 2, sl: 0.5, close: true, hor: 7, ts: Date.now(),
-      evidence: '9.125 ventanas 2024–2026 · media +0,24/grid · 60% ganadores · apareada sobre 12 variantes (109.500 sims)' }));
+  if (!localStorage.getItem('gl:validated_v2')) {
+    localStorage.setItem('gl:validated_v2', JSON.stringify({ mode: 'long', atrMul: 0.6, lev: 3, sl: 0.5, close: true, hor: 7, ts: Date.now(),
+      evidence: 'perfil largo · 0.6×ATR · SL −50% · tope 3x (0 liqs en 1.466 ops probadas; PnL plano 2x-6x, libera margen) · década: +3.420/2.517 ops, 0 liq' }));
   }
 } catch (e) { }
 function applyValidated() {
-  let v = null; try { v = JSON.parse(localStorage.getItem('gl:validated')); } catch (e) { }
+  let v = null; try { v = JSON.parse(localStorage.getItem('gl:validated_v2')); } catch (e) { }
   if (!v || !v.mode) return null;
   $('p_mode').value = v.mode; $('p_sl').value = (v.sl * 100).toFixed(0); $('p_atrmul').value = v.atrMul;
   $('p_levmode').value = 'cap'; $('r_levcap').value = v.lev;
