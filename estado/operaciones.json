@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-17T17:46:47.918Z",
+  "actualizado": "2026-12-17T18:17:36.344Z",
   "curva": [
     {
       "t": 1788267600000,
@@ -852,6 +852,14 @@
     },
     {
       "t": 1797526800000,
+      "realizado": 321.81,
+      "flotante": 0,
+      "capital": 533,
+      "abiertas": 3,
+      "cerradas": 119
+    },
+    {
+      "t": 1797530400000,
       "realizado": 321.81,
       "flotante": 0,
       "capital": 533,
