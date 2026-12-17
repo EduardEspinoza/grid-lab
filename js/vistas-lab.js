@@ -7,6 +7,7 @@ let opScanStopFlag = false;
 $('opScanStop').addEventListener('click', () => { opScanStopFlag = true; });
 $('opScan').addEventListener('click', async () => {
   if (LAB.running) return; LAB.running = true; opScanStopFlag = false;
+  if (!diarioCfg) diarioCfg = await loadGridConfig();
   $('opScan').disabled = true; $('opScanStop').style.display = '';
   try {
     readBase();
@@ -23,7 +24,7 @@ $('opScan').addEventListener('click', async () => {
       try {
         let nowH2 = Date.now(); nowH2 -= nowH2 % 3600000;
         const d = await labAssetData(sym, nowH2 - 200 * DAY, nowH2);
-        if (!d.H || d.H.length < 3000) { rows.push({ sym, verdict: '🟠 nueva', cls: 'warn', price: 0, atrPct: 0, staysP: 0, oos: OOS_MAP[sym] !== undefined ? OOS_MAP[sym] : null, volOk: false }); }
+        if (!d.H || d.H.length < 3000) { rows.push({ sym, verdict: '🔴 nueva', cls: 'neg', motivo: 'historial insuficiente en este perp', price: 0, atrPct: 0, staysP: 0, oos: OOS_MAP[sym] !== undefined ? OOS_MAP[sym] : null, volOk: false }); }
         else {
           const pre = labPre(d.H, d.B, d.F);
           const H = d.H, atr = pre.atr, atrM = pre.atrMean30;
@@ -38,15 +39,16 @@ $('opScan').addEventListener('click', async () => {
           const lo = P0 * (1 + loF), hi = P0 * (1 + hiF);
           let stays = 0; for (let k2 = 0; k2 < sl2.length; k2++) if (sl2[k2] >= loF && sh2[k2] <= hiF) stays++;
           const staysP = stays / Math.max(1, sl2.length);
-          let oos = OOS_MAP[sym]; const isDesign = sym === 'BNBUSDT';
-          if (oos === undefined && isDesign) oos = 0.24;
-          let verdict, cls;
-          if (!volOk) { verdict = '🔴 no'; cls = 'neg'; }
-          else if (oos !== undefined && oos <= 0) { verdict = '🟠 OOS≈0'; cls = 'warn'; }
-          else if (staysP < 0.55) { verdict = '🟠 débil'; cls = 'warn'; }
-          else if (oos === undefined && !isDesign) { verdict = '🟠 posible'; cls = 'warn'; }
-          else { verdict = '🟢 sí'; cls = 'pos'; }
-          rows.push({ sym, price: P0, verdict, cls, atrPct: +((atrNow / atrMedia) * 100).toFixed(0), staysP: +(staysP * 100).toFixed(0), oos: oos !== undefined ? +oos.toFixed(2) : null, isDesign, volOk, lo, hi, N: 0 });
+          // estándar único estricto (el mismo del diario): 🟢 solo con aval OOS positivo
+          const AVAL = (diarioCfg && diarioCfg.avalOOS) || OOS_MAP;
+          const oos = AVAL[sym];
+          let motivo;
+          if (!volOk) motivo = 'sin volatilidad viva';
+          else if (staysP < 0.55) motivo = 'rango débil (' + nf(staysP * 100, 0) + '%)';
+          else if (oos === undefined) motivo = 'sin aval OOS — valídalo con «Sugerencia»';
+          else if (oos <= 0) motivo = 'OOS negativo (' + nf(oos, 2) + ')';
+          const verdict = motivo ? '🔴 no' : '🟢 sí', cls = motivo ? 'neg' : 'pos';
+          rows.push({ sym, price: P0, verdict, cls, motivo, atrPct: +((atrNow / atrMedia) * 100).toFixed(0), staysP: +(staysP * 100).toFixed(0), oos: oos !== undefined ? +oos.toFixed(2) : null, volOk, lo, hi, N: 0 });
         }
       } catch (e) { rows.push({ sym, verdict: '⚠ error', cls: 'neg', msg: (e.message || '').slice(0, 60) }); }
       await new Promise(r => setTimeout(r, 60));
@@ -58,21 +60,21 @@ $('opScan').addEventListener('click', async () => {
   } catch (e) { LAB.running = false; $('opScan').disabled = false; $('opScanStop').style.display = 'none'; showError(e.message); }
 });
 function renderScan(rows, total, done, final) {
-  const order = { '🟢 sí': 0, '🟠 posible': 1, '🟠 débil': 2, '🟠 OOS≈0': 3, '🟠 nueva': 4, '🔴 no': 5, '⚠ error': 6 };
+  const order = { '🟢 sí': 0, '🔴 no': 1, '🔴 nueva': 2, '⚠ error': 3 };
   const sorted = [...rows].sort((a, b) => { const oa = order[a.verdict] ?? 9, ob = order[b.verdict] ?? 9; if (oa !== ob) return oa - ob; return (b.staysP || 0) - (a.staysP || 0); });
   const kpi = (l, v) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
   const greens = rows.filter(r => r.verdict === '🟢 sí').length;
-  const ambers = rows.filter(r => /🟠/.test(r.verdict)).length;
-  const reds = rows.filter(r => /🔴/.test(r.verdict)).length;
-  let html = `<div class="kpis">${kpi('🟢 abrir', greens)}${kpi('🟠 cautela', ambers)}${kpi('🔴 no', reds)}${kpi('Analizados', done + ' / ' + total)}</div>`;
+  const reds = rows.filter(r => r.verdict !== '🟢 sí').length;
+  let html = `<div class="kpis">${kpi('🟢 abrir (todo estricto cumplido + aval OOS)', greens)}${kpi('🔴 no abrir', reds)}${kpi('Analizados', done + ' / ' + total)}</div>`;
   html += `<div class="scroll"><table><thead><tr><th>Moneda</th><th>Precio</th><th>Vol. (vs media 30d)</th><th>P(se mantiene)</th><th>OOS</th><th>Veredicto</th><th></th></tr></thead><tbody>`;
   sorted.forEach(r => {
     let extra = '';
     if (r.verdict === '⚠ error') extra = `<div class="small">${r.msg || ''}</div>`;
+    else if (r.verdict !== '🟢 sí' && r.motivo) extra = `<div class="small">${r.motivo}</div>`;
     const link = (r.lo !== undefined) ? `<button class="mini" onclick="window.open(location.origin+location.pathname+'?sym=${r.sym}')">análisis ↗</button>` : '';
     html += `<tr><td><b>${r.sym}</b></td><td>${r.price ? nf(r.price, 2) : '—'}</td><td>${r.atrPct ? r.atrPct + '%' : '—'}</td><td>${r.staysP ? r.staysP + '%' : '—'}</td><td>${r.oos !== null && r.oos !== undefined ? (r.oos > 0 ? '+' : '') + nf(r.oos, 2) : '—'}</td><td class="${r.cls}"><b>${r.verdict}</b>${extra}</td><td>${link}</td></tr>`;
   });
-  html += '</tbody></table></div>';
+  html += '</tbody></table></div><div class="small">🟢 = pasa las mismas puertas estrictas del diario (volatilidad viva, rango que se sostiene ≥55%, aval OOS positivo). Cualquier fallo = 🔴, con el motivo en la fila.</div>';
   $('opScanOut').innerHTML = html;
 }
 

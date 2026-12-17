@@ -329,6 +329,11 @@ function procesarDia(estado, view, base, cfg, log) {
       if (PT.trendDiasMax && trendDias > PT.trendDiasMax) motivos.push(`tendencia previa de ${trendDias} días (máx ${PT.trendDiasMax}) — cerca del giro`);
       if (motivos.length) { say(`  · ${sym}: entrada tardía, no abre → ${motivos.join('; ')}`); estado.bloqueadasTardia = (estado.bloqueadasTardia || 0) + 1; continue; }
     }
+    // estándar único estricto: sin aval OOS positivo no se opera con dinero real
+    if (cfg.soloValidados) {
+      const aval = cfg.avalOOS ? cfg.avalOOS[sym] : undefined;
+      if (!(aval > 0)) { say(`  · ${sym}: sin aval OOS positivo (${aval === undefined ? 'sin registro' : nf(aval, 2)}) → no abre`); continue; }
+    }
     cands.push({ sym, rec, P0, bt, reg, margen: rec.margen, mn, tarde });
   }
   // cupo paralelo: abrir las de mayor confianza hasta el tope

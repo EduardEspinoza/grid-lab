@@ -5,11 +5,8 @@ Herramienta para analizar, validar y operar grids de futuros de Binance. Sin ser
 ## Uso rápido
 
 1. Doble clic en `index.html` (o desde tu GitHub Pages cuando lo publiques).
-2. Pestaña **"Operar ahora"**: escribe el activo (p. ej. `SOL` o `SOLUSDT`) → "Analizar ahora" → veredicto con semáforo:
-   - 🟢 **ABRIR** — condiciones cumplidas, con los parámetros para Binance (modo, rango, grids, apalancamiento, SL).
-   - 🟠 **CAUTELA** — pasa la puerta pero sin validación OOS en ese activo.
-   - 🔴 **NO ABRIR AHORA** — con los motivos en rojo (típicamente volatilidad por debajo de su media).
-3. Pestaña **Laboratorio** → escáner del top 100 por volumen, con el mismo semáforo por moneda y botón "análisis ↗" que abre el análisis completo en una pestaña nueva.
+2. Pestaña **"Operar ahora"**: escribe el activo (p. ej. `SOL` o `SOLUSDT`) → "Analizar ahora" → veredicto **binario** con el mismo estándar estricto del diario: 🟢 **ABRIR** solo si pasa TODO (volatilidad viva, rango que se sostiene ≥55%, sin entrada tardía y aval fuera de muestra positivo); 🔴 **NO ABRIR** con el motivo. Sin zona intermedia: es dinero real.
+3. Pestaña **Laboratorio** → escáner del top 100 por volumen, con el MISMO veredicto binario por moneda (🟢 solo con aval OOS positivo; 🔴 con el motivo en la fila) y botón "análisis ↗" que abre el análisis completo en una pestaña nueva.
 4. El resto de pestañas (Simulador, Proyección, Retro-prueba, validación cruzada, Pruebas de control) están bajo el botón **"avanzado ⚙"** del encabezado.
 
 ## Cómo se publica en GitHub
