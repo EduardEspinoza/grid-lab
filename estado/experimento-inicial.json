@@ -1,0 +1,374 @@
+{
+  "generado": "2026-12-17T17:01:20.142Z",
+  "margen": "mínimo viable por operación",
+  "activos": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LTCUSDT",
+    "LINKUSDT",
+    "AVAXUSDT"
+  ],
+  "horizonteDias": 7,
+  "periodos": [
+    {
+      "desde": "2023-07-29",
+      "resultados": [
+        {
+          "pos": "con posición inicial",
+          "horizonteDias": 7,
+          "cerradas": 76,
+          "exitos": 47,
+          "winPct": 61.8,
+          "pnl": 72.37,
+          "media": 0.95,
+          "pctMed": 0.17,
+          "margenMed": 191,
+          "capMax": 1968,
+          "diasOp": 394,
+          "pnlDiaOp": 0.184,
+          "maxPar": 10,
+          "peor": -19.54,
+          "mejor": 35.37,
+          "fins": {
+            "horizonte": 56,
+            "salida-abajo": 3,
+            "salida-arriba": 17
+          }
+        },
+        {
+          "pos": "solo grid",
+          "horizonteDias": 7,
+          "cerradas": 76,
+          "exitos": 48,
+          "winPct": 63.2,
+          "pnl": -57.99,
+          "media": -0.76,
+          "pctMed": -0.08,
+          "margenMed": 191,
+          "capMax": 1968,
+          "diasOp": 394,
+          "pnlDiaOp": -0.147,
+          "maxPar": 10,
+          "peor": -44.64,
+          "mejor": 3.56,
+          "fins": {
+            "horizonte": 56,
+            "salida-abajo": 3,
+            "salida-arriba": 17
+          }
+        },
+        {
+          "pos": "auto",
+          "horizonteDias": 7,
+          "cerradas": 76,
+          "exitos": 44,
+          "winPct": 57.9,
+          "pnl": -11.02,
+          "media": -0.15,
+          "pctMed": -0.2,
+          "margenMed": 191,
+          "capMax": 1968,
+          "diasOp": 394,
+          "pnlDiaOp": -0.028,
+          "maxPar": 10,
+          "peor": -12.66,
+          "mejor": 35.37,
+          "fins": {
+            "horizonte": 56,
+            "salida-abajo": 3,
+            "salida-arriba": 17
+          }
+        }
+      ]
+    },
+    {
+      "desde": "2024-04-05",
+      "resultados": [
+        {
+          "pos": "con posición inicial",
+          "horizonteDias": 7,
+          "cerradas": 60,
+          "exitos": 44,
+          "winPct": 73.3,
+          "pnl": 72.88,
+          "media": 1.21,
+          "pctMed": 0.58,
+          "margenMed": 157,
+          "capMax": 1923,
+          "diasOp": 344,
+          "pnlDiaOp": 0.212,
+          "maxPar": 10,
+          "peor": -12.88,
+          "mejor": 21.2,
+          "fins": {
+            "horizonte": 54,
+            "salida-abajo": 4,
+            "salida-arriba": 2
+          }
+        },
+        {
+          "pos": "solo grid",
+          "horizonteDias": 7,
+          "cerradas": 60,
+          "exitos": 50,
+          "winPct": 83.3,
+          "pnl": 59.99,
+          "media": 1,
+          "pctMed": 0.53,
+          "margenMed": 157,
+          "capMax": 1923,
+          "diasOp": 344,
+          "pnlDiaOp": 0.175,
+          "maxPar": 10,
+          "peor": -2.91,
+          "mejor": 7.56,
+          "fins": {
+            "horizonte": 54,
+            "salida-abajo": 4,
+            "salida-arriba": 2
+          }
+        },
+        {
+          "pos": "auto",
+          "horizonteDias": 7,
+          "cerradas": 60,
+          "exitos": 48,
+          "winPct": 80,
+          "pnl": 58.81,
+          "media": 0.98,
+          "pctMed": 0.28,
+          "margenMed": 157,
+          "capMax": 1923,
+          "diasOp": 344,
+          "pnlDiaOp": 0.171,
+          "maxPar": 10,
+          "peor": -12.88,
+          "mejor": 21.2,
+          "fins": {
+            "horizonte": 54,
+            "salida-abajo": 4,
+            "salida-arriba": 2
+          }
+        }
+      ]
+    },
+    {
+      "desde": "2024-11-08",
+      "resultados": [
+        {
+          "pos": "con posición inicial",
+          "horizonteDias": 7,
+          "cerradas": 89,
+          "exitos": 64,
+          "winPct": 71.9,
+          "pnl": 246.55,
+          "media": 2.77,
+          "pctMed": 2.03,
+          "margenMed": 188,
+          "capMax": 2344,
+          "diasOp": 463,
+          "pnlDiaOp": 0.533,
+          "maxPar": 10,
+          "peor": -79.9,
+          "mejor": 61.31,
+          "fins": {
+            "salida-arriba": 14,
+            "horizonte": 67,
+            "salida-abajo": 8
+          }
+        },
+        {
+          "pos": "solo grid",
+          "horizonteDias": 7,
+          "cerradas": 89,
+          "exitos": 61,
+          "winPct": 68.5,
+          "pnl": -56.23,
+          "media": -0.63,
+          "pctMed": -0.59,
+          "margenMed": 188,
+          "capMax": 2344,
+          "diasOp": 463,
+          "pnlDiaOp": -0.122,
+          "maxPar": 10,
+          "peor": -31.17,
+          "mejor": 17.66,
+          "fins": {
+            "salida-arriba": 14,
+            "horizonte": 67,
+            "salida-abajo": 8
+          }
+        },
+        {
+          "pos": "auto",
+          "horizonteDias": 7,
+          "cerradas": 89,
+          "exitos": 62,
+          "winPct": 69.7,
+          "pnl": 125.48,
+          "media": 1.41,
+          "pctMed": 1.43,
+          "margenMed": 188,
+          "capMax": 2344,
+          "diasOp": 463,
+          "pnlDiaOp": 0.271,
+          "maxPar": 10,
+          "peor": -73.37,
+          "mejor": 61.31,
+          "fins": {
+            "salida-arriba": 14,
+            "horizonte": 67,
+            "salida-abajo": 8
+          }
+        }
+      ]
+    },
+    {
+      "desde": "2025-03-22",
+      "resultados": [
+        {
+          "pos": "con posición inicial",
+          "horizonteDias": 7,
+          "cerradas": 84,
+          "exitos": 59,
+          "winPct": 70.2,
+          "pnl": 112.48,
+          "media": 1.34,
+          "pctMed": 0.41,
+          "margenMed": 183,
+          "capMax": 2384,
+          "diasOp": 472,
+          "pnlDiaOp": 0.238,
+          "maxPar": 10,
+          "peor": -26.39,
+          "mejor": 24.21,
+          "fins": {
+            "salida-abajo": 5,
+            "horizonte": 75,
+            "salida-arriba": 4
+          }
+        },
+        {
+          "pos": "solo grid",
+          "horizonteDias": 7,
+          "cerradas": 84,
+          "exitos": 71,
+          "winPct": 84.5,
+          "pnl": 67.84,
+          "media": 0.81,
+          "pctMed": 0.48,
+          "margenMed": 183,
+          "capMax": 2384,
+          "diasOp": 472,
+          "pnlDiaOp": 0.144,
+          "maxPar": 10,
+          "peor": -12.35,
+          "mejor": 11.28,
+          "fins": {
+            "salida-abajo": 5,
+            "horizonte": 75,
+            "salida-arriba": 4
+          }
+        },
+        {
+          "pos": "auto",
+          "horizonteDias": 7,
+          "cerradas": 84,
+          "exitos": 68,
+          "winPct": 81,
+          "pnl": 144.77,
+          "media": 1.72,
+          "pctMed": 0.67,
+          "margenMed": 183,
+          "capMax": 2384,
+          "diasOp": 472,
+          "pnlDiaOp": 0.307,
+          "maxPar": 10,
+          "peor": -8.55,
+          "mejor": 24.21,
+          "fins": {
+            "salida-abajo": 5,
+            "horizonte": 75,
+            "salida-arriba": 4
+          }
+        }
+      ]
+    },
+    {
+      "desde": "2026-09-01",
+      "resultados": [
+        {
+          "pos": "con posición inicial",
+          "horizonteDias": 7,
+          "cerradas": 95,
+          "exitos": 67,
+          "winPct": 70.5,
+          "pnl": 306.77,
+          "media": 3.23,
+          "pctMed": 1.92,
+          "margenMed": 191,
+          "capMax": 1805,
+          "diasOp": 542,
+          "pnlDiaOp": 0.567,
+          "maxPar": 10,
+          "peor": -25.56,
+          "mejor": 61.12,
+          "fins": {
+            "salida-arriba": 6,
+            "horizonte": 80,
+            "salida-abajo": 9
+          }
+        },
+        {
+          "pos": "solo grid",
+          "horizonteDias": 7,
+          "cerradas": 95,
+          "exitos": 73,
+          "winPct": 76.8,
+          "pnl": 16.97,
+          "media": 0.18,
+          "pctMed": 0.22,
+          "margenMed": 191,
+          "capMax": 1805,
+          "diasOp": 542,
+          "pnlDiaOp": 0.031,
+          "maxPar": 10,
+          "peor": -25.74,
+          "mejor": 7.05,
+          "fins": {
+            "salida-arriba": 6,
+            "horizonte": 80,
+            "salida-abajo": 9
+          }
+        },
+        {
+          "pos": "auto",
+          "horizonteDias": 7,
+          "cerradas": 95,
+          "exitos": 73,
+          "winPct": 76.8,
+          "pnl": 308.3,
+          "media": 3.25,
+          "pctMed": 1.65,
+          "margenMed": 191,
+          "capMax": 1805,
+          "diasOp": 542,
+          "pnlDiaOp": 0.569,
+          "maxPar": 10,
+          "peor": -25.56,
+          "mejor": 61.12,
+          "fins": {
+            "salida-arriba": 6,
+            "horizonte": 80,
+            "salida-abajo": 9
+          }
+        }
+      ]
+    }
+  ]
+}

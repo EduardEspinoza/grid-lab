@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-15T21:27:34.590Z",
+  "actualizado": "2026-12-17T17:46:47.918Z",
   "curva": [
     {
       "t": 1788267600000,
@@ -849,31 +849,103 @@
       "capital": 327,
       "abiertas": 1,
       "cerradas": 118
+    },
+    {
+      "t": 1797526800000,
+      "realizado": 321.81,
+      "flotante": 0,
+      "capital": 533,
+      "abiertas": 3,
+      "cerradas": 119
     }
   ],
   "abiertas": [
     {
-      "sym": "LTCUSDT",
+      "sym": "ETHUSDT",
       "mode": "short",
-      "margen": 327,
+      "margen": 213,
       "mn": 20,
-      "tApertura": 1796994000000,
-      "P0": 37.12,
-      "lo": 26.35,
-      "hi": 44.46,
-      "N": 19,
+      "tApertura": 1797526800000,
+      "P0": 1493,
+      "lo": 1228.5,
+      "hi": 1641,
+      "N": 12,
       "lev": 2,
       "sl": 50,
       "horizonteDias": 7,
-      "tFin": 1797598800000,
+      "tFin": 1798131600000,
       "staysP": 80,
-      "probUp": 28,
-      "beta": 0.83,
+      "probUp": 27,
+      "beta": 0.98,
+      "regime": "down",
+      "conf": 0.66,
+      "tarde": {
+        "atrRatio": 1.06,
+        "runUp": 20.1,
+        "runDown": 39.1,
+        "rangoPos": 21,
+        "trendDias": 2
+      },
+      "conPos": true,
+      "borde": 23
+    },
+    {
+      "sym": "ADAUSDT",
+      "mode": "short",
+      "margen": 58,
+      "mn": 5,
+      "tApertura": 1797526800000,
+      "P0": 0.1304,
+      "lo": 0.1075,
+      "hi": 0.1468,
+      "N": 13,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1798131600000,
+      "staysP": 80,
+      "probUp": 35,
+      "beta": 0.91,
+      "regime": "down",
+      "conf": 0.54,
+      "tarde": {
+        "atrRatio": 1.07,
+        "runUp": 18.4,
+        "runDown": 35.3,
+        "rangoPos": 22,
+        "trendDias": 4
+      },
+      "conPos": true,
+      "borde": 15
+    },
+    {
+      "sym": "LTCUSDT",
+      "mode": "short",
+      "margen": 262,
+      "mn": 20,
+      "tApertura": 1797526800000,
+      "P0": 41.5,
+      "lo": 33.12,
+      "hi": 49.53,
+      "N": 15,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1798131600000,
+      "staysP": 80,
+      "probUp": 44,
+      "beta": 0.78,
       "regime": "up",
-      "conf": 0.65,
-      "pnlActual": -11.02,
-      "minEqActual": -6.9,
-      "diasActual": 4
+      "conf": 0.4,
+      "tarde": {
+        "atrRatio": 1.25,
+        "runUp": 33.8,
+        "runDown": 27.3,
+        "rangoPos": 40,
+        "trendDias": 6
+      },
+      "conPos": true,
+      "borde": 6
     }
   ],
   "cerradas": [
@@ -4531,6 +4603,37 @@
       "minEq": -6.6,
       "fin": "horizonte",
       "dias": 6
+    },
+    {
+      "sym": "LTCUSDT",
+      "mode": "short",
+      "margen": 327,
+      "mn": 20,
+      "tApertura": 1796994000000,
+      "P0": 37.12,
+      "lo": 26.35,
+      "hi": 44.46,
+      "N": 19,
+      "lev": 2,
+      "sl": 50,
+      "horizonteDias": 7,
+      "tFin": 1797598800000,
+      "staysP": 80,
+      "probUp": 28,
+      "beta": 0.83,
+      "regime": "up",
+      "conf": 0.65,
+      "pnlActual": -11.02,
+      "minEqActual": -6.9,
+      "diasActual": 4,
+      "tCierre": 1797526800000,
+      "exitP": 41.5,
+      "funding": -0.09,
+      "pnl": -23.41,
+      "pnlPct": -7.16,
+      "minEq": -11.2,
+      "fin": "horizonte",
+      "dias": 6.2
     }
   ]
 }

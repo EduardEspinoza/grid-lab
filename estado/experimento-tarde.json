@@ -1,0 +1,261 @@
+{
+  "generado": "2026-12-17T17:41:48.222Z",
+  "margen": "mínimo viable por operación",
+  "activos": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LTCUSDT",
+    "LINKUSDT",
+    "AVAXUSDT"
+  ],
+  "horizonteDias": 7,
+  "periodos": [
+    {
+      "desde": "2023-07-29",
+      "resultados": [
+        {
+          "puerta": "sin",
+          "horizonteDias": 7,
+          "cerradas": 84,
+          "exitos": 50,
+          "winPct": 59.5,
+          "pnl": 35.6,
+          "media": 0.42,
+          "pctMed": 0.14,
+          "margenMed": 192,
+          "capMax": 2058,
+          "diasOp": 441,
+          "pnlDiaOp": 0.081,
+          "maxPar": 10,
+          "peor": -19.54,
+          "mejor": 31.57,
+          "fins": {
+            "horizonte": 61,
+            "salida-abajo": 4,
+            "salida-arriba": 19
+          }
+        },
+        {
+          "puerta": "con",
+          "bloqueadas": 61,
+          "horizonteDias": 7,
+          "cerradas": 76,
+          "exitos": 47,
+          "winPct": 61.8,
+          "pnl": 72.37,
+          "media": 0.95,
+          "pctMed": 0.17,
+          "margenMed": 191,
+          "capMax": 1968,
+          "diasOp": 394,
+          "pnlDiaOp": 0.184,
+          "maxPar": 10,
+          "peor": -19.54,
+          "mejor": 35.37,
+          "fins": {
+            "horizonte": 56,
+            "salida-abajo": 3,
+            "salida-arriba": 17
+          }
+        }
+      ]
+    },
+    {
+      "desde": "2024-04-05",
+      "resultados": [
+        {
+          "puerta": "sin",
+          "horizonteDias": 7,
+          "cerradas": 77,
+          "exitos": 55,
+          "winPct": 71.4,
+          "pnl": 16.22,
+          "media": 0.21,
+          "pctMed": 0.12,
+          "margenMed": 161,
+          "capMax": 1959,
+          "diasOp": 444,
+          "pnlDiaOp": 0.037,
+          "maxPar": 10,
+          "peor": -31.39,
+          "mejor": 21.2,
+          "fins": {
+            "horizonte": 70,
+            "salida-abajo": 4,
+            "salida-arriba": 3
+          }
+        },
+        {
+          "puerta": "con",
+          "bloqueadas": 38,
+          "horizonteDias": 7,
+          "cerradas": 60,
+          "exitos": 44,
+          "winPct": 73.3,
+          "pnl": 72.88,
+          "media": 1.21,
+          "pctMed": 0.58,
+          "margenMed": 157,
+          "capMax": 1923,
+          "diasOp": 344,
+          "pnlDiaOp": 0.212,
+          "maxPar": 10,
+          "peor": -12.88,
+          "mejor": 21.2,
+          "fins": {
+            "horizonte": 54,
+            "salida-abajo": 4,
+            "salida-arriba": 2
+          }
+        }
+      ]
+    },
+    {
+      "desde": "2025-03-22",
+      "resultados": [
+        {
+          "puerta": "sin",
+          "horizonteDias": 7,
+          "cerradas": 94,
+          "exitos": 60,
+          "winPct": 63.8,
+          "pnl": 3.49,
+          "media": 0.04,
+          "pctMed": -0.55,
+          "margenMed": 176,
+          "capMax": 2491,
+          "diasOp": 524,
+          "pnlDiaOp": 0.007,
+          "maxPar": 10,
+          "peor": -38,
+          "mejor": 24.21,
+          "fins": {
+            "salida-abajo": 5,
+            "horizonte": 79,
+            "salida-arriba": 10
+          }
+        },
+        {
+          "puerta": "con",
+          "bloqueadas": 29,
+          "horizonteDias": 7,
+          "cerradas": 84,
+          "exitos": 59,
+          "winPct": 70.2,
+          "pnl": 112.48,
+          "media": 1.34,
+          "pctMed": 0.41,
+          "margenMed": 183,
+          "capMax": 2384,
+          "diasOp": 472,
+          "pnlDiaOp": 0.238,
+          "maxPar": 10,
+          "peor": -26.39,
+          "mejor": 24.21,
+          "fins": {
+            "salida-abajo": 5,
+            "horizonte": 75,
+            "salida-arriba": 4
+          }
+        }
+      ]
+    },
+    {
+      "desde": "2026-09-01",
+      "resultados": [
+        {
+          "puerta": "sin",
+          "horizonteDias": 7,
+          "cerradas": 119,
+          "exitos": 82,
+          "winPct": 68.9,
+          "pnl": 319.66,
+          "media": 2.69,
+          "pctMed": 1.68,
+          "margenMed": 182,
+          "capMax": 2013,
+          "diasOp": 672,
+          "pnlDiaOp": 0.475,
+          "maxPar": 10,
+          "peor": -31.39,
+          "mejor": 61.12,
+          "fins": {
+            "salida-arriba": 9,
+            "horizonte": 101,
+            "salida-abajo": 9
+          }
+        },
+        {
+          "puerta": "con",
+          "bloqueadas": 62,
+          "horizonteDias": 7,
+          "cerradas": 95,
+          "exitos": 67,
+          "winPct": 70.5,
+          "pnl": 306.77,
+          "media": 3.23,
+          "pctMed": 1.92,
+          "margenMed": 191,
+          "capMax": 1805,
+          "diasOp": 542,
+          "pnlDiaOp": 0.567,
+          "maxPar": 10,
+          "peor": -25.56,
+          "mejor": 61.12,
+          "fins": {
+            "salida-arriba": 6,
+            "horizonte": 80,
+            "salida-abajo": 9
+          }
+        }
+      ]
+    },
+    {
+      "desde": "2026-12-14",
+      "resultados": [
+        {
+          "puerta": "sin",
+          "horizonteDias": 7,
+          "cerradas": 0,
+          "exitos": 0,
+          "winPct": 0,
+          "pnl": 0,
+          "media": 0,
+          "pctMed": 0,
+          "margenMed": 0,
+          "capMax": 262,
+          "diasOp": 0,
+          "pnlDiaOp": 0,
+          "maxPar": 1,
+          "peor": 0,
+          "mejor": 0,
+          "fins": {}
+        },
+        {
+          "puerta": "con",
+          "bloqueadas": 0,
+          "horizonteDias": 7,
+          "cerradas": 0,
+          "exitos": 0,
+          "winPct": 0,
+          "pnl": 0,
+          "media": 0,
+          "pctMed": 0,
+          "margenMed": 0,
+          "capMax": 262,
+          "diasOp": 0,
+          "pnlDiaOp": 0,
+          "maxPar": 1,
+          "peor": 0,
+          "mejor": 0,
+          "fins": {}
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ name: Diario grid
 on:
   schedule:
     # 13:05 UTC cada día, tras el cierre de la vela horaria (00:00 UTC de referencia no necesario)
-    - cron: '5 13 * * *'
+    - cron: "5 13 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -22,10 +22,19 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
+
+      - name: Ejecutar regresiones del motor
+        run: npm test
 
       - name: Ejecutar análisis diario
-        run: node analizar.js
+        run: |
+          for intento in 1 2 3; do
+            if node analizar.js; then exit 0; fi
+            echo "Intento $intento falló; reintentando..."
+            sleep 20
+          done
+          exit 1
 
       - name: Commit del estado
         run: |

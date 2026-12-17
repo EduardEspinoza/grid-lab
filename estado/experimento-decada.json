@@ -1,0 +1,985 @@
+{
+  "generado": "2026-12-17T17:54:36.166Z",
+  "margen": "mínimo viable por operación",
+  "activos": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LTCUSDT",
+    "LINKUSDT",
+    "AVAXUSDT"
+  ],
+  "horizonteDias": 7,
+  "periodos": [
+    {
+      "desde": "2020-08-15",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 66,
+          "exitos": 37,
+          "winPct": 56.1,
+          "pnl": 36.66,
+          "media": 0.56,
+          "pctMed": 0.34,
+          "margenMed": 191,
+          "capMax": 1987,
+          "diasOp": 358,
+          "pnlDiaOp": 0.102,
+          "maxPar": 8,
+          "peor": -35.05,
+          "mejor": 35.67,
+          "fins": {
+            "horizonte": 56,
+            "salida-abajo": 6,
+            "salida-arriba": 4
+          },
+          "desde": "2020-08-15",
+          "hasta": "2020-11-13",
+          "escenario": "crash",
+          "retBTC": 36.8,
+          "ddBTC": -20,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2020-09-21",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 90,
+          "exitos": 48,
+          "winPct": 53.3,
+          "pnl": 131.73,
+          "media": 1.46,
+          "pctMed": 0.31,
+          "margenMed": 199,
+          "capMax": 2183,
+          "diasOp": 501,
+          "pnlDiaOp": 0.263,
+          "maxPar": 10,
+          "peor": -60.89,
+          "mejor": 69.32,
+          "fins": {
+            "salida-arriba": 13,
+            "horizonte": 75,
+            "salida-abajo": 2
+          },
+          "desde": "2020-09-21",
+          "hasta": "2020-12-20",
+          "escenario": "alcista",
+          "retBTC": 130.2,
+          "ddBTC": -14.9,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2020-10-18",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 96,
+          "exitos": 60,
+          "winPct": 62.5,
+          "pnl": 345.99,
+          "media": 3.6,
+          "pctMed": 1.72,
+          "margenMed": 194,
+          "capMax": 2135,
+          "diasOp": 519,
+          "pnlDiaOp": 0.667,
+          "maxPar": 10,
+          "peor": -102.75,
+          "mejor": 85.05,
+          "fins": {
+            "salida-arriba": 16,
+            "horizonte": 71,
+            "salida-abajo": 9
+          },
+          "desde": "2020-10-18",
+          "hasta": "2021-01-16",
+          "escenario": "crash",
+          "retBTC": 225.3,
+          "ddBTC": -23.9,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2020-11-14",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 95,
+          "exitos": 54,
+          "winPct": 56.8,
+          "pnl": 1261.1,
+          "media": 13.27,
+          "pctMed": 4.42,
+          "margenMed": 209,
+          "capMax": 2112,
+          "diasOp": 525,
+          "pnlDiaOp": 2.401,
+          "maxPar": 9,
+          "peor": -73.33,
+          "mejor": 718.85,
+          "fins": {
+            "salida-arriba": 15,
+            "horizonte": 74,
+            "salida-abajo": 6
+          },
+          "desde": "2020-11-14",
+          "hasta": "2021-02-12",
+          "escenario": "crash",
+          "retBTC": 199.5,
+          "ddBTC": -28.9,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2020-12-22",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 82,
+          "exitos": 55,
+          "winPct": 67.1,
+          "pnl": 1542.36,
+          "media": 18.81,
+          "pctMed": 5.25,
+          "margenMed": 206,
+          "capMax": 2542,
+          "diasOp": 464,
+          "pnlDiaOp": 3.323,
+          "maxPar": 10,
+          "peor": -78.02,
+          "mejor": 896.55,
+          "fins": {
+            "salida-abajo": 4,
+            "horizonte": 70,
+            "salida-arriba": 8
+          },
+          "desde": "2020-12-22",
+          "hasta": "2021-03-22",
+          "escenario": "crash",
+          "retBTC": 146.7,
+          "ddBTC": -28.9,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2021-03-19",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 77,
+          "exitos": 49,
+          "winPct": 63.6,
+          "pnl": -32.96,
+          "media": -0.43,
+          "pctMed": 1.65,
+          "margenMed": 179,
+          "capMax": 2126,
+          "diasOp": 427,
+          "pnlDiaOp": -0.077,
+          "maxPar": 10,
+          "peor": -84.92,
+          "mejor": 36.8,
+          "fins": {
+            "horizonte": 61,
+            "salida-abajo": 11,
+            "salida-arriba": 5
+          },
+          "desde": "2021-03-19",
+          "hasta": "2021-06-17",
+          "escenario": "crash",
+          "retBTC": -33.1,
+          "ddBTC": -51,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2021-04-12",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 71,
+          "exitos": 44,
+          "winPct": 62,
+          "pnl": -81.83,
+          "media": -1.15,
+          "pctMed": 0.45,
+          "margenMed": 191,
+          "capMax": 2178,
+          "diasOp": 403,
+          "pnlDiaOp": -0.203,
+          "maxPar": 10,
+          "peor": -147.95,
+          "mejor": 69.45,
+          "fins": {
+            "horizonte": 62,
+            "salida-abajo": 6,
+            "salida-arriba": 2,
+            "sl": 1
+          },
+          "desde": "2021-04-12",
+          "hasta": "2021-07-11",
+          "escenario": "crash",
+          "retBTC": -43.4,
+          "ddBTC": -54.8,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2021-04-15",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 68,
+          "exitos": 43,
+          "winPct": 63.2,
+          "pnl": -136.84,
+          "media": -2.01,
+          "pctMed": 0.8,
+          "margenMed": 166,
+          "capMax": 1964,
+          "diasOp": 374,
+          "pnlDiaOp": -0.366,
+          "maxPar": 10,
+          "peor": -145.29,
+          "mejor": 45.57,
+          "fins": {
+            "salida-abajo": 11,
+            "horizonte": 54,
+            "salida-arriba": 2,
+            "sl": 1
+          },
+          "desde": "2021-04-15",
+          "hasta": "2021-07-14",
+          "escenario": "crash",
+          "retBTC": -48.5,
+          "ddBTC": -53.9,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2021-04-18",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 60,
+          "exitos": 40,
+          "winPct": 66.7,
+          "pnl": -142.88,
+          "media": -2.38,
+          "pctMed": -0.19,
+          "margenMed": 164,
+          "capMax": 2106,
+          "diasOp": 344,
+          "pnlDiaOp": -0.416,
+          "maxPar": 10,
+          "peor": -165.34,
+          "mejor": 68.7,
+          "fins": {
+            "horizonte": 49,
+            "salida-arriba": 1,
+            "salida-abajo": 8,
+            "sl": 2
+          },
+          "desde": "2021-04-18",
+          "hasta": "2021-07-17",
+          "escenario": "crash",
+          "retBTC": -43,
+          "ddBTC": -50.8,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2021-05-04",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 64,
+          "exitos": 40,
+          "winPct": 62.5,
+          "pnl": 58.55,
+          "media": 0.91,
+          "pctMed": 0.92,
+          "margenMed": 138,
+          "capMax": 1750,
+          "diasOp": 361,
+          "pnlDiaOp": 0.162,
+          "maxPar": 10,
+          "peor": -67.17,
+          "mejor": 68.61,
+          "fins": {
+            "salida-arriba": 2,
+            "horizonte": 52,
+            "salida-abajo": 10
+          },
+          "desde": "2021-05-04",
+          "hasta": "2021-08-02",
+          "escenario": "crash",
+          "retBTC": -29.5,
+          "ddBTC": -50.8,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2021-07-19",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 81,
+          "exitos": 46,
+          "winPct": 56.8,
+          "pnl": -132.6,
+          "media": -1.64,
+          "pctMed": 0.11,
+          "margenMed": 197,
+          "capMax": 1767,
+          "diasOp": 461,
+          "pnlDiaOp": -0.288,
+          "maxPar": 10,
+          "peor": -64.53,
+          "mejor": 33.11,
+          "fins": {
+            "salida-arriba": 8,
+            "horizonte": 66,
+            "salida-abajo": 7
+          },
+          "desde": "2021-07-19",
+          "hasta": "2021-10-17",
+          "escenario": "crash",
+          "retBTC": 98.6,
+          "ddBTC": -23.1,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2021-08-23",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 87,
+          "exitos": 52,
+          "winPct": 59.8,
+          "pnl": -170.78,
+          "media": -1.96,
+          "pctMed": 0.69,
+          "margenMed": 184,
+          "capMax": 1915,
+          "diasOp": 482,
+          "pnlDiaOp": -0.355,
+          "maxPar": 10,
+          "peor": -72.36,
+          "mejor": 32.21,
+          "fins": {
+            "salida-abajo": 11,
+            "horizonte": 70,
+            "salida-arriba": 6
+          },
+          "desde": "2021-08-23",
+          "hasta": "2021-11-21",
+          "escenario": "crash",
+          "retBTC": 16.8,
+          "ddBTC": -23.1,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2022-01-18",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 72,
+          "exitos": 44,
+          "winPct": 61.1,
+          "pnl": 54.76,
+          "media": 0.76,
+          "pctMed": 0.09,
+          "margenMed": 157,
+          "capMax": 2212,
+          "diasOp": 382,
+          "pnlDiaOp": 0.143,
+          "maxPar": 10,
+          "peor": -49.35,
+          "mejor": 22.02,
+          "fins": {
+            "salida-abajo": 16,
+            "salida-arriba": 6,
+            "horizonte": 50
+          },
+          "desde": "2022-01-18",
+          "hasta": "2022-04-18",
+          "escenario": "crash",
+          "retBTC": -5.1,
+          "ddBTC": -23.6,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2022-01-23",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 60,
+          "exitos": 35,
+          "winPct": 58.3,
+          "pnl": -24.16,
+          "media": -0.4,
+          "pctMed": -1.08,
+          "margenMed": 151,
+          "capMax": 1725,
+          "diasOp": 331,
+          "pnlDiaOp": -0.073,
+          "maxPar": 9,
+          "peor": -57.44,
+          "mejor": 22.41,
+          "fins": {
+            "salida-arriba": 5,
+            "horizonte": 48,
+            "salida-abajo": 7
+          },
+          "desde": "2022-01-23",
+          "hasta": "2022-04-23",
+          "escenario": "crash",
+          "retBTC": 10.4,
+          "ddBTC": -23.6,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2022-05-10",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 78,
+          "exitos": 52,
+          "winPct": 66.7,
+          "pnl": 9.71,
+          "media": 0.12,
+          "pctMed": 0.69,
+          "margenMed": 189,
+          "capMax": 1841,
+          "diasOp": 439,
+          "pnlDiaOp": 0.022,
+          "maxPar": 10,
+          "peor": -64.89,
+          "mejor": 50.42,
+          "fins": {
+            "salida-abajo": 7,
+            "horizonte": 66,
+            "salida-arriba": 5
+          },
+          "desde": "2022-05-10",
+          "hasta": "2022-08-08",
+          "escenario": "crash",
+          "retBTC": -24,
+          "ddBTC": -44.6,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2022-11-11",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 68,
+          "exitos": 52,
+          "winPct": 76.5,
+          "pnl": 107.44,
+          "media": 1.58,
+          "pctMed": 0.68,
+          "margenMed": 159,
+          "capMax": 2377,
+          "diasOp": 370,
+          "pnlDiaOp": 0.29,
+          "maxPar": 10,
+          "peor": -27.31,
+          "mejor": 18.16,
+          "fins": {
+            "horizonte": 53,
+            "salida-arriba": 12,
+            "salida-abajo": 3
+          },
+          "desde": "2022-11-11",
+          "hasta": "2023-02-09",
+          "escenario": "alcista",
+          "retBTC": 30.5,
+          "ddBTC": -10.1,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2022-12-07",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 86,
+          "exitos": 46,
+          "winPct": 53.5,
+          "pnl": -65.88,
+          "media": -0.77,
+          "pctMed": -0.14,
+          "margenMed": 168,
+          "capMax": 2017,
+          "diasOp": 461,
+          "pnlDiaOp": -0.143,
+          "maxPar": 10,
+          "peor": -29.48,
+          "mejor": 20.99,
+          "fins": {
+            "salida-arriba": 13,
+            "salida-abajo": 8,
+            "horizonte": 65
+          },
+          "desde": "2022-12-07",
+          "hasta": "2023-03-07",
+          "escenario": "alcista",
+          "retBTC": 32.5,
+          "ddBTC": -11.8,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2023-01-30",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 88,
+          "exitos": 47,
+          "winPct": 53.4,
+          "pnl": -117.42,
+          "media": -1.33,
+          "pctMed": -0.74,
+          "margenMed": 190,
+          "capMax": 2109,
+          "diasOp": 478,
+          "pnlDiaOp": -0.245,
+          "maxPar": 10,
+          "peor": -53.38,
+          "mejor": 42.85,
+          "fins": {
+            "horizonte": 72,
+            "salida-abajo": 7,
+            "salida-arriba": 9
+          },
+          "desde": "2023-01-30",
+          "hasta": "2023-04-30",
+          "escenario": "crash",
+          "retBTC": 27.9,
+          "ddBTC": -21.8,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2023-12-11",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 95,
+          "exitos": 61,
+          "winPct": 64.2,
+          "pnl": 172.9,
+          "media": 1.82,
+          "pctMed": 0.78,
+          "margenMed": 175,
+          "capMax": 1918,
+          "diasOp": 543,
+          "pnlDiaOp": 0.318,
+          "maxPar": 10,
+          "peor": -38.06,
+          "mejor": 39.65,
+          "fins": {
+            "horizonte": 80,
+            "salida-arriba": 14,
+            "salida-abajo": 1
+          },
+          "desde": "2023-12-11",
+          "hasta": "2024-03-10",
+          "escenario": "crash",
+          "retBTC": 69.9,
+          "ddBTC": -20.2,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2023-12-13",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 70,
+          "exitos": 55,
+          "winPct": 78.6,
+          "pnl": 314.19,
+          "media": 4.49,
+          "pctMed": 2.26,
+          "margenMed": 227,
+          "capMax": 1954,
+          "diasOp": 401,
+          "pnlDiaOp": 0.783,
+          "maxPar": 9,
+          "peor": -55.2,
+          "mejor": 58.62,
+          "fins": {
+            "horizonte": 60,
+            "salida-arriba": 9,
+            "salida-abajo": 1
+          },
+          "desde": "2023-12-13",
+          "hasta": "2024-03-12",
+          "escenario": "crash",
+          "retBTC": 74.8,
+          "ddBTC": -20.2,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2024-10-18",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 104,
+          "exitos": 65,
+          "winPct": 62.5,
+          "pnl": 266,
+          "media": 2.56,
+          "pctMed": 1.14,
+          "margenMed": 192,
+          "capMax": 2248,
+          "diasOp": 535,
+          "pnlDiaOp": 0.498,
+          "maxPar": 10,
+          "peor": -69.13,
+          "mejor": 50.69,
+          "fins": {
+            "horizonte": 71,
+            "salida-abajo": 16,
+            "salida-arriba": 17
+          },
+          "desde": "2024-10-18",
+          "hasta": "2025-01-16",
+          "escenario": "alcista",
+          "retBTC": 45.9,
+          "ddBTC": -16.2,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2024-12-03",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 90,
+          "exitos": 54,
+          "winPct": 60,
+          "pnl": -19.29,
+          "media": -0.21,
+          "pctMed": -1.59,
+          "margenMed": 193,
+          "capMax": 2212,
+          "diasOp": 463,
+          "pnlDiaOp": -0.042,
+          "maxPar": 10,
+          "peor": -60.72,
+          "mejor": 68.04,
+          "fins": {
+            "salida-abajo": 20,
+            "horizonte": 65,
+            "salida-arriba": 4,
+            "sl": 1
+          },
+          "desde": "2024-12-03",
+          "hasta": "2025-03-03",
+          "escenario": "crash",
+          "retBTC": -4.2,
+          "ddBTC": -27.1,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2025-01-05",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 97,
+          "exitos": 54,
+          "winPct": 55.7,
+          "pnl": -38.25,
+          "media": -0.39,
+          "pctMed": -0.81,
+          "margenMed": 176,
+          "capMax": 2019,
+          "diasOp": 526,
+          "pnlDiaOp": -0.073,
+          "maxPar": 10,
+          "peor": -60.1,
+          "mejor": 47.58,
+          "fins": {
+            "salida-abajo": 13,
+            "horizonte": 73,
+            "salida-arriba": 10,
+            "sl": 1
+          },
+          "desde": "2025-01-05",
+          "hasta": "2025-04-05",
+          "escenario": "crash",
+          "retBTC": -15,
+          "ddBTC": -28.3,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2025-07-16",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 93,
+          "exitos": 55,
+          "winPct": 59.1,
+          "pnl": -13.05,
+          "media": -0.14,
+          "pctMed": -0.07,
+          "margenMed": 177,
+          "capMax": 2243,
+          "diasOp": 502,
+          "pnlDiaOp": -0.026,
+          "maxPar": 10,
+          "peor": -46.31,
+          "mejor": 35.32,
+          "fins": {
+            "salida-arriba": 11,
+            "horizonte": 69,
+            "salida-abajo": 12,
+            "sl": 1
+          },
+          "desde": "2025-07-16",
+          "hasta": "2025-10-14",
+          "escenario": "lateral",
+          "retBTC": -6.5,
+          "ddBTC": -13.3,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2025-12-27",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 85,
+          "exitos": 49,
+          "winPct": 57.6,
+          "pnl": -16.94,
+          "media": -0.2,
+          "pctMed": 0.07,
+          "margenMed": 171,
+          "capMax": 1782,
+          "diasOp": 473,
+          "pnlDiaOp": -0.036,
+          "maxPar": 10,
+          "peor": -55.39,
+          "mejor": 22.53,
+          "fins": {
+            "salida-arriba": 6,
+            "horizonte": 71,
+            "salida-abajo": 8
+          },
+          "desde": "2025-12-27",
+          "hasta": "2026-03-27",
+          "escenario": "crash",
+          "retBTC": -24.4,
+          "ddBTC": -35.6,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2026-01-03",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 95,
+          "exitos": 60,
+          "winPct": 63.2,
+          "pnl": 49.85,
+          "media": 0.52,
+          "pctMed": 0.47,
+          "margenMed": 157,
+          "capMax": 1688,
+          "diasOp": 547,
+          "pnlDiaOp": 0.091,
+          "maxPar": 10,
+          "peor": -39.66,
+          "mejor": 25.96,
+          "fins": {
+            "salida-arriba": 5,
+            "horizonte": 81,
+            "salida-abajo": 9
+          },
+          "desde": "2026-01-03",
+          "hasta": "2026-04-03",
+          "escenario": "crash",
+          "retBTC": -25.9,
+          "ddBTC": -35.6,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2026-04-02",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 99,
+          "exitos": 64,
+          "winPct": 64.6,
+          "pnl": 33.87,
+          "media": 0.34,
+          "pctMed": 0.35,
+          "margenMed": 159,
+          "capMax": 2200,
+          "diasOp": 569,
+          "pnlDiaOp": 0.06,
+          "maxPar": 10,
+          "peor": -19.05,
+          "mejor": 16.53,
+          "fins": {
+            "horizonte": 87,
+            "salida-arriba": 4,
+            "salida-abajo": 8
+          },
+          "desde": "2026-04-02",
+          "hasta": "2026-07-01",
+          "escenario": "crash",
+          "retBTC": -10.2,
+          "ddBTC": -29.4,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2026-04-07",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 103,
+          "exitos": 68,
+          "winPct": 66,
+          "pnl": -19.79,
+          "media": -0.19,
+          "pctMed": 0.08,
+          "margenMed": 148,
+          "capMax": 1679,
+          "diasOp": 590,
+          "pnlDiaOp": -0.034,
+          "maxPar": 10,
+          "peor": -35.12,
+          "mejor": 10.86,
+          "fins": {
+            "horizonte": 92,
+            "salida-arriba": 5,
+            "salida-abajo": 6
+          },
+          "desde": "2026-04-07",
+          "hasta": "2026-07-06",
+          "escenario": "crash",
+          "retBTC": -7.7,
+          "ddBTC": -29.4,
+          "fresca": true
+        }
+      ]
+    },
+    {
+      "desde": "2026-07-13",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 98,
+          "exitos": 58,
+          "winPct": 59.2,
+          "pnl": 0.03,
+          "media": 0,
+          "pctMed": 0.31,
+          "margenMed": 182,
+          "capMax": 2868,
+          "diasOp": 520,
+          "pnlDiaOp": 0,
+          "maxPar": 10,
+          "peor": -35.37,
+          "mejor": 26.56,
+          "fins": {
+            "salida-arriba": 16,
+            "horizonte": 71,
+            "salida-abajo": 11
+          },
+          "desde": "2026-07-13",
+          "hasta": "2026-10-11",
+          "escenario": "alcista",
+          "retBTC": 32.3,
+          "ddBTC": -7.7,
+          "fresca": false
+        }
+      ]
+    },
+    {
+      "desde": "2026-08-03",
+      "resultados": [
+        {
+          "horizonteDias": 7,
+          "cerradas": 99,
+          "exitos": 57,
+          "winPct": 57.6,
+          "pnl": 47.91,
+          "media": 0.48,
+          "pctMed": 0.33,
+          "margenMed": 190,
+          "capMax": 2868,
+          "diasOp": 533,
+          "pnlDiaOp": 0.09,
+          "maxPar": 10,
+          "peor": -35.37,
+          "mejor": 26.56,
+          "fins": {
+            "horizonte": 75,
+            "salida-arriba": 14,
+            "salida-abajo": 10
+          },
+          "desde": "2026-08-03",
+          "hasta": "2026-11-01",
+          "escenario": "alcista",
+          "retBTC": 22,
+          "ddBTC": -12.1,
+          "fresca": false
+        }
+      ]
+    }
+  ]
+}

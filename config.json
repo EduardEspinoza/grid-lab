@@ -14,5 +14,9 @@
   "sizing": "binance",
   "exitMode": "rango-2h",
   "minNotional": { "BTCUSDT": 50, "ETHUSDT": 20, "LTCUSDT": 20, "LINKUSDT": 20, "_default": 5, "_doc": "MIN_NOTIONAL oficial del exchange. El requisito real de Binance por NIVEL de grid = minNotional × 1.6 (factor calibrado con LTC: error <0.5% en 3 mediciones: 10 grids→176,3 · 12→207,35 · 20→335,7). Mínimo de inversión = minNotional × 1.6 × (N+1 niveles) / apalancamiento." },
-  "minFactor": 1.6
+  "minFactor": 1.6,
+  "posInicial": "si",
+  "posUmbral": 0.15,
+  "posInicial_doc": "Posición inicial al crear el grid: 'si' abre mercado junto al grid, 'no' arranca en base cero (solo grid), 'auto' decide por operación según el borde direccional (|probUp−50%| ≥ posUmbral). Veredicto del experimento (estado/experimento-inicial.json, 5 ventanas 2023-2026): 'si' gana en 4 de 5 ventanas y en agregado +811,05 vs +30,58 de 'no' — el grid en base cero pierde el rendimiento en tendencia. La regla 'auto' se probó (+626,34) y se descartó: el borde direccional no es estable entre regímenes (en 2023-07 la posición ayudaba en todos los niveles de borde, en 2025-03 casi lo contrario). 'no' solo tiene sentido si se prioriza acotar el peor caso por operación sobre el rendimiento total.",
+  "puertaTardia": { "_doc": "Evita abrir cuando el movimiento ya está maduro (el grid entraría sin recorrido por delante): ATR > atrRatioMax × su media 30d (espiga de volatilidad, negativa en las 2 ventanas probadas) o tendencia previa de más de trendDiasMax días (entradas de tendencia vieja: −43 USDT en 2026-09 y −97 USDT en 2025-03/06). El recorrido ya hecho NO bloquea: es señal inestable (en 2026-09 las entradas con >35% recorrido perdían −26,63 pero en 2025-03/06 las mismas ganaban +26,11). Umbrales y justificación en estado/experimento-tarde.json.", "atrRatioMax": 2, "trendDiasMax": 7 }
 }

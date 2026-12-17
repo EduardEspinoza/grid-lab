@@ -20,25 +20,44 @@ const nf = (v, d = 2) => new Intl.NumberFormat('es-ES', { minimumFractionDigits:
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function pctile(a, p) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); }
 function atr14(rows) { let s = 0, n = 0; for (let i = Math.max(1, rows.length - 14); i < rows.length; i++) { const tr = Math.max(rows[i].h - rows[i].l, Math.abs(rows[i].h - rows[i - 1].c), Math.abs(rows[i].l - rows[i - 1].c)); s += tr; n++; } return n ? s / n : 0; }
-function trendStat(past, days) { const n = Math.min(past.length, Math.round(24 * days)); if (n < 24) return { dir: 'flat', t: 0 };
+function trendStat(past, days) {
+  const n = Math.min(past.length, Math.round(24 * days)); if (n < 24) return { dir: 'flat', t: 0 };
   const seg = past.slice(past.length - n); const ys = seg.map(c => Math.log(c.c));
   const mx = ys.reduce((s, _, i) => s + i, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n;
   let sxy = 0, sxx = 0, sse = 0; for (let i = 0; i < n; i++) { sxy += (i - mx) * (ys[i] - my); sxx += (i - mx) ** 2; }
   const b = sxx > 0 ? sxy / sxx : 0; for (let i = 0; i < n; i++) { const r = ys[i] - (my + b * (i - mx)); sse += r * r; }
   const seB = sxx > 0 ? Math.sqrt((sse / Math.max(1, n - 2)) / sxx) : 0; const t = seB > 0 ? b / seB : 0;
-  return { dir: t >= 2 ? 'up' : (t <= -2 ? 'down' : 'flat'), t: +t.toFixed(2) }; }
-function estimateBeta(pairs) { const n = pairs.length; if (n < 24) return { beta: 0.5 };
+  return { dir: t >= 2 ? 'up' : (t <= -2 ? 'down' : 'flat'), t: +t.toFixed(2) };
+}
+function estimateBeta(pairs) {
+  const n = pairs.length; if (n < 24) return { beta: 0.5 };
   const xs = pairs.map(x => x[1]), ys = pairs.map(x => x[0]);
   const mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n;
   let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; }
-  return { beta: sxx > 0 ? sxy / sxx : 0.5 }; }
+  return { beta: sxx > 0 ? sxy / sxx : 0.5 };
+}
 function lbIdx(arr, t) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < t) lo = m + 1; else hi = m; } return lo; }
 function symSeed(sym) { let h = 0; for (let i = 0; i < sym.length; i++) h = (h * 31 + sym.charCodeAt(i)) | 0; return h >>> 0; }
 /* redondeo adaptativo: 1 decimal para precios ≥100, 2 para ≥1, 4 para ≥0,1, 6 por debajo */
 function sig(v) { const a = Math.abs(v); const d = a >= 100 ? 1 : (a >= 1 ? 2 : (a >= 0.1 ? 4 : 6)); return +v.toFixed(d); }
 
 /* ---------- API Binance ---------- */
-async function j(u) { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + u.slice(0, 90)); return r.json(); }
+async function j(u) {
+  let ultimo = null;
+  for (let intento = 1; intento <= 3; intento++) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + u.slice(0, 90));
+      const data = await r.json();
+      if (!Array.isArray(data)) throw new Error('respuesta no es un array: ' + u.slice(0, 90));
+      return data;
+    } catch (error) {
+      ultimo = error;
+      if (intento < 3) await new Promise(resolve => setTimeout(resolve, 1500 * intento));
+    }
+  }
+  throw ultimo;
+}
 async function fetchRange(sym, startMs, endMs) {
   let out = [], cur = startMs;
   while (cur <= endMs && out.length < 100000) {
@@ -83,15 +102,19 @@ function project(P0, pairs, p) {
     }
     pMinA.push(mn); pMaxA.push(mx); pEndA.push(x);
   }
-  const bands = band.map(col => { const s2 = [...col].sort((x, y) => x - y); const q = p2 => s2[Math.min(s2.length - 1, Math.round(p2 * (s2.length - 1)))];
-    return { p5: q(.05), p25: q(.25), p50: q(.5), p75: q(.75), p95: q(.95) }; });
+  const bands = band.map(col => {
+    const s2 = [...col].sort((x, y) => x - y); const q = p2 => s2[Math.min(s2.length - 1, Math.round(p2 * (s2.length - 1)))];
+    return { p5: q(.05), p25: q(.25), p50: q(.5), p75: q(.75), p95: q(.95) };
+  });
   const end = { p5: pctile(pEndA, .05), p25: pctile(pEndA, .25), p50: pctile(pEndA, .5), p75: pctile(pEndA, .75), p95: pctile(pEndA, .95) };
   const pMin = { p5: pctile(pMinA, .05), p10: pctile(pMinA, .1), p50: pctile(pMinA, .5) };
   const pMax = { p5: pctile(pMaxA, .05), p10: pctile(pMaxA, .1), p50: pctile(pMaxA, .5), p90: pctile(pMaxA, .9), p95: pctile(pMaxA, .95) };
   const probAbove = pEndA.filter(x => x > P0).length / pEndA.length;
-  function probRange(l2, h2) { let sR = 0, dn = 0, up = 0;
+  function probRange(l2, h2) {
+    let sR = 0, dn = 0, up = 0;
     for (let i = 0; i < pMinA.length; i++) { if (pMaxA[i] > h2) up++; else if (pMinA[i] < l2) dn++; else sR++; }
-    return { stays: sR / pMinA.length, down: dn / pMinA.length, up: up / pMinA.length }; }
+    return { stays: sR / pMinA.length, down: dn / pMinA.length, up: up / pMinA.length };
+  }
   return { P0, steps, S, bands, end, pMin, pMax, probAbove, probRange };
 }
 
@@ -107,8 +130,10 @@ function liqBounds(P0, lo, hi, N, L, sizing, M, fee, taker, mmr, mode) {
   let ls, avgS, fs;
   if (mode === 'short') { ls = q * N; avgS = (N - sells.length) * P0 / N + sumS / N; fs = (N - sells.length) * q * P0 * taker + q * sumS * fee; }
   else { ls = q * sells.length; avgS = sumS / Math.max(sells.length, 1); fs = q * sumS * fee; }
-  return { liqLong: lb > 0 ? (lb * avgB - M + fb) / (lb * (1 - mmr)) : -Infinity,
-           liqShort: ls > 0 ? (ls * avgS + M - fs) / (ls * (1 + mmr)) : Infinity };
+  return {
+    liqLong: lb > 0 ? (lb * avgB - M + fb) / (lb * (1 - mmr)) : -Infinity,
+    liqShort: ls > 0 ? (ls * avgS + M - fs) / (ls * (1 + mmr)) : Infinity
+  };
 }
 function recommend(proj, p) {
   const lo = proj.pMin.p10, hi = proj.pMax.p90;
@@ -144,7 +169,7 @@ function simulate(C, p) {
   const ord = lev.map(x => x < P0 ? 1 : -1);
   let ni = 0; for (let i = 1; i < lev.length; i++) if (Math.abs(lev[i] - P0) < Math.abs(lev[ni] - P0)) ni = i;
   ord[ni] = 0;
-  const base = p.mode === 'long' ? nAbove : (p.mode === 'short' ? -nBelow : 0);
+  const base = p.inicialPos === 'no' ? 0 : (p.mode === 'long' ? nAbove : (p.mode === 'short' ? -nBelow : 0));
   let gpos = 0, pos = base, cash = -base * q * P0, fees = Math.abs(base) * q * P0 * taker, fundingPaid = 0, minEq = M;
   let liq = -1, exIdx = -1, exUp = null, exPnl = null, slIdx = -1, slPnl = null, tpIdx = -1, tpPnl = null, exOut = 0;
   let fi = 0;
@@ -176,9 +201,11 @@ function simulate(C, p) {
   const pnlEnd = liq >= 0 ? -M : (slIdx >= 0 ? slPnl : (tpIdx >= 0 ? tpPnl : (p.closeOnExit && exIdx >= 0 ? exPnl : equity(lastC.c) - M)));
   const endReason = liq >= 0 ? 'liq' : (slIdx >= 0 ? 'sl' : (tpIdx >= 0 ? 'tp' : ((p.closeOnExit && exIdx >= 0) ? (exUp ? 'salida-arriba' : 'salida-abajo') : 'horizonte')));
   const horCompleto = C.length >= Math.round(p.horDias * 24 * 0.8);
-  return { pnlEnd: +pnlEnd.toFixed(2), minEq: +((minEq - M) / M * 100).toFixed(1), endReason, horCompleto,
+  return {
+    pnlEnd: +pnlEnd.toFixed(2), minEq: +((minEq - M) / M * 100).toFixed(1), endReason, horCompleto,
     cerrada: liq >= 0 || slIdx >= 0 || tpIdx >= 0 || (p.closeOnExit && exIdx >= 0) || (C.length >= Math.round(p.horDias * 24 * 0.8)),
-    exitT: C[endIdx].t, exitP: +C[endIdx].c.toFixed(4), funding: +fundingPaid.toFixed(2) };
+    exitT: C[endIdx].t, exitP: +C[endIdx].c.toFixed(4), funding: +fundingPaid.toFixed(2)
+  };
 }
 
 /* ---------- estado ---------- */
@@ -189,10 +216,25 @@ function leerEstado() {
   estado.abiertas = estado.abiertas || []; estado.cerradas = estado.cerradas || []; estado.curva = estado.curva || [];
   return estado;
 }
+function validarEstado(estado) {
+  for (const key of ['curva', 'abiertas', 'cerradas']) {
+    if (!Array.isArray(estado[key])) throw new Error('estado inválido: falta ' + key);
+  }
+  for (const op of [...estado.abiertas, ...estado.cerradas]) {
+    if (!op.sym || !Number.isFinite(op.P0) || !Number.isFinite(op.margen)) throw new Error('operación inválida en estado');
+  }
+  for (const p of estado.curva) {
+    if (!Number.isFinite(p.t) || !Number.isFinite(p.realizado) || !Number.isFinite(p.capital)) throw new Error('punto de curva inválido');
+  }
+}
 function guardarEstado(estado, cfg) {
   fs.mkdirSync(path.join(ROOT, 'estado'), { recursive: true });
   estado.actualizado = new Date().toISOString();
-  fs.writeFileSync(path.join(ROOT, 'estado', 'operaciones.json'), JSON.stringify(estado, null, 2));
+  validarEstado(estado);
+  const estadoPath = path.join(ROOT, 'estado', 'operaciones.json');
+  const tmpPath = estadoPath + '.tmp';
+  fs.writeFileSync(tmpPath, JSON.stringify(estado, null, 2));
+  fs.renameSync(tmpPath, estadoPath);
   const head = 'sym,apertura,cierre,dias,modo,margen_usdt,P0,rango_inf,rango_sup,grids,apalancamiento,sl_pct,fin,salida_precio,pnl_usdt,pnl_pct,funding_usdt,peor_patrimonio_pct,p_stays,prob_up,beta,regimen,resultado';
   const csv = [head].concat(estado.cerradas.map(c => [c.sym, new Date(c.tApertura).toISOString(), new Date(c.tCierre).toISOString(), c.dias, c.mode || 'long', c.margen ?? '', c.P0, c.lo, c.hi, c.N, c.lev, c.sl, c.fin, c.exitP, c.pnl, c.pnlPct, c.funding ?? '', c.minEq, c.staysP ?? '', c.probUp ?? '', c.beta ?? '', c.regime ?? '', c.pnl > 0 ? 'exito' : 'fracaso'].join(','))).join('\n');
   fs.writeFileSync(path.join(ROOT, 'estado', 'cerradas.csv'), csv);
@@ -224,7 +266,7 @@ function procesarDia(estado, view, base, cfg, log) {
     if (C.length < 24) { aunAbiertas.push(op); continue; }
     const f0 = lbIdx(v.F.map(f => f.t), op.tApertura);
     const exMode = cfg.exitMode || 'rango';
-    const res = simulate(C, { lo: op.lo, hi: op.hi, N: op.N, mode: op.mode || 'long', leverage: op.lev, margin: op.margen || 200, sizing: cfg.sizing || 'binance', closeOnExit: exMode !== 'solo-horizonte', exitConfirm: exMode === 'rango-2h' ? 2 : (exMode === 'rango-4h' ? 4 : 1), maker: cfg.comisionMaker / 100, taker: cfg.comisionTaker / 100, mmr: cfg.mmr / 100, itv: '1h', horDias: op.horizonteDias || cfg.horizonteDias, fund: v.F.slice(f0, v.F.length), sl: op.sl / 100, tp: 0 });
+    const res = simulate(C, { lo: op.lo, hi: op.hi, N: op.N, mode: op.mode || 'long', leverage: op.lev, margin: op.margen || 200, sizing: cfg.sizing || 'binance', closeOnExit: exMode !== 'solo-horizonte', exitConfirm: exMode === 'rango-2h' ? 2 : (exMode === 'rango-4h' ? 4 : 1), maker: cfg.comisionMaker / 100, taker: cfg.comisionTaker / 100, mmr: cfg.mmr / 100, itv: '1h', horDias: op.horizonteDias || cfg.horizonteDias, fund: v.F.slice(f0, v.F.length), sl: op.sl / 100, tp: 0, inicialPos: op.conPos === false ? 'no' : 'si' });
     if (res.error) { aunAbiertas.push(op); continue; }
     if (!res.cerrada) { op.pnlActual = res.pnlEnd; op.minEqActual = res.minEq; op.diasActual = +((C[C.length - 1].t + 3600000 - op.tApertura) / DAY).toFixed(1); aunAbiertas.push(op); continue; }
     const pnl = res.pnlEnd, mgOp = op.margen || 200;
@@ -252,22 +294,53 @@ function procesarDia(estado, view, base, cfg, log) {
     if (pw.length < 200) continue;
     const bt = estimateBeta(pw);
     const reg = trendStat(past, 7);
+    // edad del movimiento al entrar: expansión de volatilidad, recorrido ya hecho,
+    // posición del precio en su rango y días que lleva la tendencia en marcha
+    const minPast = Math.min(...past.map(c => c.l)), maxPast = Math.max(...past.map(c => c.h));
+    const atrRatio = atrMedia > 0 ? atrN / atrMedia : 0;
+    const runUp = (P0 / minPast - 1) * 100, runDown = (1 - P0 / maxPast) * 100;
+    const rangoPos = maxPast > minPast ? (P0 - minPast) / (maxPast - minPast) * 100 : 50;
+    let trendDias = 0;
+    for (let d = 1; d <= 30; d++) {
+      const seg = past.slice(0, past.length - d * 24);
+      if (seg.length < 24 * 7) break;
+      if (reg.dir !== 'flat' && trendStat(seg, 7).dir === reg.dir) trendDias = d; else break;
+    }
+    const tarde = { atrRatio: +atrRatio.toFixed(2), runUp: +runUp.toFixed(1), runDown: +runDown.toFixed(1), rangoPos: +rangoPos.toFixed(0), trendDias };
     // notional mínimo de Binance por intervalo de grid → margen mínimo viable para la config calculada
     const mn = (cfg.minNotional && (cfg.minNotional[sym] ?? cfg.minNotional._default)) || 5;
     const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: (symSeed(sym) ^ ((base / DAY) | 0)) >>> 0, volDays: 7, volScale: true });
     const rec = recommend(proj, { margin: 200, levCap: cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn, minFactor: cfg.minFactor });
     if (rec.probs.stays < 0.55) { say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
-    cands.push({ sym, rec, P0, bt, reg, margen: rec.margen, mn });
+    // puerta de entrada tardía: el movimiento ya está maduro, el grid entra donde no le queda recorrido
+    const PT = cfg.puertaTardia || null;
+    if (PT) {
+      const dirLate = rec.mode === 'short' ? tarde.runDown : (rec.mode === 'long' ? tarde.runUp : Math.max(tarde.runUp, tarde.runDown));
+      const posAdj = rec.mode === 'long' ? tarde.rangoPos : Math.max(tarde.rangoPos, 100 - tarde.rangoPos);
+      const motivos = [];
+      if (PT.atrRatioMax && atrRatio > PT.atrRatioMax) motivos.push(`ATR ${nf(atrRatio, 2)}x su media 30d (> ${PT.atrRatioMax}x) — espiga, no expansión`);
+      if (PT.avanceMaxPct && dirLate > PT.avanceMaxPct) motivos.push(`el precio ya recorrió ${nf(dirLate, 0)}% del movimiento (máx ${PT.avanceMaxPct}%)`);
+      if (PT.rangoPosMax && posAdj > PT.rangoPosMax) motivos.push(`precio pegado al extremo favorable del rango (${nf(posAdj, 0)}%, máx ${PT.rangoPosMax}%)`);
+      if (PT.trendDiasMax && trendDias > PT.trendDiasMax) motivos.push(`tendencia previa de ${trendDias} días (máx ${PT.trendDiasMax}) — cerca del giro`);
+      if (motivos.length) { say(`  · ${sym}: entrada tardía, no abre → ${motivos.join('; ')}`); estado.bloqueadasTardia = (estado.bloqueadasTardia || 0) + 1; continue; }
+    }
+    cands.push({ sym, rec, P0, bt, reg, margen: rec.margen, mn, tarde });
   }
   // cupo paralelo: abrir las de mayor confianza hasta el tope
   cands.sort((a, b) => b.rec.conf - a.rec.conf);
   const cupo = Math.max(0, (cfg.maxParalelas || 10) - aunAbiertas.length);
   for (const c of cands.slice(0, cupo)) {
     const rec = c.rec;
-    const op = { sym: c.sym, mode: rec.mode, margen: c.margen, mn: c.mn, tApertura: base, P0: +c.P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: rec.N, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
-      tFin: base + cfg.horizonteDias * DAY, staysP: +(rec.probs.stays * 100).toFixed(0), probUp: +(rec.probUp * 100).toFixed(0), beta: +c.bt.beta.toFixed(2), regime: c.reg.dir, conf: rec.conf };
+    // posición inicial al crear el grid: 'si' abre mercado junto al grid, 'no' arranca en base
+    // cero (solo grid), 'auto' abre solo si el borde direccional (|probUp−0.5|) supera posUmbral
+    const borde = Math.abs(rec.probUp - 0.5);
+    const conPos = cfg.posInicial === 'no' ? false : (cfg.posInicial === 'auto' ? borde >= (cfg.posUmbral || 0.1) : true);
+    const op = {
+      sym: c.sym, mode: rec.mode, margen: c.margen, mn: c.mn, tApertura: base, P0: +c.P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: rec.N, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
+      tFin: base + cfg.horizonteDias * DAY, staysP: +(rec.probs.stays * 100).toFixed(0), probUp: +(rec.probUp * 100).toFixed(0), beta: +c.bt.beta.toFixed(2), regime: c.reg.dir, conf: rec.conf, tarde: c.tarde, conPos, borde: +(borde * 100).toFixed(0)
+    };
     aunAbiertas.push(op);
-    say(`  🟢 abierta ${c.sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${rec.N} grids, margen mínimo ${nf(c.margen, 0)} USDT, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%`);
+    say(`  🟢 abierta ${c.sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${rec.N} grids, margen mínimo ${nf(c.margen, 0)} USDT, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%, ${conPos ? 'con posición inicial' : 'solo grid'}`);
   }
   for (const c of cands.slice(cupo)) say(`  · ${c.sym}: pasa la puerta pero cupo paralelo lleno (${cfg.maxParalelas}) — no abre`);
   estado.abiertas = aunAbiertas;
@@ -284,6 +357,8 @@ async function main() {
   const argBackfill = process.argv.find(a => a.startsWith('--backfill'));
   const backfillFrom = argBackfill ? argBackfill.split('=')[1] : null;
 
+  if (process.argv.some(a => a.startsWith('--validar-decada'))) { await validarDecada(cfg); return; }
+
   if (!backfillFrom) {
     /* ===== pasada diaria (hoy) ===== */
     const estado = leerEstado();
@@ -293,7 +368,7 @@ async function main() {
     const datos = {};
     for (const sym of syms) {
       console.log(`  descargando ${sym}…`);
-      datos[sym] = { H: await fetchRange(sym, Math.max(0, tMin), base), F: await fetchFunding(sym, Math.max(0, tMin), base).catch(() => []) };
+      datos[sym] = { H: await fetchRange(sym, Math.max(0, tMin), base), F: await fetchFunding(sym, Math.max(0, tMin), base) };
     }
     procesarDia(estado, datos, base, cfg, console.log);
     guardarEstado(estado, cfg);
@@ -310,7 +385,7 @@ async function main() {
   const datos = {};
   for (const sym of syms) {
     console.log(`descargando ${sym} (${new Date(from).toISOString().slice(0, 10)} → hoy)…`);
-    datos[sym] = { H: await fetchRange(sym, Math.max(0, from), hoy), F: await fetchFunding(sym, Math.max(0, from), hoy).catch(() => []) };
+    datos[sym] = { H: await fetchRange(sym, Math.max(0, from), hoy), F: await fetchFunding(sym, Math.max(0, from), hoy) };
     console.log(`  ${datos[sym].H.length} velas, ${datos[sym].F.length} fundings`);
   }
   const argHor = process.argv.find(a => a.startsWith('--horizontes'));
@@ -406,7 +481,7 @@ async function main() {
       const datos = {};
       for (const sym of syms) {
         console.log(`  descargando ${sym}…`);
-        datos[sym] = { H: await fetchRange(sym, Math.max(0, from), winEnd), F: await fetchFunding(sym, Math.max(0, from), winEnd).catch(() => []) };
+        datos[sym] = { H: await fetchRange(sym, Math.max(0, from), winEnd), F: await fetchFunding(sym, Math.max(0, from), winEnd) };
       }
       const cfgW = { ...cfg };
       const est = replay(cfgW, datos, syms, t0, winEnd, () => { });
@@ -426,11 +501,146 @@ async function main() {
     console.log('guardado en estado/experimento-anios.json (el diario real no se toca)');
     return;
   }
+  const argTarde = process.argv.find(a => a.startsWith('--tarde'));
+  if (argTarde) {
+    /* experimento: entradas tardías — ¿se abre el grid cuando el movimiento ya está maduro
+       y por eso va a salir mal? Pasada 1: recorrido completo SIN puerta, con desglose de los
+       resultados por edad del movimiento al abrir. Pasada 2 (si config.json trae
+       "puertaTardia"): mismo recorrido CON la puerta y comparativa directa.
+       Uso: node analizar.js --backfill=2026-09-01 --tarde[=2025-06-20] (fecha fin opcional). */
+    const finArg = argTarde.includes('=') ? Date.parse(argTarde.split('=')[1].trim() + 'T13:00:00Z') : hoy;
+    if (!Number.isFinite(finArg)) throw new Error('fecha inválida en --tarde: ' + argTarde);
+    const cfgSin = { ...cfg }; delete cfgSin.puertaTardia;
+    console.log('\n■■■ PASADA 1 · sin puerta de entradas tardías ■■■');
+    const est0 = replay(cfgSin, datos, syms, t0, finArg, () => { });
+    const m0 = metrics(est0, cfgSin);
+    console.log(`sin puerta: ${m0.cerradas} cerradas, ${m0.winPct}% éxitos, PnL ${m0.pnl > 0 ? '+' : ''}${nf(m0.pnl, 2)}, media ${nf(m0.media, 2)}/op, peor ${nf(m0.peor, 1)}`);
+    desgloseTarde(est0.cerradas, console.log);
+    if (!cfg.puertaTardia) { console.log('\nconfig.json no trae "puertaTardia": solo desglose. Usa la tabla para fijar umbrales.'); return; }
+    console.log('\n■■■ PASADA 2 · con puerta de entradas tardías ■■■');
+    const est1 = replay(cfg, datos, syms, t0, finArg, () => { });
+    const m1 = metrics(est1, cfg);
+    console.log(`con puerta: ${m1.cerradas} cerradas (−${m0.cerradas - m1.cerradas} entradas evitadas), ${m1.winPct}% éxitos, PnL ${m1.pnl > 0 ? '+' : ''}${nf(m1.pnl, 2)}, media ${nf(m1.media, 2)}/op, peor ${nf(m1.peor, 1)}`);
+    console.log('\n=== comparativa sin → con puerta ===');
+    console.log(`PnL ${m0.pnl > 0 ? '+' : ''}${nf(m0.pnl, 2)} → ${m1.pnl > 0 ? '+' : ''}${nf(m1.pnl, 2)} | éxitos ${m0.winPct}% → ${m1.winPct}% | media/op ${nf(m0.media, 2)} → ${nf(m1.media, 2)} | peor op ${nf(m0.peor, 1)} → ${nf(m1.peor, 1)}`);
+    guardarExperimento('experimento-tarde.json', { generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: 'mínimo viable por operación', horizonteDias: cfg.horizonteDias, activos: cfg.activos, resultados: [{ puerta: 'sin', ...m0 }, { puerta: 'con', bloqueadas: est1.bloqueadasTardia || 0, ...m1 }] });
+    console.log('guardado en estado/experimento-tarde.json (el diario real no se toca)');
+    return;
+  }
+  const argIni = process.argv.find(a => a.startsWith('--inicial'));
+  if (argIni) {
+    /* experimento: posición inicial al crear el grid — ¿abrir mercado junto al grid o arrancar
+       en base cero? Pasada 1 y 2 repiten el mismo recorrido con y sin posición inicial y
+       emparejan las operaciones para ver cuándo conviene una u otra según el resto de valores.
+       Pasada 3 (si config.json trae posInicial: 'auto'): valida la regla automática.
+       Uso: node analizar.js --backfill=2026-09-01 --inicial[=2025-06-20] (fecha fin opcional). */
+    const finArg = argIni.includes('=') ? Date.parse(argIni.split('=')[1].trim() + 'T13:00:00Z') : hoy;
+    if (!Number.isFinite(finArg)) throw new Error('fecha inválida en --inicial: ' + argIni);
+    const cfgSi = { ...cfg, posInicial: 'si' }, cfgNo = { ...cfg, posInicial: 'no' };
+    console.log('\n■■■ PASADA 1 · con posición inicial (abrir mercado al crear) ■■■');
+    const estSi = replay(cfgSi, datos, syms, t0, finArg, () => { });
+    const mSi = metrics(estSi, cfgSi);
+    console.log(`con posición: ${mSi.cerradas} cerradas, ${mSi.winPct}% éxitos, PnL ${mSi.pnl > 0 ? '+' : ''}${nf(mSi.pnl, 2)}, media ${nf(mSi.media, 2)}/op, peor ${nf(mSi.peor, 1)}`);
+    console.log('\n■■■ PASADA 2 · sin posición inicial (solo grid, base cero) ■■■');
+    const estNo = replay(cfgNo, datos, syms, t0, finArg, () => { });
+    const mNo = metrics(estNo, cfgNo);
+    console.log(`solo grid:    ${mNo.cerradas} cerradas, ${mNo.winPct}% éxitos, PnL ${mNo.pnl > 0 ? '+' : ''}${nf(mNo.pnl, 2)}, media ${nf(mNo.media, 2)}/op, peor ${nf(mNo.peor, 1)}`);
+    const res = [{ pos: 'con posición inicial', ...mSi }, { pos: 'solo grid', ...mNo }];
+    const emparejadas = desgloseInicial(estSi.cerradas, estNo.cerradas, console.log);
+    if (cfg.posInicial === 'auto') {
+      console.log('\n■■■ PASADA 3 · regla automática (posInicial: auto, umbral ' + (cfg.posUmbral || 0.1) + ') ■■■');
+      const estAuto = replay(cfg, datos, syms, t0, finArg, () => { });
+      const mAuto = metrics(estAuto, cfg);
+      console.log(`auto:         ${mAuto.cerradas} cerradas, ${mAuto.winPct}% éxitos, PnL ${mAuto.pnl > 0 ? '+' : ''}${nf(mAuto.pnl, 2)}, media ${nf(mAuto.media, 2)}/op, peor ${nf(mAuto.peor, 1)}`);
+      res.push({ pos: 'auto', ...mAuto });
+    }
+    guardarExperimento('experimento-inicial.json', { generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: 'mínimo viable por operación', horizonteDias: cfg.horizonteDias, activos: cfg.activos, resultados: res });
+    console.log('guardado en estado/experimento-inicial.json (el diario real no se toca)');
+    return;
+  }
   const estado = replay(cfg, datos, syms, t0, hoy, console.log);
   guardarEstado(estado, cfg);
   const realized = estado.cerradas.reduce((s, c) => s + c.pnl, 0);
   console.log(`\nbackfill completo: ${estado.cerradas.length} cerradas, ${estado.abiertas.length} abiertas, PnL realizado ${realized > 0 ? '+' : ''}${nf(realized, 2)} USDT`);
 }
+async function validarDecada(cfg) {
+  const argDec = process.argv.find(a => a.startsWith('--validar-decada'));
+  if (argDec) {
+    /* validación por década: ventanas aleatorias de 90 días sobre TODO el histórico
+       disponible de los perps (2019-09 → hoy; antes no hay futuros USDT en Binance),
+       con el perfil congelado. Cada ventana se clasifica por escenario de mercado
+       (crash / oso / alcista / lateral) y se marca fresca si su periodo nunca se usó
+       en el ajuste de parámetros. Uso: node analizar.js --validar-decada=10:BLOQUE
+       (BLOQUE = entero que cambia la semilla para cubrir ventanas nuevas sin repetir).
+       Guardado incremental: cada ventana se añade a estado/experimento-decada.json. */
+    const syms = [...new Set([...cfg.activos, 'BTCUSDT'])];
+    let hoy = Date.now(); hoy -= hoy % 3600000;
+    const partes = argDec.split('=')[1].split(':').map(x => +x.trim());
+    const K = partes[0] > 0 ? partes[0] : 10;
+    const bloque = partes[1] || 0;
+    const diasWin = 90;
+    const rnd = mulberry32((20261217 + bloque * 7919) >>> 0);
+    const tInicio = Date.UTC(2019, 8, 8); // primer perp USDT de Binance (BTCUSDT)
+    const from = tInicio - (cfg.lookbackDias + 2) * DAY;
+    const cachePath = path.join(ROOT, 'tools', 'cache-decada.json');
+    let datos = null, cacheTs = 0;
+    try { const c = JSON.parse(fs.readFileSync(cachePath, 'utf8')); if (c && c.activos && c.ts > Date.now() - 36 * 3600e3 && syms.every(s => c.activos[s] && c.activos[s].H.length)) { datos = c.activos; cacheTs = c.ts; } } catch (e) { }
+    if (datos) console.log(`caché de velas de la década cargada (${new Date(cacheTs).toISOString().slice(0, 16)})`);
+    else {
+      console.log(`descargando el histórico completo ${new Date(from).toISOString().slice(0, 7)} → hoy de ${syms.length} activos (una sola vez, luego queda en caché local)…`);
+      datos = {};
+      for (const sym of syms) {
+        console.log(`  ${sym}…`);
+        datos[sym] = { H: await fetchRange(sym, from, hoy).catch(e => { console.log('    ' + e.message); return []; }), F: await fetchFunding(sym, from, hoy).catch(() => []) };
+        console.log(`    ${datos[sym].H.length} velas, ${datos[sym].F.length} fundings`);
+      }
+      try { fs.mkdirSync(path.join(ROOT, 'tools'), { recursive: true }); fs.writeFileSync(cachePath, JSON.stringify({ ts: Date.now(), activos: datos })); console.log('caché de velas guardada en tools/cache-decada.json (local, no subir al repo)'); } catch (e) { console.log('  (caché no guardada: ' + e.message + ')'); }
+    }
+    const conDatos = syms.filter(s => datos[s].H.length);
+    const tPrimerDato = Math.min(...conDatos.map(s => datos[s].H[0].t));
+    const tMinStart = Math.max(tInicio, tPrimerDato + cfg.lookbackDias * DAY);
+    const spanEnd = hoy - diasWin * DAY;
+    const spanLen = spanEnd - tMinStart;
+    console.log(`primer dato disponible: ${new Date(tPrimerDato).toISOString().slice(0, 10)} · ventanas aleatorias desde ${new Date(tMinStart).toISOString().slice(0, 10)} (antes de los futuros USDT no hay nada que validar)`);
+    /* periodos ya usados en el ajuste de parámetros (horizontes, salidas, apalancamiento,
+       tarde, inicial, años): una ventana es FRESCA si no solapa con ninguno */
+    const usadas = ['2022-03-21', '2022-04-28', '2023-03-16', '2023-07-29', '2024-04-05', '2024-11-08', '2025-03-22', '2025-11-04', '2025-12-01', '2025-12-04', '2026-01-04', '2026-09-06', '2026-09-01'].map(s => Date.parse(s + 'T13:00:00Z'));
+    const esFresca = t0 => !usadas.some(u => Math.abs(t0 - u) < diasWin * DAY);
+    const resultados = [];
+    for (let k = 0; k < K; k++) {
+      const t0 = tMinStart + Math.floor(rnd() * spanLen);
+      const winEnd = t0 + diasWin * DAY;
+      const esc = clasificaEscenario(datos['BTCUSDT'].H, t0, winEnd);
+      const fresca = esFresca(t0);
+      console.log(`■■■ ventana ${k + 1}/${K} desde ${new Date(t0).toISOString().slice(0, 10)} · ${esc.escenario} (BTC ${nf(esc.retBTC, 0)}%, DD máx ${nf(esc.ddBTC * 100, 0)}%) · ${fresca ? 'FRESCA' : 'periodo ya usado en el ajuste'} ■■■`);
+      const cfgW = { ...cfg };
+      const est = replay(cfgW, datos, syms, t0, winEnd, () => { });
+      const m = metrics(est, cfgW);
+      m.desde = new Date(t0).toISOString().slice(0, 10);
+      m.hasta = new Date(winEnd).toISOString().slice(0, 10);
+      m.escenario = esc.escenario;
+      m.retBTC = +(esc.retBTC).toFixed(1);
+      m.ddBTC = +(esc.ddBTC * 100).toFixed(1);
+      m.fresca = fresca;
+      resultados.push(m);
+      console.log(`  → ${m.cerradas} cerradas, ${m.winPct}% éxitos, PnL ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)}, peor op ${nf(m.peor, 1)}, liq ${(m.fins && m.fins.liq) || 0}`);
+      guardarExperimento('experimento-decada.json', { generado: new Date().toISOString(), margen: 'mínimo viable por operación', horizonteDias: cfg.horizonteDias, activos: cfg.activos, desde: m.desde, resultados: [m] });
+    }
+    const fila = g => `${String(g.length).padStart(3)} ventanas | ${nf(g.reduce((s, m) => s + m.pnl, 0), 2).padStart(9)} USDT | ${nf(g.reduce((s, m) => s + m.pnl, 0) / g.length, 2)} media/ventana | ${nf(g.reduce((s, m) => s + m.cerradas, 0), 0)} ops | ${nf(g.reduce((s, m) => s + m.exitos, 0) / Math.max(1, g.reduce((s, m) => s + m.cerradas, 0)) * 100, 0)}% éxitos | peor op ${nf(Math.min(...g.map(m => m.peor)), 1)}`;
+    const orden = ['alcista', 'lateral', 'oso', 'crash', 'sin datos'];
+    console.log('\n=== por escenario de mercado ===');
+    for (const e2 of orden) { const g = resultados.filter(m => m.escenario === e2); if (g.length) console.log(`${e2.padEnd(9)} ${fila(g)}`); }
+    console.log('\n=== fresca (valida de verdad) vs reutilizada ===');
+    for (const clave of [true, false]) { const g = resultados.filter(m => m.fresca === clave); if (g.length) console.log(`${(clave ? 'fresca' : 'reutilizada').padEnd(11)} ${fila(g)}`); }
+    const tot = resultados.reduce((s, m) => s + m.pnl, 0), totOp = resultados.reduce((s, m) => s + m.cerradas, 0), totWin = resultados.reduce((s, m) => s + m.exitos, 0);
+    const positivas = resultados.filter(m => m.pnl > 0).length;
+    console.log(`\n=== RESUMEN ${resultados.length} ventanas de ${diasWin} días (bloque ${bloque}) ===`);
+    console.log(`PnL total ${tot > 0 ? '+' : ''}${nf(tot, 2)} USDT · ${totOp} operaciones · ${nf(totOp ? totWin / totOp * 100 : 0, 0)}% éxitos · ${positivas}/${resultados.length} ventanas en positivo · media por ventana ${nf(tot / Math.max(1, resultados.length), 2)}`);
+    console.log('guardado incremental en estado/experimento-decada.json (el diario real no se toca)');
+    return;
+  }
+}
+
 /* replay limpio del periodo [t0, hoy] con el cfg dado (estado nuevo) */
 function replay(cfg, datos, syms, t0, hoy, log) {
   const estado = { version: 1, actualizado: null, curva: [], abiertas: [], cerradas: [] };
@@ -459,10 +669,76 @@ function metrics(est, cfg) {
   const capMax = Math.max(0, ...est.curva.map(p => p.capital || 0));
   const margenMed = C.length ? C.reduce((s, c) => s + (c.margen || cfg.margen || 200), 0) / C.length : 0;
   const pctMed = C.length ? C.reduce((s, c) => s + (c.pnlPct || 0), 0) / C.length : 0;
-  return { horizonteDias: cfg.horizonteDias, cerradas: C.length, exitos: wins, winPct: C.length ? +(wins / C.length * 100).toFixed(1) : 0,
+  return {
+    horizonteDias: cfg.horizonteDias, cerradas: C.length, exitos: wins, winPct: C.length ? +(wins / C.length * 100).toFixed(1) : 0,
     pnl: +pnl.toFixed(2), media: C.length ? +(pnl / C.length).toFixed(2) : 0, pctMed: +pctMed.toFixed(2), margenMed: +margenMed.toFixed(0), capMax,
     diasOp: +dias.toFixed(0), pnlDiaOp: dias ? +(pnl / dias).toFixed(3) : 0, maxPar,
     peor: C.length ? Math.min(...C.map(c => c.pnl)) : 0, mejor: C.length ? Math.max(...C.map(c => c.pnl)) : 0,
-    fins: C.reduce((m, c) => { m[c.fin] = (m[c.fin] || 0) + 1; return m; }, {}) };
+    fins: C.reduce((m, c) => { m[c.fin] = (m[c.fin] || 0) + 1; return m; }, {})
+  };
 }
-main().then(() => { console.log('✔ completado'); process.exit(0); }).catch(e => { console.error('ERROR:', e.message, '\n', (e.stack || '').split('\n').slice(1, 4).join('\n')); process.exit(1); });
+/* clasifica una ventana por escenario de mercado según BTC (cierre → cierre y caída máxima) */
+function clasificaEscenario(H, t0, t1) {
+  const C = H.filter(c => c.t >= t0 && c.t <= t1);
+  if (C.length < 30 * 24 * 0.8) return { escenario: 'sin datos', retBTC: 0, ddBTC: 0 };
+  const ret = (C[C.length - 1].c / C[0].c - 1) * 100;
+  let pico = C[0].c, dd = 0;
+  for (const c of C) { if (c.c > pico) pico = c.c; const d2 = c.c / pico - 1; if (d2 < dd) dd = d2; }
+  const escenario = dd <= -0.20 ? 'crash' : (ret <= -15 ? 'oso' : (ret >= 15 ? 'alcista' : 'lateral'));
+  return { escenario, retBTC: ret, ddBTC: dd };
+}
+/* desglose de cerradas por edad del movimiento al entrar (experimento --tarde) */
+function desgloseTarde(C, log) {
+  if (!C.length) { log('  sin operaciones cerradas'); return; }
+  const dims = [
+    { id: 'expansión ATR al entrar (x media 30d)', v: t => t.atrRatio, cortes: [1, 1.25, 1.5, 2] },
+    { id: 'recorrido ya hecho en la dirección de la operación (%)', v: (t, c) => c.mode === 'short' ? t.runDown : (c.mode === 'long' ? t.runUp : Math.max(t.runUp, t.runDown)), cortes: [5, 10, 20, 35] },
+    { id: 'posición del precio en su rango 45d, en la dirección de la operación (%)', v: (t, c) => c.mode === 'short' ? 100 - t.rangoPos : (c.mode === 'long' ? t.rangoPos : Math.max(t.rangoPos, 100 - t.rangoPos)), cortes: [10, 25, 75, 90] },
+    { id: 'días que lleva la tendencia en marcha', v: t => t.trendDias, cortes: [3, 7, 14, 30] },
+  ];
+  for (const d of dims) {
+    log(`\n== ${d.id} ==`);
+    log('  rango      | ops  | éxitos | PnL | media/op | peor');
+    const edges = [-Infinity, ...d.cortes, Infinity];
+    for (let i = 0; i < edges.length - 1; i++) {
+      const sel = C.filter(c => c.tarde && d.v(c.tarde, c) > edges[i] && d.v(c.tarde, c) <= edges[i + 1]);
+      if (!sel.length) continue;
+      const pnl = sel.reduce((s, x) => s + x.pnl, 0), wins = sel.filter(x => x.pnl > 0).length;
+      const rango = i === 0 ? `≤ ${d.cortes[0]}` : (i === edges.length - 2 ? `> ${edges[i]}` : `${edges[i]}–${edges[i + 1]}`);
+      log(`  ${String(rango).padEnd(10)} | ${String(sel.length).padStart(4)} | ${String(+(wins / sel.length * 100).toFixed(0)).padStart(3)}% | ${(pnl > 0 ? '+' : '') + pnl.toFixed(2).padStart(8)} | ${(pnl / sel.length > 0 ? '+' : '') + (pnl / sel.length).toFixed(2).padStart(7)} | ${Math.min(...sel.map(x => x.pnl)).toFixed(1)}`);
+    }
+  }
+}
+/* desglose de cuándo conviene posición inicial: empareja las operaciones abiertas en el
+   mismo día y activo en los dos recorridos y compara su PnL (Δ = con − sin posición) */
+function desgloseInicial(A, B, log) {
+  const map = new Map(B.map(o => [o.sym + '|' + o.tApertura, o]));
+  const pares = A.filter(a => map.has(a.sym + '|' + a.tApertura)).map(a => { const b = map.get(a.sym + '|' + a.tApertura); return { mode: a.mode, regime: a.regime, borde: a.borde ?? Math.abs((a.probUp ?? 50) - 50), tarde: a.tarde, pnlSi: a.pnl, pnlNo: b.pnl, d: a.pnl - b.pnl }; });
+  log(`\n${pares.length} operaciones emparejadas de ${A.length}: PnL con posición ${pares.reduce((s, p) => s + p.pnlSi, 0).toFixed(2)} vs solo grid ${pares.reduce((s, p) => s + p.pnlNo, 0).toFixed(2)} (Δ ${(pares.reduce((s, p) => s + p.d, 0) > 0 ? '+' : '') + pares.reduce((s, p) => s + p.d, 0).toFixed(2)})`);
+  const dims = [
+    { id: 'modo', v: p => p.mode, cortes: null },
+    { id: 'régimen previo (7d)', v: p => p.regime, cortes: null },
+    { id: 'borde direccional |probUp−50| (puntos)', v: p => p.borde, cortes: [5, 10, 15, 25] },
+    { id: 'días que lleva la tendencia en marcha', v: p => p.tarde ? p.tarde.trendDias : 0, cortes: [3, 7, 14, 30] },
+  ];
+  for (const d of dims) {
+    log(`\n== Δ posición − grid por ${d.id} ==`);
+    log('  rango      | parejas | PnL con | PnL sin | Δ | conviene');
+    let grupos;
+    if (d.cortes) {
+      const edges = [-Infinity, ...d.cortes, Infinity];
+      grupos = edges.slice(0, -1).map((e, i) => ({ k: i === 0 ? `≤ ${d.cortes[0]}` : (i === edges.length - 2 ? `> ${edges[i]}` : `${edges[i]}–${edges[i + 1]}`), sel: pares.filter(p => d.v(p) > e && d.v(p) <= edges[i + 1]) }));
+    } else grupos = [...new Set(pares.map(d.v))].map(k => ({ k: String(k), sel: pares.filter(p => d.v(p) === k) }));
+    for (const g of grupos) {
+      if (!g.sel.length) continue;
+      const sSi = g.sel.reduce((s, p) => s + p.pnlSi, 0), sNo = g.sel.reduce((s, p) => s + p.pnlNo, 0), dPnl = sSi - sNo;
+      log(`  ${String(g.k).padEnd(10)} | ${String(g.sel.length).padStart(7)} | ${(sSi > 0 ? '+' : '') + sSi.toFixed(2).padStart(7)} | ${(sNo > 0 ? '+' : '') + sNo.toFixed(2).padStart(7)} | ${(dPnl > 0 ? '+' : '') + dPnl.toFixed(2).padStart(7)} | ${dPnl > 0 ? 'posición' : 'grid'}`);
+    }
+  }
+  return pares.length;
+}
+if (require.main === module) {
+  main().then(() => { console.log('✔ completado'); process.exit(0); }).catch(e => { console.error('ERROR:', e.message, '\n', (e.stack || '').split('\n').slice(1, 4).join('\n')); process.exit(1); });
+}
+
+module.exports = { atr14, trendStat, estimateBeta, project, liqBounds, recommend, simulate, replay, metrics, validarEstado, guardarEstado };
