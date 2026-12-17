@@ -41,12 +41,27 @@ async function opRun() {
     const pw = pre.pairs.slice(p0, pre.pairs.length);
     const bt = estimateBeta(pw);
     const proj = project(P0, pw, { beta: bt.beta, days: 7, paths: 800, seed: 20261213, volDays: 7, volScale: true });
-    // tamaño: margen mínimo viable = N grids × notional mínimo del par / apalancamiento (+2%)
-    const lev = (diarioCfg && diarioCfg.apalancamiento) || 2;
+    // tamaño del bot: esquema de config.json — mínimo viable (el apalancamiento libera
+    // margen) o capital fijo con apalancamiento 2x–tope escalado por la confianza del caso
     const mnMap = await getMinNot();
     const mn = mnMap[sym] || 5;
-    const N = Math.max(5, Math.min(490, Math.round(0.6 * (hi - lo) / Math.max(atrNow, 1e-9))));
-    const margen = Math.ceil(mn * 1.6 * (N + 1) / lev * 1.02);
+    const minFactor = (diarioCfg && diarioCfg.minFactor) || 1.6;
+    const fijo = (diarioCfg && diarioCfg.esquema) === 'capital-fijo';
+    const capLev = fijo ? ((diarioCfg && diarioCfg.apalancamientoClaro) || 6) : ((diarioCfg && diarioCfg.apalancamiento) || 2);
+    let N = Math.max(5, Math.min(490, Math.round(0.6 * (hi - lo) / Math.max(atrNow, 1e-9))));
+    let lev, margen;
+    if (fijo) {
+      // confianza = 0,6 × P(se mantiene) normalizada + 0,4 × sesgo direccional (fórmula del motor)
+      const staysScore = Math.max(0, Math.min(1, (staysP - 0.55) / 0.4));
+      const dirScore = Math.max(0, Math.min(1, (Math.abs(proj.probAbove - 0.5) - 0.05) / 0.25));
+      const conf = 0.6 * staysScore + 0.4 * dirScore;
+      lev = Math.max(2, Math.min(capLev, Math.round(2 + conf * (capLev - 2))));
+      margen = Math.ceil((diarioCfg && diarioCfg.capitalPorOperacion) || 100);
+      N = Math.max(5, Math.min(N, Math.floor(margen * lev / (mn * minFactor * 1.02)) - 1));
+    } else {
+      lev = capLev;
+      margen = Math.ceil(mn * minFactor * (N + 1) / lev * 1.02);
+    }
     const paso = (hi - lo) / N;
     const oos = OOS_MAP[sym];
     // veredicto
@@ -66,7 +81,7 @@ async function opRun() {
     else if (caut) { vCls = 'v-warn'; vTxt = '🟠 CAUTELA — ' + (hardFail ? '' : (untested ? 'activo sin validar' : 'condiciones débiles')); vIcon = '⚠'; }
     else { vCls = 'v-no'; vTxt = '🔴 NO ABRIR AHORA'; vIcon = '✘'; }
     // render
-    let html = `<div class="card ${vCls}" style="padding:14px"><b>${vTxt}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0, 2)} USDT · perfil validado: largo · SL −50% · ${lev}x · margen mínimo viable (${margen} USDT para esta config) · horizonte 7 días</div></div>`;
+    let html = `<div class="card ${vCls}" style="padding:14px"><b>${vTxt}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0, 2)} USDT · perfil validado: largo · SL −50% · ${lev}x · margen ${margen} USDT ${fijo ? '(capital fijo, apalancamiento según confianza del caso)' : '(mínimo viable)'} · horizonte 7 días</div></div>`;
     html += `<div class="card">`;
     for (const c of checks) {
       const ic = c.ok === true ? '<span class="chk-ok">✔</span>' : (c.ok === false ? '<span class="chk-no">✘</span>' : '<span class="chk-warn">⚠</span>');

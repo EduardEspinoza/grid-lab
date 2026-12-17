@@ -257,6 +257,11 @@ function guardarExperimento(file, obj) {
 /* view: {H,F} de CADA activo recortados a `base` (velas con t < base). Mutará estado. */
 function procesarDia(estado, view, base, cfg, log) {
   const say = log || (() => { });
+  // esquema de capital: 'minimo-viable' = margen mínimo del exchange por operación (el
+  // apalancamiento libera margen, no agranda la posición); 'capital-fijo' = margen fijo por
+  // operación y apalancamiento escalado por confianza (2x–tope): operación muy clara → más
+  // notional con el mismo capital. La seguridad de liquidación se comprueba siempre en recommend.
+  const esquemaFijo = cfg.esquema === 'capital-fijo';
   // 1) cerrar abiertas cuya salida ocurrió con velas hasta `base`
   const aunAbiertas = [];
   for (const op of estado.abiertas) {
@@ -310,7 +315,7 @@ function procesarDia(estado, view, base, cfg, log) {
     // notional mínimo de Binance por intervalo de grid → margen mínimo viable para la config calculada
     const mn = (cfg.minNotional && (cfg.minNotional[sym] ?? cfg.minNotional._default)) || 5;
     const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: (symSeed(sym) ^ ((base / DAY) | 0)) >>> 0, volDays: 7, volScale: true });
-    const rec = recommend(proj, { margin: 200, levCap: cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn, minFactor: cfg.minFactor });
+    const rec = recommend(proj, { margin: esquemaFijo ? (cfg.capitalPorOperacion || 100) : 200, levCap: esquemaFijo ? (cfg.apalancamientoClaro || 6) : cfg.apalancamiento, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn, minFactor: cfg.minFactor });
     if (rec.probs.stays < 0.55) { say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
     // puerta de entrada tardía: el movimiento ya está maduro, el grid entra donde no le queda recorrido
     const PT = cfg.puertaTardia || null;
@@ -335,12 +340,16 @@ function procesarDia(estado, view, base, cfg, log) {
     // cero (solo grid), 'auto' abre solo si el borde direccional (|probUp−0.5|) supera posUmbral
     const borde = Math.abs(rec.probUp - 0.5);
     const conPos = cfg.posInicial === 'no' ? false : (cfg.posInicial === 'auto' ? borde >= (cfg.posUmbral || 0.1) : true);
+    // en capital-fijo: margen fijo y apalancamiento por confianza; N acotado para que cada
+    // nivel respete el notional mínimo del exchange con ese margen y ese apalancamiento
+    const margenOp = esquemaFijo ? (cfg.capitalPorOperacion || 100) : rec.margen;
+    const nop = esquemaFijo ? Math.max(5, Math.min(rec.N, Math.floor(margenOp * rec.leverage / (c.mn * (cfg.minFactor || 1.6) * 1.02)) - 1)) : rec.N;
     const op = {
-      sym: c.sym, mode: rec.mode, margen: c.margen, mn: c.mn, tApertura: base, P0: +c.P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: rec.N, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
+      sym: c.sym, mode: rec.mode, margen: margenOp, mn: c.mn, tApertura: base, P0: +c.P0.toFixed(4), lo: rec.lo, hi: rec.hi, N: nop, lev: rec.leverage, sl: cfg.slPct, horizonteDias: cfg.horizonteDias,
       tFin: base + cfg.horizonteDias * DAY, staysP: +(rec.probs.stays * 100).toFixed(0), probUp: +(rec.probUp * 100).toFixed(0), beta: +c.bt.beta.toFixed(2), regime: c.reg.dir, conf: rec.conf, tarde: c.tarde, conPos, borde: +(borde * 100).toFixed(0)
     };
     aunAbiertas.push(op);
-    say(`  🟢 abierta ${c.sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${rec.N} grids, margen mínimo ${nf(c.margen, 0)} USDT, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%, ${conPos ? 'con posición inicial' : 'solo grid'}`);
+    say(`  🟢 abierta ${c.sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${nop} grids, margen ${nf(margenOp, 0)} USDT${esquemaFijo ? ' (capital fijo, confianza ' + nf(rec.conf * 100, 0) + '%)' : ' (mínimo viable)'}, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%, ${conPos ? 'con posición inicial' : 'solo grid'}`);
   }
   for (const c of cands.slice(cupo)) say(`  · ${c.sym}: pasa la puerta pero cupo paralelo lleno (${cfg.maxParalelas}) — no abre`);
   estado.abiertas = aunAbiertas;
@@ -556,6 +565,31 @@ async function main() {
     }
     guardarExperimento('experimento-inicial.json', { generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: 'mínimo viable por operación', horizonteDias: cfg.horizonteDias, activos: cfg.activos, resultados: res });
     console.log('guardado en estado/experimento-inicial.json (el diario real no se toca)');
+    return;
+  }
+  const argEsq = process.argv.find(a => a.startsWith('--esquemas'));
+  if (argEsq) {
+    /* experimento: esquema de capital — "mínimo viable" (margen mínimo del exchange; el
+       apalancamiento solo libera margen) frente a "capital fijo" (mismo margen por operación,
+       apalancamiento 2x–apalancamientoClaro escalado por confianza: operación muy clara →
+       más notional con el mismo capital). Uso: node analizar.js --backfill=FECHA --esquemas[=fecha_fin] */
+    const finArg = argEsq.includes('=') ? Date.parse(argEsq.split('=')[1].trim() + 'T13:00:00Z') : hoy;
+    if (!Number.isFinite(finArg)) throw new Error('fecha inválida en --esquemas: ' + argEsq);
+    const cfgMin = { ...cfg }; delete cfgMin.esquema;
+    const cfgFijo = { ...cfg, esquema: 'capital-fijo', capitalPorOperacion: cfg.capitalPorOperacion || 100, apalancamientoClaro: cfg.apalancamientoClaro || 6 };
+    const linea = (m, tag) => `${tag}: ${m.cerradas} cerradas, ${m.winPct}% éxitos, PnL ${m.pnl > 0 ? '+' : ''}${nf(m.pnl, 2)}, media ${nf(m.media, 2)}/op, margen medio ${nf(m.margenMed, 0)}, capital máx ${nf(m.capMax, 0)}, peor op ${nf(m.peor, 1)}, liq ${(m.fins && m.fins.liq) || 0}`;
+    console.log('\n■■■ PASADA 1 · margen mínimo viable (actual) ■■■');
+    const estMin = replay(cfgMin, datos, syms, t0, finArg, () => { });
+    const mMin = metrics(estMin, cfgMin);
+    console.log(linea(mMin, 'mínimo viable'));
+    console.log('\n■■■ PASADA 2 · capital fijo + apalancamiento por confianza ■■■');
+    const estFij = replay(cfgFijo, datos, syms, t0, finArg, () => { });
+    const mFij = metrics(estFij, cfgFijo);
+    console.log(linea(mFij, 'capital fijo'));
+    console.log('\n=== comparativa mínimo viable → capital fijo ===');
+    console.log(`PnL ${mMin.pnl > 0 ? '+' : ''}${nf(mMin.pnl, 2)} → ${mFij.pnl > 0 ? '+' : ''}${nf(mFij.pnl, 2)} | éxitos ${mMin.winPct}% → ${mFij.winPct}% | media/op ${nf(mMin.media, 2)} → ${nf(mFij.media, 2)} | peor op ${nf(mMin.peor, 1)} → ${nf(mFij.peor, 1)} | liq ${(mMin.fins && mMin.fins.liq) || 0} → ${(mFij.fins && mFij.fins.liq) || 0}`);
+    guardarExperimento('experimento-esquemas.json', { generado: new Date().toISOString(), desde: new Date(t0).toISOString().slice(0, 10), margen: 'mínimo viable vs capital fijo ' + cfgFijo.capitalPorOperacion + ' USDT (apal. claro ' + cfgFijo.apalancamientoClaro + 'x)', horizonteDias: cfg.horizonteDias, activos: cfg.activos, resultados: [{ esquema: 'minimo-viable', ...mMin }, { esquema: 'capital-fijo', ...mFij }] });
+    console.log('guardado en estado/experimento-esquemas.json (el diario real no se toca)');
     return;
   }
   const estado = replay(cfg, datos, syms, t0, hoy, console.log);
