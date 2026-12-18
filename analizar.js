@@ -172,10 +172,11 @@ function simulate(C, p) {
   const base = p.inicialPos === 'no' ? 0 : (p.mode === 'long' ? nAbove : (p.mode === 'short' ? -nBelow : 0));
   let gpos = 0, pos = base, cash = -base * q * P0, fees = Math.abs(base) * q * P0 * taker, fundingPaid = 0, minEq = M;
   let liq = -1, exIdx = -1, exUp = null, exPnl = null, slIdx = -1, slPnl = null, tpIdx = -1, tpPnl = null, exOut = 0;
-  let fi = 0;
+  let fi = 0, pairs = 0, fills = 0;
+  const longs = [], shorts = [];
   const equity = P => M + cash + pos * q * P - fees;
-  const doBuy = i => { const pr = lev[i]; gpos++; pos++; cash -= q * pr; fees += q * pr * fee; ord[i] = 0; if (i + 1 < lev.length) ord[i + 1] = -1; };
-  const doSell = i => { const pr = lev[i]; gpos--; pos--; cash += q * pr; fees += q * pr * fee; ord[i] = 0; if (i - 1 >= 0) ord[i - 1] = 1; };
+  const doBuy = i => { const pr = lev[i]; gpos++; pos++; cash -= q * pr; fees += q * pr * fee; fills++; ord[i] = 0; if (i + 1 < lev.length) ord[i + 1] = -1; if (gpos > 0) longs.push(pr); else if (shorts.length) { shorts.pop(); pairs++; } };
+  const doSell = i => { const pr = lev[i]; gpos--; pos--; cash += q * pr; fees += q * pr * fee; fills++; ord[i] = 0; if (i - 1 >= 0) ord[i - 1] = 1; if (gpos < 0) shorts.push(pr); else if (longs.length) { longs.pop(); pairs++; } };
   for (let idx = 0; idx < C.length; idx++) {
     const c = C[idx];
     const bear = c.c < c.o;
@@ -204,7 +205,7 @@ function simulate(C, p) {
   return {
     pnlEnd: +pnlEnd.toFixed(2), minEq: +((minEq - M) / M * 100).toFixed(1), endReason, horCompleto,
     cerrada: liq >= 0 || slIdx >= 0 || tpIdx >= 0 || (p.closeOnExit && exIdx >= 0) || (C.length >= Math.round(p.horDias * 24 * 0.8)),
-    exitT: C[endIdx].t, exitP: +C[endIdx].c.toFixed(4), funding: +fundingPaid.toFixed(2)
+    exitT: C[endIdx].t, exitP: +C[endIdx].c.toFixed(4), funding: +fundingPaid.toFixed(2), pairs, fills
   };
 }
 
