@@ -122,7 +122,7 @@ function project(P0, pairs, p) {
 function liqBounds(P0, lo, hi, N, L, sizing, M, fee, taker, mmr, mode) {
   const step = (hi - lo) / N, levels = Array.from({ length: N + 1 }, (_, i) => lo + i * step);
   const buys = levels.filter(x => x < P0), sells = levels.filter(x => x > P0);
-  const q = sizing === 'binance' ? (M * L) / (2 * N * P0) : (M * L) / (N * P0);
+  const q = sizing === 'side' ? (M * L) / (Math.max(buys.length, 1) * P0) : (sizing === 'binance' ? (M * L) / (2 * N * P0) : (M * L) / (N * P0));
   const sumB = buys.reduce((s, x) => s + x, 0), sumS = sells.reduce((s, x) => s + x, 0);
   let lb, avgB, fb;
   if (mode === 'long') { lb = q * N; avgB = (N - buys.length) * P0 / N + sumB / N; fb = (N - buys.length) * q * P0 * taker + q * sumB * fee; }
@@ -165,7 +165,7 @@ function simulate(C, p) {
   const lev = Array.from({ length: N + 1 }, (_, i) => lo + i * step);
   const nBelow = lev.filter(x => x < P0).length;
   const nAbove = lev.length - nBelow;
-  const q = (M * L) / (2 * N * P0);
+  const q = p.sizing === 'side' ? (M * L) / (Math.max(nBelow, 1) * P0) : (p.sizing === 'binance' ? (M * L) / (2 * N * P0) : (M * L) / (N * P0));
   const ord = lev.map(x => x < P0 ? 1 : -1);
   let ni = 0; for (let i = 1; i < lev.length; i++) if (Math.abs(lev[i] - P0) < Math.abs(lev[ni] - P0)) ni = i;
   ord[ni] = 0;
@@ -199,13 +199,15 @@ function simulate(C, p) {
   }
   const lastC = C[C.length - 1];
   const endIdx = liq >= 0 ? liq : (slIdx >= 0 ? slIdx : (tpIdx >= 0 ? tpIdx : ((p.closeOnExit && exIdx >= 0) ? exIdx : C.length - 1)));
-  const pnlEnd = liq >= 0 ? -M : (slIdx >= 0 ? slPnl : (tpIdx >= 0 ? tpPnl : (p.closeOnExit && exIdx >= 0 ? exPnl : equity(lastC.c) - M)));
+  // el cierre por horizonte paga taker sobre la posición, igual que las salidas por SL/rango
+  const pnlEnd = liq >= 0 ? -M : (slIdx >= 0 ? slPnl : (tpIdx >= 0 ? tpPnl : (p.closeOnExit && exIdx >= 0 ? exPnl : equity(lastC.c) - M - Math.abs(pos) * q * lastC.c * taker)));
   const endReason = liq >= 0 ? 'liq' : (slIdx >= 0 ? 'sl' : (tpIdx >= 0 ? 'tp' : ((p.closeOnExit && exIdx >= 0) ? (exUp ? 'salida-arriba' : 'salida-abajo') : 'horizonte')));
-  const horCompleto = C.length >= Math.round(p.horDias * 24 * 0.8);
+  // horizonte por tiempo transcurrido completo (no por nº de velas, que puede cerrar antes de tiempo)
+  const horCompleto = lastC.t + 3600000 - C[0].t >= p.horDias * DAY;
   return {
     pnlEnd: +pnlEnd.toFixed(2), minEq: +((minEq - M) / M * 100).toFixed(1), endReason, horCompleto,
-    cerrada: liq >= 0 || slIdx >= 0 || tpIdx >= 0 || (p.closeOnExit && exIdx >= 0) || (C.length >= Math.round(p.horDias * 24 * 0.8)),
-    exitT: C[endIdx].t, exitP: +C[endIdx].c.toFixed(4), funding: +fundingPaid.toFixed(2), pairs, fills
+    cerrada: liq >= 0 || slIdx >= 0 || tpIdx >= 0 || (p.closeOnExit && exIdx >= 0) || horCompleto,
+    exitT: C[endIdx].t, exitP: +C[endIdx].c.toFixed(4), funding: +fundingPaid.toFixed(2), pairs, fills, q, posEnd: +(pos * q).toFixed(2), fees: +fees.toFixed(2)
   };
 }
 

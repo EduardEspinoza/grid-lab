@@ -71,7 +71,7 @@ function simulate(C, p) {
   const getPnL = d => { const si = Math.round(d * cpd); if (liq >= 0 && liq <= si) return -M; if (slIdx >= 0 && slIdx <= si) return slPnl; if (tpIdx >= 0 && tpIdx <= si) return tpPnl; if (snap[d] !== undefined) return snap[d]; if (p.closeOnExit && exIdx >= 0 && exIdx <= si) return exPnl; return null; };
   const pnlAt = {}; for (const d of (p.snapDays || [30, 60])) pnlAt[d] = getPnL(d);
   const lastI = Math.min(C.length - 1, liq >= 0 ? liq : C.length - 1);
-  const pnlEnd = liq >= 0 ? -M : (slIdx >= 0 ? slPnl : (tpIdx >= 0 ? tpPnl : (p.closeOnExit && exIdx >= 0 ? exPnl : equity(C[lastI].c) - M)));
+  const pnlEnd = liq >= 0 ? -M : (slIdx >= 0 ? slPnl : (tpIdx >= 0 ? tpPnl : (p.closeOnExit && exIdx >= 0 ? exPnl : equity(C[lastI].c) - M - Math.abs(pos) * q * C[lastI].c * taker)));
   // estimación estática de liquidación (todas las órdenes del lado llenas)
   const buys = lev.filter(x => x < P0), sells = lev.filter(x => x > P0);
   const qb = p.sizing === 'side' ? (M * L) / (Math.max(nBelow, 1) * P0) : (p.sizing === 'binance' ? (M * L) / (2 * N * P0) : (M * L) / (N * P0));

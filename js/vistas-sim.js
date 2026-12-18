@@ -24,6 +24,8 @@ $('runSim').addEventListener('click', async ()=>{
     setStatus('Cargando velas '+P.itv+'…');
     const C=await fetchRange(sym,P.itv,startMs,startMs+ (horizon+2)*DAY, (horizon+3)*cpd+5);
     if(!C.length) throw new Error('sin velas en ese rango');
+    // simular exactamente el horizonte pedido: ni un día más allá del límite
+    C.length = Math.min(C.length, horizon*cpd + 1);
     let loAbs=P.lo, hiAbs=P.hi, simMode=P.mode, simLev=P.leverage, simN=P.N, recTxt='';
     if($('sim_rec').checked){
       const t0=startMs;
@@ -159,6 +161,7 @@ $('btnRun').addEventListener('click', async ()=>{
     let done=0;
     const Cs=await Promise.all(EPISODES.map(async e=>{
       const C=await fetchRange(sym,P.itv,D[e.entry].t, D[e.entry].t+(horizon+1)*DAY, horizon*cpd+5);
+      C.length = Math.min(C.length, horizon*cpd + 1);
       done++; $('prog').style.width=(done/EPISODES.length*60)+'%';
       return C;
     }));

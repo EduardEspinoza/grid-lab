@@ -490,9 +490,10 @@
           </ul>
           <h4>Limitaciones honestas</h4>
           <ul>
-            <li>El recorrido dentro de la vela es una aproximación (OHLC no dice el orden real de las operaciones).</li>
+            <li>El recorrido dentro de la vela es una aproximación (OHLC no dice el orden real de las operaciones); el motor llena cada nivel exactamente al precio marcado, sin spread ni slippage. Con velas de 1 hora y pasos anchos el error es pequeño, pero existe.</li>
             <li><b>Funding:</b> incluido, con las tasas históricas reales de Binance; se aplica al flujo de caja según
-              la posición neta de cada momento. En modo demo no hay funding.</li>
+              la posición neta de cada momento, al cierre de la vela que contiene el instante real del pago (00/08/16 UTC) —
+              la diferencia frente al instante exacto es el deslizamiento dentro de esa hora. En modo demo no hay funding.</li>
             <li>La MMR y las comisiones son supuestos editables; tu nivel real puede ser distinto.</li>
             <li>La fórmula de tamaño por orden de Binance no está documentada: usa el precio de liquidación que muestra
               Binance al crear el bot como verificación final.</li>
