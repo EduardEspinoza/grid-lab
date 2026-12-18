@@ -310,29 +310,71 @@ Estas reparaciones resuelven contradicciones operativas y fallos de robustez loc
 No resuelven por sí mismas la validez estadística, que sigue pendiente de holdout, ni
 prueban que la microestructura real coincida con el simulador.
 
-### Validación por década — 2026-12-17
+### Validación por década (PRIMERA, INVALIDADA) — 2026-12-17
+
+⚠️ **Esta medición quedó invalidada esa misma noche** y se conserva solo como registro
+de por qué se llegó a creer en una ventaja: corrió con el motor con bug (horizonte que
+cerraba al día ~5,6 y reciclaba operaciones) y con los 10 activos, incluidos los sin aval.
+Su +3.420,38 / 2.517 ops proviene de esos dos artefactos, no de una ventaja real.
 
 `node analizar.js --validar-decada=10:BLOQUE` (bloques 0-2, semillas fijas): 30 ventanas
 aleatorias de 90 días sobre todo el histórico de perps (2019-10 → 2026-12, ~594k velas de
 10 activos), con el perfil congelado (puerta de tardía y posición inicial incluidas).
-Resultado global: **+3.420,38 USDT en 2.517 operaciones, ~61% de acierto, 0 liquidaciones,
-16/30 ventanas en positivo** (peor operación −165,3; peor ventana −170,8).
+Resultado global: +3.420,38 USDT en 2.517 operaciones, ~61% de acierto, 0 liquidaciones,
+16/30 ventanas en positivo (peor operación −165,3; peor ventana −170,8).
 
 Clasificación re-calibrada por escenario (crash = DD BTC ≤ −30%, oso = retorno ≤ −15%,
 alcista = ≥ +30%, resto lateral): los beneficios se concentran en las 12 ventanas
 alcistas (+3.980, 62% acierto) y hay fuga moderada en 9 laterales (−228) y 8 crashes
-(−293, concentrada en abril-mayo 2021). **Las 18 ventanas FRESCAS** (que no solapan con
-ningún periodo usado en el ajuste) **suman +3.174 con 62% de acierto**; las 12 que
-solapan con periodos de ajuste quedan en +246 con ~60%. Lectura honesta: la ventaja
-existe y no es un artefacto de snooping, pero está concentrada en tendencias fuertes
-(especialmente 2020-21); en el régimen lateral reciente la expectativa es ~punto de
-equilibrio. Esto acota el alcance de la condición de paro: el holdout definitivo sigue
-siendo el periodo nuevo que acumule el diario con la configuración congelada.
+(−293, concentrada en abril-mayo 2021). Las 18 ventanas FRESCAS (que no solapan con
+ningún periodo usado en el ajuste) suman +3.174 con 62% de acierto; las 12 que
+solapan con periodos de ajuste quedan en +246 con ~60%. **Lectura invalidada**: la
+"ventaja concentrada en tendencias" era artefacto del bug y del volumen sin aval.
 
-### Condición de paro recomendada
+### Medición de la década con la estrategia final congelada — 2026-12-17 (noche)
 
-La estrategia no debe recibir dinero real hasta que se congelen los parámetros en una
-sola versión, se produzca una validación fuera de muestra inédita y se haya observado
-divergencia paper/real dentro de límites predefinidos. El estado actual es adecuado para
-investigación y paper trading, pero no demuestra suficiencia operacional ni estadística
-para capital real.
+Motor corregido (horizonte a 7 días completos, taker de cierre) + criterio estricto
+(soloValidados + avalOOS + diasEstables: 2 + apalancamiento por confianza): 30 ventanas
+aleatorias de 90 días, 2019-10 → 2026-12.
+
+**Resultado exacto (del JSON, reconciliado): −330,04 USDT en 512 operaciones (~−0,64/op),
+54,9% de acierto, 0 liquidaciones, 15/30 ventanas en positivo.** Estadísticamente
+indistinguible de cero (SE por operación ~0,9 USDT): **sin evidencia de ventaja en el
+histórico con el estándar estricto**. Nota de muestras: las 30 ventanas se solapan
+(32 pares se cruzan, solapamiento máximo 88 días) — equivalen a ~15-18 pruebas
+independientes, no a 30.
+
+Descomposición de la caída respecto al resultado invalidado (mediciones A/B del mismo
+periodo): soloValidados quitó el grueso (95→38 ops, +306→+137), diasEstables añadió otro
+recorte (38→18 ops, +137→+73), el horizonte corregido fue neutro (+73→+76). La ventaja
+histórica del sistema vivía en (a) operar activos sin aval (selección data-mined: ETH,
+con OOS negativo, abría igual) y (b) el reciclado rápido que causaba el bug del horizonte.
+
+### Matriz de sensibilidad (revisor externo) — sin configuración estable en muestra
+
+108 replays sin modificar archivos (12 ventanas históricas × 3 horizontes × 3 topes de
+apalancamiento), `npm test` 6/6:
+
+| Horizonte | Tope 2× | Tope 3× | Tope 6× |
+|---|---|---|---|
+| 5 días | −153,87 | −167,95 | −206,05 |
+| **7 días** | **+13,89** | −20,32 | −187,69 |
+| 10 días | −237,92 | −257,02 | −605,06 |
+
+La única celda positiva (7 días + tope 2×: +13,89 en 185 ops, 50,8% de acierto, peor
+ventana −116,23, drawdown máx 150,37) es **ruido estadístico**, no evidencia. Subir el
+tope a 6× la hunde (−187,69): la palanca alta solo agrava. Las etiquetas de régimen
+alcista/lateral/crash son descriptivas a posteriori (look-ahead) — no son señal operable.
+
+### Hipótesis pre-registrada para walk-forward (declarada antes de probarse)
+
+Candidata única y conservadora, elegida por doble criterio (la única no negativa en
+muestra Y la de menor riesgo): **horizonte 7 días + tope de apalancamiento 2× fijo**,
+resto congelado. Estado: hipótesis no probada. Protocolo: corre en papel (diario local)
+durante 6 semanas; criterio de éxito declarado por adelantado: **≥ 20 operaciones con
+media ≥ +0,50 USDT/op y sin operación peor que −55 USDT**. Si no se cumple, se archiva
+la hipótesis y se sigue en investigación; si se cumple, se mantiene en papel hasta
+acumular ≥ 60 operaciones y divergencia paper/real acotada.
+
+Condición de paro reafirmada: **no operar dinero real** hasta que una hipótesis pase su
+protocolo walk-forward pre-registrado.
