@@ -2,5 +2,14 @@
 tools/cache-decada.json
 tools/cache-top100/
 tools/cache-larga/
+tools/cache-funding/
 tools/mineria-filas.csv
+tools/mineria-filas-corregida.csv
+tools/perfiles-barrido.json
+tools/mineria-path-high.csv
+tools/mineria-path-low.csv
+tools/mineria-fees-2x.csv
+tools/perfiles-path-high.json
+tools/perfiles-path-low.json
+tools/perfiles-fees-2x.json
 tools/escenarios-filas.csv

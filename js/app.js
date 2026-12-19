@@ -47,30 +47,14 @@ document.querySelectorAll('#mainNav .navlink').forEach(t => t.addEventListener('
   if (t.dataset.tab === 'entranas' && !$('testOut').innerHTML) $('runTests').click();
 }));
 
-/* ---------- perfil validado persistente ---------- */
-try {
-  if (!localStorage.getItem('gl:validated_v2')) {
-    localStorage.setItem('gl:validated_v2', JSON.stringify({ mode: 'long', atrMul: 0.6, lev: 3, sl: 0.5, close: true, hor: 7, ts: Date.now(),
-      evidence: 'perfil largo · 0.6×ATR · SL −50% · tope 3x (0 liqs en 1.466 ops probadas; PnL plano 2x-6x, libera margen) · década: +3.420/2.517 ops, 0 liq' }));
-  }
-} catch (e) { }
-function applyValidated() {
-  let v = null; try { v = JSON.parse(localStorage.getItem('gl:validated_v2')); } catch (e) { }
-  if (!v || !v.mode) return null;
-  $('p_mode').value = v.mode; $('p_sl').value = (v.sl * 100).toFixed(0); $('p_atrmul').value = v.atrMul;
-  $('p_levmode').value = 'cap'; $('r_levcap').value = v.lev;
-  $('r_reg').value = 'long'; $('r_levmode').value = 'fixed'; $('r_levcap2').value = v.lev; $('r_atrmul').value = v.atrMul;
-  $('r_sl').value = (v.sl * 100).toFixed(0); $('r_close2').checked = v.close !== false; $('r_tp').value = 0;
-  $('lab_lev').value = v.lev; $('lab_atrmul').value = v.atrMul; $('lab_sl').value = (v.sl * 200).toFixed(0); $('lab_tp').value = 0; $('lab_close').checked = v.close !== false;
-  $('vBanner').innerHTML = '✔ perfil validado aplicado: largo · ' + v.atrMul + '×ATR · SL −' + nf(v.sl * 100, 0) + '% · ' + v.lev + 'x';
-  return v;
-}
-applyValidated();
+/* No reutilizar el perfil local heredado: contenía evidencia invalidada. */
+$('vBanner').className = 'neg';
+$('vBanner').textContent = 'Sin perfil global validado para dinero real: la década estricta sigue negativa. Las sugerencias nuevas son solo para investigación y papel.';
 
 /* nota del panel de parámetros (detalle) */
 try {
   const pi = document.getElementById('pinfo');
-  if (pi) pi.innerHTML = '<b>Tamaño por orden</b> (Binance medido): margen × apalancamiento ÷ (2 × grids × precio de entrada). La recomendación recalcula modo, rango y grids con 0.6×ATR.';
+  if (pi) pi.innerHTML = '<b>Tamaño por orden</b> (Binance medido): margen × apalancamiento ÷ (2 × grids × precio de entrada). La configuración es una hipótesis de simulación, no un perfil rentable validado.';
 } catch (e) { }
 
 /* ---------- arranque: módulo Hoy; ?sym=XXX preselecciona y analiza ---------- */

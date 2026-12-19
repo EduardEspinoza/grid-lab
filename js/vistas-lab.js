@@ -24,7 +24,7 @@ $('opScan').addEventListener('click', async () => {
       try {
         let nowH2 = Date.now(); nowH2 -= nowH2 % 3600000;
         const d = await labAssetData(sym, nowH2 - 200 * DAY, nowH2);
-        if (!d.H || d.H.length < 3000) { rows.push({ sym, verdict: '🔴 nueva', cls: 'neg', motivo: 'historial insuficiente en este perp', price: 0, atrPct: 0, staysP: 0, oos: OOS_MAP[sym] !== undefined ? OOS_MAP[sym] : null, volOk: false }); }
+        if (!d.H || d.H.length < 3000) { rows.push({ sym, verdict: '🔴 nueva', cls: 'neg', motivo: 'historial insuficiente en este perp', price: 0, atrPct: 0, staysP: 0, oos: null, volOk: false }); }
         else {
           const pre = labPre(d.H, d.B, d.F);
           const H = d.H, atr = pre.atr, atrM = pre.atrMean30;
@@ -47,16 +47,16 @@ $('opScan').addEventListener('click', async () => {
           let staysA = 0; for (let k2 = 0; k2 < wMinA.length; k2++) if (wMinA[k2] >= loFa && wMaxA[k2] <= hiFa) staysA++;
           const estable = atrAyer > mediaAyer && wMinA.length > 0 && (staysA / wMinA.length) >= 0.55;
           // estándar único estricto (el mismo del diario): 🟢 solo con aval OOS positivo
-          const AVAL = (diarioCfg && diarioCfg.avalOOS) || OOS_MAP;
+          const AVAL = (diarioCfg && diarioCfg.avalOOS) || {};
           const oos = AVAL[sym];
           let motivo;
           if (!volOk) motivo = 'sin volatilidad viva';
           else if (staysP < 0.55) motivo = 'rango débil (' + nf(staysP * 100, 0) + '%)';
           else if (!estable) motivo = 'no llevan 2 días seguidos cumpliéndose';
-          else if (oos === undefined) motivo = 'sin aval OOS — valídalo con «Sugerencia»';
+          else if (oos === undefined) motivo = 'sin aval OOS aprobado — «Sugerencia» solo genera candidatos de investigación';
           else if (oos <= 0) motivo = 'OOS negativo (' + nf(oos, 2) + ')';
-          const verdict = motivo ? '🔴 no' : '🟢 sí', cls = motivo ? 'neg' : 'pos';
-          rows.push({ sym, price: P0, verdict, cls, motivo, atrPct: +((atrNow / atrMedia) * 100).toFixed(0), staysP: +(staysP * 100).toFixed(0), oos: oos !== undefined ? +oos.toFixed(2) : null, volOk, lo, hi, N: 0 });
+          const verdict = motivo ? '🔴 no' : '🟠 papel', cls = motivo ? 'neg' : 'muted';
+          rows.push({ sym, price: P0, verdict, cls, motivo: motivo || 'pasa filtros actuales; solo candidato para paper', atrPct: +((atrNow / atrMedia) * 100).toFixed(0), staysP: +(staysP * 100).toFixed(0), oos: oos !== undefined ? +oos.toFixed(2) : null, volOk, lo, hi, N: 0 });
         }
       } catch (e) { rows.push({ sym, verdict: '⚠ error', cls: 'neg', msg: (e.message || '').slice(0, 60) }); }
       await new Promise(r => setTimeout(r, 60));
@@ -68,21 +68,21 @@ $('opScan').addEventListener('click', async () => {
   } catch (e) { LAB.running = false; $('opScan').disabled = false; $('opScanStop').style.display = 'none'; showError(e.message); }
 });
 function renderScan(rows, total, done, final) {
-  const order = { '🟢 sí': 0, '🔴 no': 1, '🔴 nueva': 2, '⚠ error': 3 };
+  const order = { '🟠 papel': 0, '🔴 no': 1, '🔴 nueva': 2, '⚠ error': 3 };
   const sorted = [...rows].sort((a, b) => { const oa = order[a.verdict] ?? 9, ob = order[b.verdict] ?? 9; if (oa !== ob) return oa - ob; return (b.staysP || 0) - (a.staysP || 0); });
   const kpi = (l, v) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
-  const greens = rows.filter(r => r.verdict === '🟢 sí').length;
-  const reds = rows.filter(r => r.verdict !== '🟢 sí').length;
-  let html = `<div class="kpis">${kpi('🟢 abrir (todo estricto cumplido + aval OOS)', greens)}${kpi('🔴 no abrir', reds)}${kpi('Analizados', done + ' / ' + total)}</div>`;
+  const paper = rows.filter(r => r.verdict === '🟠 papel').length;
+  const reds = rows.filter(r => r.verdict !== '🟠 papel').length;
+  let html = `<div class="kpis">${kpi('🟠 candidato solo para paper', paper)}${kpi('🔴 no abrir', reds)}${kpi('Analizados', done + ' / ' + total)}</div>`;
   html += `<div class="scroll"><table><thead><tr><th>Moneda</th><th>Precio</th><th>Vol. (vs media 30d)</th><th>P(se mantiene)</th><th>OOS</th><th>Veredicto</th><th></th></tr></thead><tbody>`;
   sorted.forEach(r => {
     let extra = '';
     if (r.verdict === '⚠ error') extra = `<div class="small">${r.msg || ''}</div>`;
-    else if (r.verdict !== '🟢 sí' && r.motivo) extra = `<div class="small">${r.motivo}</div>`;
+    else if (r.motivo) extra = `<div class="small">${r.motivo}</div>`;
     const link = (r.lo !== undefined) ? `<button class="mini" onclick="window.open(location.origin+location.pathname+'?sym=${r.sym}')">análisis ↗</button>` : '';
     html += `<tr><td><b>${r.sym}</b></td><td>${r.price ? nf(r.price, 2) : '—'}</td><td>${r.atrPct ? r.atrPct + '%' : '—'}</td><td>${r.staysP ? r.staysP + '%' : '—'}</td><td>${r.oos !== null && r.oos !== undefined ? (r.oos > 0 ? '+' : '') + nf(r.oos, 2) : '—'}</td><td class="${r.cls}"><b>${r.verdict}</b>${extra}</td><td>${link}</td></tr>`;
   });
-  html += '</tbody></table></div><div class="small">🟢 = pasa las mismas puertas estrictas del diario (volatilidad viva, rango que se sostiene ≥55%, aval OOS positivo). Cualquier fallo = 🔴, con el motivo en la fila.</div>';
+  html += '</tbody></table></div><div class="small">🟠 = pasa las puertas y tiene aval OOS histórico positivo registrado; es candidato solo para paper, nunca aprobación para dinero real. Sin aval o si falla alguna puerta, el veredicto es 🔴.</div>';
   $('opScanOut').innerHTML = html;
 }
 
@@ -260,18 +260,21 @@ $('labSug').addEventListener('click', async () => {
     calRows.forEach(r => { const k = r.mode + ' · ' + r.mul + '×ATR'; (byV[k] = byV[k] || []).push(r.pnl); });
     const vmap = {}; variants.forEach(v => { vmap[v.mode + ' · ' + v.mul + '×ATR'] = v; });
     const rank = Object.keys(byV).map(k => { const a = byV[k]; return { k, v: vmap[k], mean: a.reduce((s, x) => s + x, 0) / a.length, n: a.length }; }).sort((a, b) => b.mean - a.mean);
+    if (!rank.length) throw new Error('sin ventanas válidas en la primera mitad para calibrar');
     setStatus('Sugerencia · ' + sym + ': validando la mejor fuera de muestra (2ª mitad)…');
     const valRows = await labRunVariants(d.H, pre, 200, mid, to - 7 * DAY, nPh, maker, taker, [rank[0].v]);
+    if (!valRows.length) throw new Error('sin ventanas válidas en la segunda mitad para validar');
     const vp = valRows.map(r => r.pnl), vm = vp.reduce((s, v) => s + v, 0) / vp.length, vwin = vp.filter(v => v > 0).length;
     const liq = valRows.filter(r => r.fin === 'liq').length, worst = Math.min(...vp);
     const ok = vm > 0;
-    let html = `<div class="card"><h3>Sugerencia para ${sym} · ${dmy(from)} → ${dmy(to)}</h3>`;
-    html += `<div class="${pctCls(vm)}" style="font-size:14px;margin-bottom:10px"><b>Parámetros sugeridos:</b> ${rank[0].k} · SL −50% · 2x · cierre al salir. <b>Veredicto OOS:</b> media ${vm > 0 ? '+' : ''}${nf(vm, 2)} USDT/grid en ${vp.length} ventanas · ganadores ${pr(vwin / vp.length)} · peor ${nf(worst, 1)} · liquidaciones ${liq}.</div>`;
+    let html = `<div class="card"><h3>Candidato de investigación para ${sym} · ${dmy(from)} → ${dmy(to)}</h3>`;
+    html += `<div class="${pctCls(vm)}" style="font-size:14px;margin-bottom:10px"><b>Solo para evaluación en papel; no abrir bots con esta sugerencia.</b> Parámetros evaluados: ${rank[0].k} · SL −50% · 2x · cierre al salir. <b>Segunda mitad histórica:</b> media ${vm > 0 ? '+' : ''}${nf(vm, 2)} USDT/grid en ${vp.length} ventanas · ganadores ${pr(vwin / vp.length)} · peor ${nf(worst, 1)} · liquidaciones ${liq}.</div>`;
     html += `<table><thead><tr><th>Variante (calibración 1ª mitad)</th><th>Ventanas</th><th>Media</th></tr></thead><tbody>`;
     rank.forEach(r => { html += `<tr><td>${r.k}${r.k === rank[0].k ? ' <b>← sugerida</b>' : ''}</td><td>${r.n}</td><td class="${pctCls(r.mean)}">${(r.mean > 0 ? '+' : '') + nf(r.mean, 2)}</td></tr>`; });
     html += '</tbody></table>';
-    html += `<div class="small">${ok ? 'La variante se mantuvo positiva fuera de la muestra de calibración: señal consistente en este activo y periodo. Aun así, pruébala también en otros activos/periodos (botón de validación cruzada) y con el verificador de riesgo antes de cualquier paso real.' : 'La mejor variante de la calibración NO se mantuvo positiva fuera de muestra: no se recomienda esta configuración para este activo/periodo.'}</div></div>`;
+    html += `<div class="small">${ok ? 'La variante fue positiva en esta división temporal, pero esto no es una aprobación OOS para operar: las ventanas se solapan y el resultado cubre un solo activo y periodo. Congela los parámetros y exige walk-forward futuro y paper trading antes de considerar una apertura.' : 'La variante tampoco fue positiva en esta división temporal: descártala para este activo/periodo.'} Este resultado no modifica el aval del escáner ni la configuración del diario.</div></div>`;
     $('labSugOut').innerHTML = html;
+    LAB.running = false;
     setStatus('✔ sugerencia completada para ' + sym);
   } catch (e) { LAB.running = false; showError(e.message); }
 });

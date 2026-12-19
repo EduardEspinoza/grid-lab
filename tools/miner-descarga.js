@@ -3,7 +3,7 @@
    Reanudable: guarda un fichero por moneda en tools/cache-top100/ y salta las ya hechas. */
 const fs = require('fs'), path = require('path');
 const DAY = 86400000;
-const DIR = path.join(__dirname, 'cache-larga');
+const DIR = path.join(__dirname, 'cache-v3');
 fs.mkdirSync(DIR, { recursive: true });
 
 async function j(u) { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + u.slice(0, 80)); return r.json(); }
@@ -12,7 +12,7 @@ async function velas(sym, desde, hasta) {
   while (cur <= hasta && out.length < 40000) {
     const a = await j(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=1h&startTime=${cur}&limit=1500`);
     if (!Array.isArray(a) || !a.length) break;
-    for (const k of a) { if (k[0] > hasta) { cur = hasta + 1; break; } out.push([k[0], +k[1], +k[2], +k[3], +k[4]]); }
+    for (const k of a) { if (k[0] > hasta) { cur = hasta + 1; break; } out.push([k[0], +k[1], +k[2], +k[3], +k[4], +k[5]]); }
     if (a.length < 1500) break;
     cur = a[a.length - 1][0] + 3600000;
   }

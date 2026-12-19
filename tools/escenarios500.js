@@ -1,6 +1,6 @@
 'use strict';
 /* 500 fechas/horas aleatorias de la última década. En cada una se corre la batería completa
-   de escenarios — grid (6 variantes) y direccional con cierres en horas o semanas (9),
+   de escenarios — grid (6 variantes) y direccional con cierres en horas o semanas (10),
    incluidos los escenarios CONTRARIOS al movimiento reciente. Cada estrategia tiene
    apertura y cierre mecánicos explícitos. Salida: CSV con estado de mercado + resultado
    de cada estrategia por entrada. Split: descubrimiento (< 2025-12-01) / validación (≥). */
@@ -15,9 +15,9 @@ const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 14, t >>> 0) >>> 0; return t / 4294967296; }; }
 
-/* operación direccional: entrada a mercado (taker), cierre a mercado tras `horas` velas
-   o al tocar el stop (±stopPct del notional). Devuelve el PnL en % del notional. */
-function direccional(C, lado, horas, stopPct) {
+/* operación direccional: entrada y cierre a mercado (taker), tras `horas` velas
+   o al tocar el stop (±stopPct del notional). Devuelve PnL neto de comisiones. */
+function direccional(C, lado, horas, stopPct, feeRate) {
   const P0 = C[0].o;
   let cierre = Math.min(C.length - 1, horas), precio = null, razon = 'tiempo';
   for (let i = 0; i <= cierre; i++) {
@@ -26,7 +26,9 @@ function direccional(C, lado, horas, stopPct) {
     if (lado === 'short' && c.h >= P0 * (1 + stopPct)) { cierre = i; precio = P0 * (1 + stopPct); razon = 'stop'; break; }
   }
   if (precio === null) precio = C[cierre].c;
-  const pnl = (lado === 'long' ? 1 : -1) * (precio - P0) / P0 * 100;
+  const pnlBruto = (lado === 'long' ? 1 : -1) * (precio - P0) / P0 * 100;
+  const comisiones = feeRate * (1 + precio / P0) * 100;
+  const pnl = pnlBruto - comisiones;
   return { pnl, razon };
 }
 
@@ -93,14 +95,14 @@ function direccional(C, lado, horas, stopPct) {
     const N5 = Math.max(5, Math.min(490, Math.round(0.6 * (hi5 - lo5) / Math.max(atr, 1e-9))));
     const N10 = Math.max(5, Math.min(490, Math.round(0.6 * (hi10 - lo10) / Math.max(atr, 1e-9))));
     const mg5 = Math.ceil(5 * 1.6 * (N5 + 1) / 2 * 1.02), mg10 = Math.ceil(5 * 1.6 * (N10 + 1) / 2 * 1.02);
-    // batería: 6 grids + 9 direccionales (incluidos contrarios)
+    // batería: 6 grids + 10 direccionales (incluidos contrarios)
     const casos = [
-      { id: 'grid-L-5d', run: () => pct(simulate(H.slice(i0, i0 + 5 * 24 + 1), grid(lo5, hi5, N5, 'long', mg5)), mg5, 2) },
-      { id: 'grid-S-5d', run: () => pct(simulate(H.slice(i0, i0 + 5 * 24 + 1), grid(lo5, hi5, N5, 'short', mg5)), mg5, 2) },
-      { id: 'grid-N-5d', run: () => pct(simulate(H.slice(i0, i0 + 5 * 24 + 1), grid(lo5, hi5, N5, 'neutral', mg5)), mg5, 2) },
-      { id: 'grid-L-10d', run: () => pct(simulate(H.slice(i0, i0 + 10 * 24 + 1), grid(lo10, hi10, N10, 'long', mg10)), mg10, 2) },
-      { id: 'grid-S-10d', run: () => pct(simulate(H.slice(i0, i0 + 10 * 24 + 1), grid(lo10, hi10, N10, 'short', mg10)), mg10, 2) },
-      { id: 'grid-N-10d', run: () => pct(simulate(H.slice(i0, i0 + 10 * 24 + 1), grid(lo10, hi10, N10, 'neutral', mg10)), mg10, 2) },
+      { id: 'grid-L-5d', run: () => pct(simulate(H.slice(i0, i0 + 5 * 24 + 1), grid(lo5, hi5, N5, 'long', mg5, 5)), mg5, 2) },
+      { id: 'grid-S-5d', run: () => pct(simulate(H.slice(i0, i0 + 5 * 24 + 1), grid(lo5, hi5, N5, 'short', mg5, 5)), mg5, 2) },
+      { id: 'grid-N-5d', run: () => pct(simulate(H.slice(i0, i0 + 5 * 24 + 1), grid(lo5, hi5, N5, 'neutral', mg5, 5)), mg5, 2) },
+      { id: 'grid-L-10d', run: () => pct(simulate(H.slice(i0, i0 + 10 * 24 + 1), grid(lo10, hi10, N10, 'long', mg10, 10)), mg10, 2) },
+      { id: 'grid-S-10d', run: () => pct(simulate(H.slice(i0, i0 + 10 * 24 + 1), grid(lo10, hi10, N10, 'short', mg10, 10)), mg10, 2) },
+      { id: 'grid-N-10d', run: () => pct(simulate(H.slice(i0, i0 + 10 * 24 + 1), grid(lo10, hi10, N10, 'neutral', mg10, 10)), mg10, 2) },
       { id: 'momento-L-24h', run: () => ret24 > 2 ? dir(H.slice(i0, i0 + 24), 'long', 24, 0.06) : null },
       { id: 'momento-S-24h', run: () => ret24 < -2 ? dir(H.slice(i0, i0 + 24), 'short', 24, 0.06) : null },
       { id: 'momento-L-72h', run: () => ret7 > 5 ? dir(H.slice(i0, i0 + 72), 'long', 72, 0.06) : null },
@@ -117,16 +119,16 @@ function direccional(C, lado, horas, stopPct) {
       if (r === null || r === undefined) continue;
       filas++;
       if (H[i0].t < CUTOFF) disc++; else val++;
-      salida.write(`${mon.sym},${new Date(H[i0].t).toISOString()},${dUTC.getUTCHours()},${DIAS[dUTC.getUTCDay()]},${dUTC.getUTCMonth() + 1},${reg.dir},${sma},${btc7 === NaN ? '' : btc7.toFixed(1)},${isNaN(btc30) ? '' : btc30.toFixed(1)},${rsi === null ? '' : rsi.toFixed(1)},${ret24.toFixed(2)},${ret7.toFixed(2)},${atrRatio.toFixed(2)},,${caso.id},${r.pnl.toFixed(3)},${r.razon || ''}\n`);
+      salida.write(`${mon.sym},${new Date(H[i0].t).toISOString()},${dUTC.getUTCHours()},${DIAS[dUTC.getUTCDay()]},${dUTC.getUTCMonth() + 1},${reg.dir},${sma},${isNaN(btc7) ? '' : btc7.toFixed(1)},${isNaN(btc30) ? '' : btc30.toFixed(1)},${rsi === null ? '' : rsi.toFixed(1)},${ret24.toFixed(2)},${ret7.toFixed(2)},${atrRatio.toFixed(2)},,${caso.id},${r.pnl.toFixed(3)},${r.razon || ''}\n`);
     }
   }
   salida.end();
   console.log(`LISTO: ${filas} resultados de estrategia en ${entradas.length} entradas · descubrimiento ${disc} · validación ${val}`);
 })().catch(e => { console.error('ERROR:', e.message, (e.stack || '').split('\n')[1]); process.exit(1); });
 
-function grid(lo, hi, N, modo, margen) { return { lo, hi, N, mode: modo, leverage: 2, margin: margen, sizing: 'binance', closeOnExit: true, maker: 0.00018, taker: 0.00045, mmr: 0.005, itv: '1h', horDias: 10, fund: [], sl: 0.5, tp: 0, inicialPos: 'si' }; }
+function grid(lo, hi, N, modo, margen, horDias) { return { lo, hi, N, mode: modo, leverage: 2, margin: margen, sizing: 'binance', closeOnExit: true, maker: 0.00018, taker: 0.00045, mmr: 0.005, itv: '1h', horDias, fund: [], sl: 0.5, tp: 0, inicialPos: 'si' }; }
 function pct(res, margen, lev) { return { pnl: res.pnlEnd / (margen * lev / 2) * 100, razon: res.endReason }; }
-function dir(C, lado, horas, stopPct) { const r = direccional(C, lado, horas, stopPct); return { pnl: r.pnl, razon: r.razon }; }
+function dir(C, lado, horas, stopPct) { const r = direccional(C, lado, horas, stopPct, cfg.comisionTaker / 100); return { pnl: r.pnl, razon: r.razon }; }
 function atrD(H, i) { return atr14(H.slice(Math.max(0, i - 14 * 24), i)); }
 function atrMedia30(H, i) { const fin = Math.min(i, H.length); let s = 0, n = 0; for (let k = Math.max(1, fin - 720); k < fin; k++) { const tr = Math.max(H[k].h - H[k].l, Math.abs(H[k].h - H[k - 1].c), Math.abs(H[k].l - H[k - 1].c)); s += tr; n++; } return n ? s / n : 0; }
 function rsiDiario(H, dia) {

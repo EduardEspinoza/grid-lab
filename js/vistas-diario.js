@@ -2,7 +2,6 @@
 /* Vistas: Operar ahora (veredicto), diario automático y exportaciones.
    Extraído verbatim del index.html original (v13). Comparte scope global con el resto de módulos. */
 
-const OOS_MAP = { 'BTCUSDT': 1.56, 'ETHUSDT': -0.17, 'SOLUSDT': 4.78, 'LTCUSDT': 0.50, 'XRPUSDT': 0.93 };
 $('opRun').addEventListener('click', opRun);
 async function opRun() {
   try {
@@ -61,7 +60,7 @@ async function opRun() {
     }
     const paso = (hi - lo) / N;
     // aval OOS desde config.json (fuente única, la misma que lee el diario en Node)
-    const AVAL = (diarioCfg && diarioCfg.avalOOS) || OOS_MAP;
+    const AVAL = (diarioCfg && diarioCfg.avalOOS) || {};
     const oos = AVAL[sym];
     // edad del movimiento: la misma puerta de tardía que aplica el diario
     const atrRatio = atrNow / Math.max(atrMedia, 1e-12);
@@ -71,7 +70,7 @@ async function opRun() {
     const reg = trendStat(H.slice(Math.max(0, H.length - 45 * 24), H.length), 7);
     let trendDias = 0;
     for (let d = 1; d <= 30; d++) { const seg = H.slice(Math.max(0, H.length - 45 * 24), H.length - d * 24); if (seg.length < 24 * 7) break; if (reg.dir !== 'flat' && trendStat(seg, 7).dir === reg.dir) trendDias = d; else break; }
-    // veredicto estricto y binario: 🟢 ABRIR solo si TODO pasa (y hay aval OOS positivo); 🔴 NO
+    // veredicto: solo candidato para paper si todo pasa; nunca autoriza dinero real.
     const checks = [];
     const PT = (diarioCfg && diarioCfg.puertaTardia) || null;
     checks.push({ ok: volOk, t: 'Volatilidad viva', d: 'ATR actual ' + nf(atrNow, 2) + ' = ' + nf(atrRatio, 2) + '× su media 30d. ' + (volOk ? 'Pasa.' : 'Por debajo de la media: el grid se muere de hambre de oscilación.') });
@@ -84,7 +83,7 @@ async function opRun() {
     let staysA = 0; for (let k = 0; k < wMinA.length; k++) if (wMinA[k] >= loFa && wMaxA[k] <= hiFa) staysA++;
     const estable = atrAyer > mediaAyer && wMinA.length > 0 && (staysA / wMinA.length) >= 0.55;
     checks.push({ ok: estable, t: 'Condiciones estables (2 días)', d: 'Ayer también pasaba volatilidad y rango: ' + (estable ? 'sí — no es un destello de un día.' : 'no — las condiciones de hoy son un destello; se esperará a que se sostengan.') });
-    const dirLate = recModeLate(sym, proj.probAbove, runUp, runDown);
+    const dirLate = recModeLate(proj.probAbove, runUp, runDown);
     if (PT) {
       let tardeOk = true; const motivos = [];
       if (PT.atrRatioMax && atrRatio > PT.atrRatioMax) { tardeOk = false; motivos.push('ATR ' + nf(atrRatio, 2) + '× media (máx ' + PT.atrRatioMax + '×): espiga, no expansión'); }
@@ -93,10 +92,10 @@ async function opRun() {
       if (PT.trendDiasMax && trendDias > PT.trendDiasMax) { tardeOk = false; motivos.push('tendencia de ' + trendDias + ' días (máx ' + PT.trendDiasMax + '): cerca del giro'); }
       checks.push({ ok: tardeOk, t: 'No es una entrada tardía', d: tardeOk ? 'El movimiento aún tiene recorrido por delante (tendencia de ' + trendDias + ' días, recorrido ' + nf(dirLate, 0) + '%).' : 'No abre: ' + motivos.join('; ') + '.' });
     }
-    checks.push({ ok: oos !== undefined ? oos > 0 : false, t: 'Aval fuera de muestra', d: oos !== undefined ? ('El mismo perfil rindió ' + (oos > 0 ? '+' : '') + nf(oos, 2) + ' USDT/grid fuera de muestra en este activo.') : 'Este activo no tiene validación fuera de muestra registrada: valídalo primero con «Sugerencia» en Laboratorio.' });
-    const open = checks.every(c => c.ok === true);
+    checks.push({ ok: oos !== undefined ? oos > 0 : false, t: 'Aval fuera de muestra', d: oos !== undefined ? ('El perfil registrado rindió ' + (oos > 0 ? '+' : '') + nf(oos, 2) + ' USDT/grid en su prueba OOS histórica; no garantiza resultados futuros.') : 'No hay un aval OOS positivo registrado para este activo. «Sugerencia» solo genera un candidato de investigación y no habilita abrirlo.' });
+    const paperCandidate = checks.every(c => c.ok === true);
     let vCls, vTxt;
-    if (open) { vCls = 'v-open'; vTxt = '🟢 ABRIR — todas las condiciones estrictas cumplidas'; }
+    if (paperCandidate) { vCls = 'v-warn'; vTxt = '🟠 CANDIDATO PARA PAPER — no abrir con dinero real'; }
     else { vCls = 'v-no'; vTxt = '🔴 NO ABRIR — ' + checks.filter(c => c.ok !== true).map(c => c.t.toLowerCase()).join(', '); }
     // render
     let html = `<div class="card ${vCls}" style="padding:14px"><b>${vTxt}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0, 2)} USDT · apalancamiento ${lev}x por claridad del caso (confianza ${confPct}%) · margen mínimo viable ${margen} USDT · horizonte 7 días</div></div>`;
@@ -112,7 +111,7 @@ async function opRun() {
       Margen: <b>${margen} USDT</b> · Apalancamiento: <b>${lev}x</b><br>
       SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen / 2)} USDT</b><br>
       Salida: cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b> · Horizonte: revisar a los <b>7 días</b></div>`;
-    if (!open) html += `<div class="small" style="margin-top:4px">⚠ <b>El veredicto es NO ABRIR</b>. Esta configuración solo es la que usaría el motor si las condiciones se cumplieran — con dinero real, no la uses hasta que el semáforo sea 🟢.</div>`;
+    html += `<div class="small" style="margin-top:4px">⚠ Este análisis no constituye una recomendación para dinero real. Incluso si pasa todos los filtros, el resultado es solo candidato para paper; la evidencia global sigue siendo insuficiente.</div>`;
     html += `<div class="small" style="margin-top:4px">Si el formulario de Binance pide un margen mayor, <b>usa la cifra de Binance</b>. Antes de crear el bot, verifica que su precio de liquidación quede por debajo de ${nf(proj.pMin.p5, 1)} (P5 de mínimos); si no, no abras.</div></div>`;
     html += `<div class="small" style="margin-top:6px">Pulsa «Analizar ahora» de nuevo para recalcular con el precio del momento.</div>`;
     $('opOut').innerHTML = html;

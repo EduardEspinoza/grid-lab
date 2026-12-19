@@ -378,3 +378,38 @@ acumular ≥ 60 operaciones y divergencia paper/real acotada.
 
 Condición de paro reafirmada: **no operar dinero real** hasta que una hipótesis pase su
 protocolo walk-forward pre-registrado.
+
+### Revisión de consistencia de pruebas — 2026-12-19
+
+La lectura directa de los scripts encontró tres discrepancias que cambian cómo deben
+interpretarse las cifras:
+
+1. `tools/miner-analisis.js` llamaba `SOBREVIVE` a cualquier cubeta cuyo PnL tuviera el
+   mismo signo en ambos periodos, incluidos resultados negativos. Era estabilidad de
+   signo, no rentabilidad. La etiqueta ahora distingue **POSITIVO EN AMBAS**,
+   **NEGATIVO EN AMBAS** y **SIN EDGE ESTABLE**. La minería sigue dando medias globales
+   negativas (−1,03 y −1,27 USDT/op).
+2. El barrido `--apalancamientos` solo cambiaba `apalancamiento`, pero el motor tomaba
+   primero `apalancamientoClaro`. Con el perfil actual a 2×, el comando no podía
+   reproducir un barrido 2×–6×. Se corrigió para variar ambos límites. El JSON anterior
+   al cambio queda como evidencia de la configuración vieja, no del perfil actual.
+3. En `tools/escenarios500.js`, los grids de 5d tenían `horDias: 10`, y las pruebas
+   direccionales de entrada/salida taker no descontaban comisiones. Se corrigieron ambos
+   defectos y se reconstruyó el informe con 4.264 filas. El único superviviente no
+   condicionado bajó de +1,38%/+1,99% a +1,29%/+1,90% al descontar fees; todavía excluye
+   funding y slippage y se mantiene como hallazgo exploratorio, no como recomendación.
+
+La síntesis conservadora por prueba y por contexto quedó en
+`tools/perfiles-contextuales.md`. El resultado operativo no cambia a favorable: no hay
+un contexto que haya demostrado expectativa neta positiva de forma independiente.
+La contra-tendencia short a 7 días es únicamente una candidata exploratoria, seleccionada
+entre 16 escenarios y con muestra de validación pequeña; requiere un holdout futuro
+congelado y el walk-forward de papel ya pre-registrado.
+
+Al cruzar las dimensiones que `miner-analisis.js` resumía por separado apareció otro
+candidato retrospectivo: BTC 30d > +10%, long, 10d, 2x y paso <1% del precio. Da +0,81%
+de margen medio en discovery y +1,30% en validation, pero se eligió después de revisar
+ambos splits; validation ya no es holdout intacto. Además, sus 118 symbol-días validados
+ocupan solo 28 fechas / 8 semanas y hay una pérdida de −80,30% del margen en discovery.
+Es una hipótesis para intentar refutar en papel, no evidencia independiente ni una
+contradicción con el NO-GO de la década.

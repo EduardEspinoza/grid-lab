@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('assert');
 const { project, estimateBeta, simulate, validarEstado } = require('../analizar.js');
+const { miningContextAt } = require('../tools/miner-context.js');
 
 function test(name, fn) {
     fn();
@@ -9,6 +10,20 @@ function test(name, fn) {
 
 test('estado rechaza curvas con valores no finitos', () => {
     assert.throws(() => validarEstado({ curva: [{ t: Infinity, realizado: 0, capital: 0 }], abiertas: [], cerradas: [] }), /punto de curva inválido/);
+});
+
+test('features del minero excluyen la vela que empieza al entrar', () => {
+    const hour = 3600000;
+    const H = Array.from({ length: 101 }, (_, i) => ({ t: (1100 + i) * hour }));
+    const btc = Array.from({ length: 1201 }, (_, i) => ({ t: i * hour, c: 100 + i }));
+    btc[1200].c = 0.1;
+    const atrValues = new Float64Array(101), atrMeans = new Float64Array(101);
+    atrValues[99] = 2; atrMeans[99] = 1;
+    atrValues[100] = 999; atrMeans[100] = 1;
+    const result = miningContextAt({ H, btc, atrValues, atrMeans, i0: 100 });
+    assert.strictEqual(result.btcRet30d, (1299 / 579 - 1) * 100);
+    assert.strictEqual(result.btcSma50, 'sobre');
+    assert.strictEqual(result.atrRatio, 2);
 });
 
 test('proyección determinista con misma semilla', () => {
@@ -71,6 +86,33 @@ test('el cierre por horizonte paga taker sobre la posición abierta', () => {
     const diferencia = sinTaker.pnlEnd - conTaker.pnlEnd;
     assert.ok(Math.abs(diferencia - Math.abs(conTaker.posEnd) * conTaker.q * velas[167].c * 0.0005) < 0.01,
         'la diferencia debe ser exactamente el taker de cerrar |posición| × q × precio final');
+});
+
+test('el resultado cambia entre rutas intravela', () => {
+    const velas = [{ t: 0, o: 100, h: 108, l: 92, c: 100 }];
+    const p = { lo: 95, hi: 105, N: 10, mode: 'long', leverage: 2, margin: 200, sizing: 'binance', closeOnExit: false, maker: 0, taker: 0, mmr: 0.005, horDias: 1, fund: [], sl: 0.01, tp: 0.01 };
+    const defaultPath = simulate(velas, p);
+    const directional = simulate(velas, { ...p, pathMode: 'directional' });
+    const highFirst = simulate(velas, { ...p, pathMode: 'high-first' });
+    const lowFirst = simulate(velas, { ...p, pathMode: 'low-first' });
+    assert.strictEqual(defaultPath.pnlEnd, directional.pnlEnd);
+    assert.notStrictEqual(highFirst.pnlEnd, lowFirst.pnlEnd);
+});
+
+test('el PnL sin funding se recupera sumando el funding pagado', () => {
+    const velas = oscila(168);
+    const p = { lo: 90, hi: 110, N: 20, mode: 'long', leverage: 2, margin: 200, sizing: 'binance', closeOnExit: false, maker: 0, taker: 0, mmr: 0.005, horDias: 7, fund: [], sl: 0, tp: 0 };
+    const sinFunding = simulate(velas, p);
+    const conFunding = simulate(velas, { ...p, fund: [{ t: velas[1].t, r: 0.0001 }] });
+    assert.ok(conFunding.funding > 0);
+    assert.ok(Math.abs((conFunding.pnlEnd + conFunding.funding) - sinFunding.pnlEnd) <= 0.01);
+});
+
+test('funding se liquida al abrir la vela con la posición previa a sus fills', () => {
+    const velas = [{ t: 0, o: 100, h: 108, l: 92, c: 104 }];
+    const p = { lo: 90, hi: 110, N: 20, mode: 'long', leverage: 2, margin: 200, sizing: 'binance', closeOnExit: false, maker: 0, taker: 0, mmr: 0.005, horDias: 1, fund: [{ t: 0, r: 0.01 }], sl: 0, tp: 0 };
+    const result = simulate(velas, p);
+    assert.strictEqual(result.funding, 1.1);
 });
 
 test('el tamaño por orden respeta el esquema elegido', () => {

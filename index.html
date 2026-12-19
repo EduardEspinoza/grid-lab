@@ -110,9 +110,7 @@
       <section id="tab-hoy" style="display:none">
         <div class="card">
           <h3>¿Abro un grid ahora?</h3>
-          <div class="small det">Aplica el perfil validado (largo · grids anchos 0.6×ATR · SL −50% · 2x · margen mínimo
-            viable · horizonte 7 días) y sus filtros de entrada, decididos por el historial de simulaciones — no por
-            intuición.</div>
+          <div class="small det">Evalúa un contexto con parámetros de referencia (largo · 0.6×ATR · SL −50% · hasta 2x · margen mínimo viable · horizonte 7 días) y sus filtros. La década estricta sigue negativa: el resultado no garantiza rentabilidad ni sustituye la validación futura.</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
             <div class="field" style="margin:0"><label>Activo (perp de Binance)</label>
               <input id="op_sym" list="op_syms" value="BNBUSDT" class="wide">
@@ -138,9 +136,7 @@
         <div id="opOut"></div>
         <div class="card">
           <h3>¿Qué moneda conviene ahora? — Escáner del top 100</h3>
-          <div class="small det">Analiza los 100 perps de USDT con más volumen con los mismos filtros del perfil
-            validado. 🟢 validado y pasa · 🟠 pasa la puerta pero sin validación OOS · 🔴 no pasa la puerta. Los datos
-            se guardan en caché local: re-escanear es rápido.</div>
+          <div class="small det">Analiza los 100 perps de USDT con más volumen con los mismos filtros. 🟠 candidato solo para paper si pasa las puertas y tiene aval OOS histórico · 🔴 no tiene aval aprobado o no pasa las puertas. Ningún resultado mostrado autoriza dinero real.</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
             <button id="opScan">Escanear el top 100</button>
             <button class="sec" id="opScanStop" style="display:none">Detener</button>
@@ -409,8 +405,7 @@
         </div>
         <div class="card">
           <h3>Sugerencia de parámetros por activo</h3>
-          <div class="small det">Calibra las 6 variantes (3 modos × 2 densidades, SL −50%, 2x) en la primera mitad del
-            rango y valida la mejor fuera de muestra en la segunda mitad.</div>
+          <div class="small det">Calibra 6 variantes (3 modos × 2 densidades, SL −50%, 2x) en la primera mitad y evalúa la mejor en la segunda. Es un filtro exploratorio con ventanas solapadas: puede producir candidatos para papel, pero nunca habilita por sí solo abrir un bot.</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
             <div class="field" style="margin:0"><label>Activo</label><input id="sug_sym" value="ETHUSDT" class="wide">
             </div>

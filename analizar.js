@@ -179,8 +179,19 @@ function simulate(C, p) {
   const doSell = i => { const pr = lev[i]; gpos--; pos--; cash += q * pr; fees += q * pr * fee; fills++; ord[i] = 0; if (i - 1 >= 0) ord[i - 1] = 1; if (gpos < 0) shorts.push(pr); else if (longs.length) { longs.pop(); pairs++; } };
   for (let idx = 0; idx < C.length; idx++) {
     const c = C[idx];
+    if (p.fund && p.fund.length) {
+      // OHLC no revela la posición en settlements intravela; se aproxima al open.
+      while (fi < p.fund.length && p.fund[fi].t < c.t + 3600000) {
+        const F = p.fund[fi++];
+        if (F.t >= c.t && pos !== 0) { const pay = pos * q * c.o * F.r; cash -= pay; fundingPaid += pay; }
+      }
+    }
     const bear = c.c < c.o;
-    const seq = bear ? [[c.o, c.h], [c.h, c.l], [c.l, c.c]] : [[c.o, c.l], [c.l, c.h], [c.h, c.c]];
+    const seq = p.pathMode === 'high-first'
+      ? [[c.o, c.h], [c.h, c.l], [c.l, c.c]]
+      : (p.pathMode === 'low-first'
+        ? [[c.o, c.l], [c.l, c.h], [c.h, c.c]]
+        : (bear ? [[c.o, c.h], [c.h, c.l], [c.l, c.c]] : [[c.o, c.l], [c.l, c.h], [c.h, c.c]]));
     for (const [a, b] of seq) {
       if (b < a) { for (let g2 = lev.length - 1; g2 >= 0; g2--) { const x = lev[g2]; if (x < a && x >= b && ord[g2] === 1) doBuy(g2); } }
       else if (b > a) { for (let g2 = 0; g2 < lev.length; g2++) { const x = lev[g2]; if (x > a && x <= b && ord[g2] === -1) doSell(g2); } }
@@ -195,7 +206,6 @@ function simulate(C, p) {
       if (c.c < lo || c.c > hi) exOut++; else exOut = 0;
       if (exIdx < 0 && exOut >= (p.exitConfirm || 1)) { exIdx = idx; exUp = c.c > hi; exPnl = equity(c.c) - M - Math.abs(pos) * q * c.c * taker; break; }
     } else if (exIdx < 0 && (c.c < lo || c.c > hi)) { exIdx = idx; exUp = c.c > hi; }
-    if (p.fund && p.fund.length) { while (fi < p.fund.length && p.fund[fi].t < c.t + 3600000) { const F2 = p.fund[fi]; fi++; if (F2.t >= c.t && pos !== 0) { const pay = pos * q * c.c * F2.r; cash -= pay; fundingPaid += pay; } } }
   }
   const lastC = C[C.length - 1];
   const endIdx = liq >= 0 ? liq : (slIdx >= 0 ? slIdx : (tpIdx >= 0 ? tpIdx : ((p.closeOnExit && exIdx >= 0) ? exIdx : C.length - 1)));
@@ -331,7 +341,7 @@ function procesarDia(estado, view, base, cfg, log) {
       if (PT.trendDiasMax && trendDias > PT.trendDiasMax) motivos.push(`tendencia previa de ${trendDias} días (máx ${PT.trendDiasMax}) — cerca del giro`);
       if (motivos.length) { say(`  · ${sym}: entrada tardía, no abre → ${motivos.join('; ')}`); estado.bloqueadasTardia = (estado.bloqueadasTardia || 0) + 1; estado.rachas = estado.rachas || {}; estado.rachas[sym] = 0; continue; }
     }
-    // estándar único estricto: sin aval OOS positivo no se opera con dinero real
+    // El diario solo simula operaciones: sin aval OOS positivo, tampoco abre en paper.
     if (cfg.soloValidados) {
       const aval = cfg.avalOOS ? cfg.avalOOS[sym] : undefined;
       if (!(aval > 0)) { say(`  · ${sym}: sin aval OOS positivo (${aval === undefined ? 'sin registro' : nf(aval, 2)}) → no abre`); continue; }
@@ -361,7 +371,7 @@ function procesarDia(estado, view, base, cfg, log) {
       tFin: base + cfg.horizonteDias * DAY, staysP: +(rec.probs.stays * 100).toFixed(0), probUp: +(rec.probUp * 100).toFixed(0), beta: +c.bt.beta.toFixed(2), regime: c.reg.dir, conf: rec.conf, tarde: c.tarde, conPos, borde: +(borde * 100).toFixed(0)
     };
     aunAbiertas.push(op);
-    say(`  🟢 abierta ${c.sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${nop} grids, margen ${nf(margenOp, 0)} USDT${esquemaFijo ? ' (capital fijo, confianza ' + nf(rec.conf * 100, 0) + '%)' : ' (mínimo viable)'}, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%, ${conPos ? 'con posición inicial' : 'solo grid'}`);
+    say(`  🟠 abierta en paper ${c.sym}: ${rec.mode} ${rec.leverage}x, rango ${nf(rec.lo, 1)}–${nf(rec.hi, 1)}, ${nop} grids, margen ${nf(margenOp, 0)} USDT${esquemaFijo ? ' (capital fijo, confianza ' + nf(rec.conf * 100, 0) + '%)' : ' (mínimo viable)'}, P(se mantiene) ${nf(rec.probs.stays * 100, 0)}%, ${conPos ? 'con posición inicial' : 'solo grid'}`);
   }
   for (const c of cands.slice(cupo)) say(`  · ${c.sym}: pasa la puerta pero cupo paralelo lleno (${cfg.maxParalelas}) — no abre`);
   estado.abiertas = aunAbiertas;
@@ -464,7 +474,7 @@ async function main() {
     const Ls = argApa.split('=')[1].split(',').map(x => +x.trim()).filter(x => x >= 1 && x <= 20);
     const resultados = [];
     for (const L of Ls) {
-      const cfgL = { ...cfg, apalancamiento: L };
+      const cfgL = { ...cfg, apalancamiento: L, apalancamientoClaro: L };
       console.log(`■■■ apalancamiento máx ${L}x ■■■`);
       const est = replay(cfgL, datos, syms, t0, hoy, () => { });
       const m = metrics(est, cfgL);
@@ -787,4 +797,4 @@ if (require.main === module) {
   main().then(() => { console.log('✔ completado'); process.exit(0); }).catch(e => { console.error('ERROR:', e.message, '\n', (e.stack || '').split('\n').slice(1, 4).join('\n')); process.exit(1); });
 }
 
-module.exports = { atr14, trendStat, estimateBeta, project, liqBounds, recommend, simulate, replay, metrics, validarEstado, guardarEstado };
+module.exports = { atr14, trendStat, estimateBeta, project, liqBounds, recommend, simulate, replay, metrics, validarEstado, guardarEstado, fetchFunding };

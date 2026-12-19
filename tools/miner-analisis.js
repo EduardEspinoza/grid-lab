@@ -1,7 +1,7 @@
 'use strict';
 /* Fase 3: análisis de patrones. Cada dimensión se mide en DESCUBRIMIENTO (< 2026-06-01)
-   y, si sobrevive, se contrasta en VALIDACIÓN (≥). Un patrón solo "existe" si mantiene
-   el signo y un tamaño similar en ambas mitades. Minimo de operaciones por cubeta. */
+   y se contrasta en VALIDACIÓN (≥). Las etiquetas distinguen rentabilidad de pérdidas
+   persistentes; son descriptivas y no corrigen la dependencia ni las pruebas múltiples. */
 const fs = require('fs'), path = require('path');
 const MIN_OPS = 400;
 const CUTOFF = Date.parse('2026-06-01T00:00:00Z');
@@ -27,8 +27,12 @@ function dim(nombre, fn, valores) {
     const g = grupos.get(v);
     if (!g || g.d.length < MIN_OPS) continue;
     const md = media(g.d), mv = media(g.v), wd = wins(g.d), wv = wins(g.v);
-    const sobrevive = Math.sign(md) === Math.sign(mv) && Math.abs(md) > 0.1 && Math.abs(mv) > 0.1;
-    console.log(`  ${String(v).padEnd(9)} | DESC: ${String(g.d.length).padStart(6)} ops · ${md >= 0 ? '+' : ''}${md.toFixed(2)}/op · ${wd.toFixed(0)}% | VALID: ${String(g.v.length).padStart(5)} ops · ${mv >= 0 ? '+' : ''}${mv.toFixed(2)}/op · ${wv.toFixed(0)}% ${sobrevive ? '✔ SOBREVIVE' : '✗ muere'}`);
+    const etiqueta = md > 0.1 && mv > 0.1
+      ? 'POSITIVO EN AMBAS'
+      : md < -0.1 && mv < -0.1
+        ? 'NEGATIVO EN AMBAS'
+        : 'SIN EDGE ESTABLE';
+    console.log(`  ${String(v).padEnd(9)} | DESC: ${String(g.d.length).padStart(6)} ops · ${md >= 0 ? '+' : ''}${md.toFixed(2)}/op · ${wd.toFixed(0)}% | VALID: ${String(g.v.length).padStart(5)} ops · ${mv >= 0 ? '+' : ''}${mv.toFixed(2)}/op · ${wv.toFixed(0)}% | ${etiqueta}`);
   }
 }
 const b = (v, cortes) => { let i = 0; while (i < cortes.length && v > cortes[i]) i++; return ['muy bajo', 'bajo', 'medio', 'alto', 'muy alto'][i] || 'extremo'; };

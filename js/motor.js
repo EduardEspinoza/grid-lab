@@ -35,9 +35,21 @@ function simulate(C, p) {
   let fi = 0, fundingPaid = 0;
   for (let idx = 0; idx < C.length; idx++) {
     const c = C[idx];
+    const intMsC = INT_MS[p.itv] || 36e5;
+    if (p.fund && p.fund.length) {
+      // OHLC no revela la posición en settlements intravela; se aproxima al open.
+      while (fi < p.fund.length && p.fund[fi].t < c.t + intMsC) {
+        const F = p.fund[fi++];
+        if (F.t >= c.t && pos !== 0) { const pay = pos * q * c.o * F.r; cash -= pay; fundingPaid += pay; }
+      }
+    }
     if (touchIdx < 0 && (c.l < lo || c.h > hi)) touchIdx = idx;
     const bear = c.c < c.o;
-    const seq = bear ? [[c.o, c.h], [c.h, c.l], [c.l, c.c]] : [[c.o, c.l], [c.l, c.h], [c.h, c.c]];
+    const seq = p.pathMode === 'high-first'
+      ? [[c.o, c.h], [c.h, c.l], [c.l, c.c]]
+      : (p.pathMode === 'low-first'
+        ? [[c.o, c.l], [c.l, c.h], [c.h, c.c]]
+        : (bear ? [[c.o, c.h], [c.h, c.l], [c.l, c.c]] : [[c.o, c.l], [c.l, c.h], [c.h, c.c]]));
     for (const [a, b] of seq) {
       if (b < a) { for (let g2 = lev.length - 1; g2 >= 0; g2--) { const x = lev[g2]; if (x < a && x >= b && ord[g2] === 1) doBuy(g2); } }
       else if (b > a) { for (let g2 = 0; g2 < lev.length; g2++) { const x = lev[g2]; if (x > a && x <= b && ord[g2] === -1) doSell(g2); } }
@@ -58,13 +70,6 @@ function simulate(C, p) {
     if (liq >= 0) break;
     if (slIdx >= 0 || tpIdx >= 0) break;
     if (exIdx < 0 && (c.c < lo || c.c > hi)) { exIdx = idx; exUp = c.c > hi; exPnl = equity(c.c) - M - Math.abs(pos) * q * c.c * taker; if (p.closeOnExit) break; }
-    if (p.fund && p.fund.length) {
-      const intMsC = INT_MS[p.itv] || 36e5;
-      while (fi < p.fund.length && p.fund[fi].t < c.t + intMsC) {
-        const F = p.fund[fi]; fi++;
-        if (F.t >= c.t && pos !== 0) { const pay = pos * q * c.c * F.r; cash -= pay; fundingPaid += pay; }
-      }
-    }
     if (p.keepDetail) eq.push(equity(c.c));
     for (const d of (p.snapDays || [30, 60])) { const si = Math.round(d * cpd); if (si === idx) snap[d] = liq >= 0 && liq <= idx ? -M : equity(c.c) - M; }
   }

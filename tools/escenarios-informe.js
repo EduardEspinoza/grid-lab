@@ -18,7 +18,7 @@ const estados = [...new Set(disc.map(r => r.tendencia + '|' + r.sma))];
 const lineas = [];
 lineas.push('# Informe de escenarios — 500 entradas aleatorias de la década\n');
 lineas.push(`Entradas: ${disc.length} en descubrimiento (< 2025-12-01) y ${val.length} en validación (≥), sobre ${new Set(R.map(r => r.sym)).size} monedas con ≥ 2 años de historial.`);
-lineas.push(`Batería: 6 variantes de grid (5d/10d × long/short/neutro) y 10 estrategias direccionales con cierre en 24h/48h/72h/7d — incluidas las contrarias al movimiento. PnL expresado en **% del notional desplegado** (comparable entre estrategias); sin funding ni slippage (sesgo levemente optimista, uniforme).\n`);
+lineas.push(`Batería: 6 variantes de grid (5d/10d × long/short/neutro) y 10 estrategias direccionales con cierre en 24h/48h/72h/7d — incluidas las contrarias al movimiento. PnL expresado en **% del notional desplegado**, neto de las comisiones taker de entrada y salida; sin funding ni slippage (sesgo optimista).\n`);
 
 // 1) vista global por estrategia
 lineas.push('## 1. Cada estrategia, sin condiciones\n');
@@ -37,7 +37,7 @@ lineas.push('');
 
 // 2) mejor estrategia por estado
 lineas.push('## 2. La mejor estrategia por estado de mercado\n');
-lineas.push('La mejor de descubrimiento y lo que hizo en validación. Un sí aquí es lo único que sería operable — con el aviso de que la elección fue a posteriori.\n');
+lineas.push('La mejor de descubrimiento y lo que hizo en validación. Las etiquetas positivas solo identifican candidatas para una prueba walk-forward pre-registrada; no autorizan operar.\n');
 lineas.push('| Estado (tendencia 7d · BTC/SMA50) | Mejor en DESC | DESC ops | DESC media | DESC acierto | Misma estrategia en VAL | VAL media | VAL acierto | Veredicto |');
 lineas.push('|---|---|---|---|---|---|---|---|---|');
 for (const est of estados) {
@@ -48,8 +48,8 @@ for (const est of estados) {
   if (!porEst.length) { lineas.push(`| ${tend} · ${sma} | (ninguna estrategia con ≥15 ops: ${gD.length} ops totales) | — | — | — | — | — | — | — |`); continue; }
   const mejor = porEst[0];
   const cv = celda(gV, mejor.e);
-  const sobrevive = cv.n >= 10 && Math.sign(cv.media) === Math.sign(mejor.media);
-  lineas.push(`| ${tend} · ${sma} | ${mejor.e} | ${mejor.n} | ${mejor.media >= 0 ? '+' : ''}${mejor.media.toFixed(2)}% | ${mejor.wins.toFixed(0)}% | ${cv.n} ops | ${cv.media >= 0 ? '+' : ''}${cv.media.toFixed(2)}% | ${cv.wins.toFixed(0)}% | ${sobrevive ? '✔ sobrevive' : '✗ no sobrevive'} |`);
+  const sobrevive = cv.n >= 10 && mejor.media > 0.05 && cv.media > 0.05;
+  lineas.push(`| ${tend} · ${sma} | ${mejor.e} | ${mejor.n} | ${mejor.media >= 0 ? '+' : ''}${mejor.media.toFixed(2)}% | ${mejor.wins.toFixed(0)}% | ${cv.n} ops | ${cv.media >= 0 ? '+' : ''}${cv.media.toFixed(2)}% | ${cv.wins.toFixed(0)}% | ${sobrevive ? '✔ positiva (exploratoria)' : '✗ no positiva / insuficiente'} |`);
 }
 lineas.push('');
 
