@@ -301,9 +301,11 @@ function procesarDia(estado, view, base, cfg, log) {
     const P0 = past[past.length - 1].c;
     const atrN = atr14(past);
     // puerta de volatilidad: ATR actual vs media de 30 días (720 velas)
+    // (la llevaba el método de proyección MC del perfil 7d; la batería v2 con rango por
+    // distribución no la tuvo — la espiga se excluye por la trampa ATR dentro de contextoV2)
     const trs = []; for (let i = 1; i < past.length; i++) { const tr = Math.max(past[i].h - past[i].l, Math.abs(past[i].h - past[i - 1].c), Math.abs(past[i].l - past[i - 1].c)); trs.push(tr); }
     const atrMedia = trs.slice(-720).reduce((s, x) => s + x, 0) / Math.max(1, Math.min(720, trs.length));
-    if (!(atrN > atrMedia)) { estado.rachas = estado.rachas || {}; estado.rachas[sym] = 0; say(`  · ${sym}: puerta de volatilidad NO pasa (ATR ${nf(atrN, 4)} vs media ${nf(atrMedia, 4)})`); continue; }
+    if (cfg.rangoMetodo !== 'distribucion' && !(atrN > atrMedia)) { estado.rachas = estado.rachas || {}; estado.rachas[sym] = 0; say(`  · ${sym}: puerta de volatilidad NO pasa (ATR ${nf(atrN, 4)} vs media ${nf(atrMedia, 4)})`); continue; }
     // pares alineados con BTC para la proyección
     if (!BH || BH.length < 200) continue;
     const map2 = new Map(); for (let i = 1; i < BH.length; i++) map2.set(BH[i].t, Math.log(BH[i].c / BH[i - 1].c));
@@ -328,7 +330,23 @@ function procesarDia(estado, view, base, cfg, log) {
     const mn = (cfg.minNotional && (cfg.minNotional[sym] ?? cfg.minNotional._default)) || 5;
     const proj = project(P0, pw, { beta: bt.beta, days: cfg.horizonteDias, paths: 800, seed: (symSeed(sym) ^ ((base / DAY) | 0)) >>> 0, volDays: 7, volScale: true });
     const rec = recommend(proj, { margin: 200, levCap: cfg.apalancamientoClaro || cfg.apalancamiento || 3, atr: atrN, atrMul: cfg.atrMul, regFilter: 'none', autoN: true, N: 20, sizing: cfg.sizing || 'binance', mmr: cfg.mmr / 100, minNot: mn, minFactor: cfg.minFactor });
-    if (rec.probs.stays < 0.55) { estado.rachas = estado.rachas || {}; estado.rachas[sym] = 0; say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
+    // rango por distribución (protocolo walk-forward v2): p10/p90 de los movimientos de
+    // horizonteDias sobre los últimos 180 días — el mismo método que la batería validada
+    if (cfg.rangoMetodo === 'distribucion') {
+      const hV = cfg.horizonteDias * 24;
+      const mnM = [], mxM = [];
+      for (let i = hV; i < past.length; i += 24) { const base2 = past[i - hV].c; let a = Infinity, b = -Infinity; for (let k = i - hV + 1; k <= i; k++) { const r2 = past[k].c / base2 - 1; if (r2 < a) a = r2; if (r2 > b) b = r2; } mnM.push(a); mxM.push(b); }
+      if (mnM.length < 120) { say(`  · ${sym}: historial insuficiente para el rango por distribución`); continue; }
+      const qde = (arr, p) => { const s = [...arr].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))]; };
+      rec.lo = +(P0 * (1 + qde(mnM.slice(-180), 0.10))).toFixed(4);
+      rec.hi = +(P0 * (1 + qde(mxM.slice(-180), 0.90))).toFixed(4);
+      if (rec.hi <= rec.lo) { say(`  · ${sym}: rango degenerado`); continue; }
+      rec.N = Math.max(5, Math.min(490, Math.round((cfg.atrMul || 0.6) * (rec.hi - rec.lo) / Math.max(atrN, 1e-9))));
+      rec.margen = Math.ceil(mn * (cfg.minFactor || 1.6) * (rec.N + 1) / Math.max(rec.leverage, 1) * 1.02);
+    }
+    // puerta de R(se mantiene): solo aplica al método de proyección MC (la batería v2
+    // validada con rango por distribución no llevaba esta puerta)
+    if (cfg.rangoMetodo !== 'distribucion' && rec.probs.stays < 0.55) { estado.rachas = estado.rachas || {}; estado.rachas[sym] = 0; say(`  · ${sym}: P(se mantiene) ${nf(rec.probs.stays * 100, 0)}% — débil, no abre`); continue; }
     // puerta de entrada tardía: el movimiento ya está maduro, el grid entra donde no le queda recorrido
     const PT = cfg.puertaTardia || null;
     if (PT) {
@@ -345,6 +363,36 @@ function procesarDia(estado, view, base, cfg, log) {
     if (cfg.soloValidados) {
       const aval = cfg.avalOOS ? cfg.avalOOS[sym] : undefined;
       if (!(aval > 0)) { say(`  · ${sym}: sin aval OOS positivo (${aval === undefined ? 'sin registro' : nf(aval, 2)}) → no abre`); continue; }
+    }
+    // contexto v2 pre-registrado (docs/PREREGISTRO-WALKFORWARD.md): la moneda debe estar
+    // sobreextendida o en compresión de volatilidad, y sin las trampas validadas
+    const CV2 = cfg.contextoV2 || null;
+    if (CV2) {
+      const diasV2 = Math.floor(past.length / 24) - 1;
+      if (diasV2 < 35) { say(`  · ${sym}: historial insuficiente para el contexto v2`); continue; }
+      const cV2 = []; for (let j = diasV2 - 20; j <= diasV2; j++) cV2.push(past[j * 24 + 23].c);
+      const sma20v = cV2.slice(-20).reduce((s, x) => s + x, 0) / 20;
+      const v20 = cV2.slice(-20);
+      const sd20v = Math.sqrt(v20.reduce((s, x) => s + (x - v20.reduce((a, y) => a + y, 0) / 20) ** 2, 0) / 20);
+      const pcierre = past[past.length - 1].c;
+      const bbpbv = (4 * sd20v) > 0 ? (pcierre - (sma20v - 2 * sd20v)) / (4 * sd20v) : null;
+      let subv = 0, bajv = 0; const nv2 = 14;
+      for (let k = diasV2 - nv2 + 1; k <= diasV2; k++) { const d2 = past[k * 24 + 23].c - past[(k - 1) * 24 + 23].c; if (d2 > 0) subv += d2; else bajv -= d2; }
+      const rsiV = bajv === 0 ? 100 : 100 - 100 / (1 + (subv / nv2) / (bajv / nv2));
+      let sTrV = 0, nTrV = 0;
+      for (let k = Math.max(1, diasV2 - 13); k <= diasV2; k++) { const cV = past[k * 24 + 23]; const tr = Math.max(cV.h - cV.l, Math.abs(cV.h - past[(k - 1) * 24 + 23].c), Math.abs(cV.l - past[(k - 1) * 24 + 23].c)); sTrV += tr; nTrV++; }
+      const atrDV = nTrV ? sTrV / nTrV : 0;
+      const zV = atrDV > 0 ? (pcierre - sma20v) / atrDV : null;
+      const bbWv = sma20v > 0 ? (4 * sd20v) / sma20v * 100 : null;
+      const ret24v = (pcierre / past[past.length - 25].c - 1) * 100;
+      const enContexto = (bbpbv !== null && bbpbv > (CV2.bb_pb_min ?? 0.8)) || (rsiV > (CV2.rsi_min ?? 70)) || (zV !== null && zV > (CV2.z_min ?? 2)) || (bbWv !== null && bbWv < (CV2.squeeze_w_max ?? 10));
+      const sinTrampaV2 = atrRatio <= (CV2.atr_ratio_max ?? 1.5) && ret24v > (CV2.ret24_min ?? -2);
+      estado.rachas = estado.rachas || {};
+      if (!enContexto || !sinTrampaV2) {
+        estado.rachas[sym] = 0;
+        say(`  · ${sym}: contexto v2 no presente (BB %B ${bbpbv === null ? '—' : nf(bbpbv, 2)}, RSI ${nf(rsiV, 0)}, ATR ${nf(atrRatio, 2)}x, ret24 ${nf(ret24v, 1)}%) → no abre`);
+        continue;
+      }
     }
     // estabilidad: los criterios deben cumplirse diasEstables días seguidos antes de entrar
     // (las puertas cambian de estado cada ~4 días: un día suelto no es señal, es ruido)
@@ -543,7 +591,7 @@ async function main() {
     if (!Number.isFinite(finArg)) throw new Error('fecha inválida en --tarde: ' + argTarde);
     const cfgSin = { ...cfg }; delete cfgSin.puertaTardia;
     console.log('\n■■■ PASADA 1 · sin puerta de entradas tardías ■■■');
-    const est0 = replay(cfgSin, datos, syms, t0, finArg, () => { });
+    const est0 = replay(cfgSin, datos, syms, t0, finArg, console.log);
     const m0 = metrics(est0, cfgSin);
     console.log(`sin puerta: ${m0.cerradas} cerradas, ${m0.winPct}% éxitos, PnL ${m0.pnl > 0 ? '+' : ''}${nf(m0.pnl, 2)}, media ${nf(m0.media, 2)}/op, peor ${nf(m0.peor, 1)}`);
     desgloseTarde(est0.cerradas, console.log);

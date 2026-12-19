@@ -120,6 +120,16 @@ y continuar únicamente con el protocolo prospectivo pre-registrado en papel.
   tabla de decisión con los contextos validados y trampas, niveles del grid de 2 días
   dibujados, caja del rango, fondo por veredicto, alertas, y el patrón no-repaint
   documentado (`expr[1]` + `lookahead_on` en todas las peticiones diarias). Autoexplicativo.
+- **`docs/PREREGISTRO-WALKFORWARD.md`** — el protocolo que hace firme el verde, registrado
+  el 19-12-2026 ANTES de cualquier operación: hipótesis v2 (grids largos 2d · 2x · contexto
+  de moneda + aval OOS), config congelada, criterios de éxito/fallo declarados (6 semanas,
+  ≥ 20 ops, media ≥ +0,50 USDT/op, peor > −55, cero liquidaciones) y la regla de archivo.
+- **`tools/validar-protocolo.js`** — el verificador semanal del protocolo:
+  `node tools/validar-protocolo.js` → EN CURSO / CUMPLIDO / FALLIDO con el detalle.
+- **El diario corre ahora el perfil del protocolo**: `config.json` congelado con
+  `horizonteDias: 2` · `rangoMetodo: distribucion` · `contextoV2` · `avalOOS` — lo que
+  abre el diario en papel ES lo que el escáner marca en verde. Un solo criterio, de la
+  web al diario al verificador.
 - **Datasets publicados en el repo** (`tools/`): `mineria-v2.csv` (253.910 operaciones con
   features v2, ~65 MB), `mineria-filas.csv`, `mineria-filas-corregida.csv`,
   `escenarios-filas.csv`, `cache-decada.json` (velas 2019-2026 de los 10 activos) y los
