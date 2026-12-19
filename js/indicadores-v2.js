@@ -47,6 +47,8 @@ const INDV2 = (() => {
     for (let k = Math.max(1, H.length - 720); k < H.length; k++) { const tr = Math.max(H[k].h - H[k].l, Math.abs(H[k].h - H[k - 1].c), Math.abs(H[k].l - H[k - 1].c)); sTrH += tr; nTrH++; }
     const atrH = atr14(H.slice(H.length - 14 * 24, H.length));
     const atrRatio = nTrH ? atrH / (sTrH / nTrH) : null;
+    const sma20rel = sma20 ? (P0 / sma20 - 1) * 100 : null;
+    const sma50rel = sma50 ? (P0 / sma50 - 1) * 100 : null;
     // BTC: drawdown 30d y contexto
     let btc_dd30 = null, btc_ret7 = null, btc_ret30 = null;
     if (btcH && btcH.length >= 30 * 24 + 1) {

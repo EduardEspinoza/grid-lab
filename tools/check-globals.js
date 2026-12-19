@@ -1,0 +1,76 @@
+'use strict';
+/* Guardia anti-"is not defined": carga TODOS los módulos de la web en un único contexto
+   (como el navegador, en orden de <script>), con un Proxy MÁGICO que registra cada
+   identificador global leído y no declarado. Luego invoca las funciones puras expuestas
+   (INDV2.compute) con datos sintéticos, dentro del mismo contexto. */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const DIR = path.join(__dirname, '..', 'js');
+const ORDEN = ['nucleo.js', 'motor.js', 'graficos.js', 'indicadores-v2.js', 'vistas-sim.js', 'vistas-lab.js', 'vistas-diario.js', 'app.js'];
+
+const NAVEGADOR = new Set(['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'location', 'fetch', 'console', 'setTimeout', 'setInterval', 'clearTimeout', 'requestAnimationFrame', 'URL', 'URLSearchParams', 'Blob', 'FileReader', 'Event', 'CustomEvent', 'history', 'screen', 'innerWidth', 'innerHeight', 'devicePixelRatio', 'alert', 'confirm', 'crypto', 'performance', 'getComputedStyle', 'addEventListener', 'removeEventListener', 'scrollTo', 'Math', 'JSON', 'Date', 'Intl', 'Number', 'String', 'Boolean', 'Object', 'Array', 'Set', 'Map', 'Infinity', 'NaN', 'undefined', 'globalThis', 'Symbol', 'Proxy', 'Reflect', 'parseFloat', 'parseInt', 'isNaN', 'isFinite', 'Promise', 'Error', 'TypeError', 'RangeError']);
+
+function magico(nombre) {
+  const h = {
+    get(t, p) {
+      if (p === Symbol.toPrimitive) return () => 0;
+      if (p === 'then' || p === 'constructor' || typeof p !== 'string') return undefined;
+      return magico(nombre + '.' + p);
+    },
+    apply() { return magico(nombre + '()'); },
+    construct() { return magico('new ' + nombre); },
+    has() { return true; }
+  };
+  return new Proxy(function () { }, h);
+}
+
+const errores = [];
+const leidosMap = new Map();
+const almacen = {}; // lo que los módulos asignan a globals (window.X, const compartidos)
+const declarados = new Set();
+for (const f of ORDEN) {
+  const s = fs.readFileSync(path.join(DIR, f), 'utf8');
+  for (const m of s.matchAll(/(?:^|\n)\s*(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/g)) declarados.add(m[1]);
+  for (const m of s.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=/g)) declarados.add(m[1]);
+}
+const global = new Proxy(almacen, {
+  get(t, prop) {
+    if (typeof prop !== 'string') return undefined;
+    if (prop in t) return t[prop];
+    if (NAVEGADOR.has(prop)) return magico('nav.' + prop);
+    if (declarados.has(prop)) return undefined; // declarado pero aún no ejecutado → no registrar
+    const m = leidosMap;
+    m.set(prop, (m.get(prop) || 0) + 1);
+    return magico('global.' + prop);
+  },
+  set(t, prop, v) { t[prop] = v; declarados.add(prop); return true; },
+  has() { return true; }
+});
+const ctx = vm.createContext(global);
+for (const f of ORDEN) {
+  try {
+    vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), ctx, { filename: f });
+  } catch (e) {
+    errores.push(`${f}: excepción en carga: ${e.message}`);
+  }
+}
+const leidos = leidosMap;
+if (leidos.size) errores.push(`identificadores LEÍDOS y no declarados → ${[...leidos.keys()].join(', ')}`);
+
+/* invocación con datos sintéticos — en Node puro (trazas reales, sin artefactos de vm) */
+try {
+  const { atr14: atr14Motor } = require(path.join(__dirname, '..', 'analizar.js'));
+  globalThis.atr14 = atr14Motor;
+  const H = []; let p = 100;
+  for (let i = 0; i < 300 * 24 + 1; i++) { const o = p; p = p * (1 + 0.02 * Math.sin(i / 30)); H.push({ t: Date.now() - (300 * 24 + 1 - i) * 3600000, o, h: Math.max(o, p) * 1.002, l: Math.min(o, p) * 0.998, c: p }); }
+  const src = fs.readFileSync(path.join(DIR, 'indicadores-v2.js'), 'utf8').replace(/window\.INDV2 = INDV2;/, 'globalThis.INDV2 = INDV2;');
+  (0, eval)(src);
+  const ind = globalThis.INDV2.compute(H, H.map(c => ({ t: c.t, c: c.c })));
+  const esperadas = ['P0', 'ret24', 'ret7', 'bb_pb', 'bb_w', 'rsi14', 'z20', 'sma20rel', 'sma50rel', 'slope20', 'atrRatio', 'atrD', 'btc_dd30', 'btc_ret7', 'btc_ret30', 'contextos', 'trampas', 'score', 'base'];
+  const faltan = esperadas.filter(k => !(k in ind));
+  if (faltan.length) errores.push('INDV2.compute: faltan claves → ' + faltan.join(', '));
+  else console.log('✔ INDV2.compute: todas las claves presentes (sma20rel incluida)');
+} catch (e) {
+  errores.push('INDV2.compute (smoke): ' + e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' | '));
+}
+console.log(errores.length ? '✘ HALLAZGOS:\n' + errores.map(e => '  - ' + e).join('\n') : '✔ sin referencias huérfanas detectadas');
+process.exit(errores.length ? 1 : 0);

@@ -1,17 +1,13 @@
-# cachés locales de velas (grandes, solo local)
-tools/cache-decada.json
+# cachés de velas crudas por moneda (regenerables con miner-descarga.js)
 tools/cache-top100/
 tools/cache-larga/
+tools/cache-v3/
 tools/cache-funding/
-tools/mineria-filas.csv
-tools/mineria-filas-corregida.csv
-tools/perfiles-barrido.json
 tools/mineria-path-high.csv
 tools/mineria-path-low.csv
 tools/mineria-fees-2x.csv
+tools/perfiles-barrido.json
 tools/perfiles-path-high.json
 tools/perfiles-path-low.json
 tools/perfiles-fees-2x.json
-tools/escenarios-filas.csv
-tools/mineria-v2.csv
-tools/cache-v3/
+# los datasets RESULTADO (mineria-*.csv, escenarios-filas.csv, cache-decada.json) SÍ se publican
