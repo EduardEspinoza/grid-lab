@@ -108,3 +108,25 @@ y continuar únicamente con el protocolo prospectivo pre-registrado en papel.
 - Ejecutar: `powershell -File tools/diario-local.ps1` (corre la pasada y publica).
 - El workflow de Actions existe como respaldo, pero **Binance responde HTTP 451 a las IPs
   de los runners de GitHub** (comprobado el 17-12): el diario debe correr local.
+
+## 7. Documentación para agentes, indicador TradingView y datasets
+
+- **`docs/CALCULOS-V2.md`** — la documentación de cálculos: pipeline completo, fórmulas
+  exactas de cada indicador (RSI, Bollinger %B, z-score, pendiente, BTC drawdown,
+  ATR-ratio, funding) con su referencia validada, las reglas anti-lookahead, la métrica
+  "sem-pond" (ponderación semanal con monedas por igual), por qué se hace así (las tres
+  lecciones: lookahead, agregación, comparaciones múltiples) y el índice de datasets.
+- **`docs/gridlab-v2.pine`** — indicador de TradingView (Pine v6, overlay en gráfico 1h):
+  tabla de decisión con los contextos validados y trampas, niveles del grid de 2 días
+  dibujados, caja del rango, fondo por veredicto, alertas, y el patrón no-repaint
+  documentado (`expr[1]` + `lookahead_on` en todas las peticiones diarias). Autoexplicativo.
+- **Datasets publicados en el repo** (`tools/`): `mineria-v2.csv` (253.910 operaciones con
+  features v2, ~65 MB), `mineria-filas.csv`, `mineria-filas-corregida.csv`,
+  `escenarios-filas.csv`, `cache-decada.json` (velas 2019-2026 de los 10 activos) y los
+  perfiles del revisor. Solo los cachés de velas crudas por moneda quedan locales
+  (regenerables con `node tools/miner-descarga.js`).
+- **`tools/check-globals.js`** — guardia anti-errores: carga los 8 módulos de la web en un
+  sandbox con registro de identificadores huérfanos y hace smoke de `INDV2.compute`.
+  `node tools/check-globals.js` → debe terminar en verde.
+- **La regla del proyecto tras el fallo `sma20rel`**: cualquier cambio en la web pasa por
+  `node tools/check-globals.js` antes de confirmarse.
