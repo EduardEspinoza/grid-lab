@@ -19,6 +19,7 @@ $('opScan').addEventListener('click', async () => {
     // BTC una sola vez (300 días) para el drawdown 30d de todos los escaneos
     let nowH0 = Date.now(); nowH0 -= nowH0 % 3600000;
     const btcH = (await fetchRange('BTCUSDT', '1h', nowH0 - 300 * DAY, nowH0, 300 * 24 + 5)).map(k => ({ t: k.t, c: k.c }));
+    const MNLIVE = await getMinNot(); // notional mínimo real por par (exchangeInfo) — el margen del dossier sale de aquí
     for (let i = 0; i < top.length; i++) {
       if (opScanStopFlag) break;
       const sym = top[i].symbol;
@@ -32,7 +33,7 @@ $('opScan').addEventListener('click', async () => {
         if (!ind) {
           const H = await fetchRange(sym, '1h', nowH2 - 300 * DAY, nowH2, 300 * 24 + 5);
           if (!H || H.length < 260 * 24) { rows.push({ sym, verdict: '🔴 nueva', cls: 'neg', motivo: 'historial insuficiente (< 260 días)', price: 0 }); await new Promise(r => setTimeout(r, 60)); renderScan(rows, top.length, i + 1); continue; }
-          ind = INDV2.compute(H, btcH);
+          ind = INDV2.compute(H, btcH, MNLIVE[sym] ?? MNLIVE._default);
           try { localStorage.setItem('gl:v2ind|' + sym, JSON.stringify({ ts: Date.now(), ind })); } catch (e) { }
         }
         if (!ind) { rows.push({ sym, verdict: '🔴 nueva', cls: 'neg', motivo: 'historial insuficiente', price: 0 }); }

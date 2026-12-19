@@ -107,8 +107,10 @@ const INDV2 = (() => {
      Secciones obligatorias: contexto moneda · contexto BTC · indicadores técnicos ·
      dirección evaluada con evidencia (incluido por qué NO corto/neutro) · rango ·
      apalancamiento · condición de stop · liquidez · funding. */
-  function estudio(H, btcH, funding, sym) {
-    const base = compute(H, btcH, null);
+  function estudio(H, btcH, funding, sym, minNot) {
+    // minNot: número (notional de ESTE símbolo, resuelto por el llamador) o mapa {sym: n, _default}
+    const mnNum = typeof minNot === 'number' ? minNot : ((minNot && (minNot[sym] ?? minNot._default)) || 5);
+    const base = compute(H, btcH, mnNum);
     if (!base) return null;
     const prev = H.length - 2;
     // volumen y liquidez (quote USDT aproximado de las últimas 24h cerradas)

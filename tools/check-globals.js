@@ -73,14 +73,21 @@ try {
   if (ruta1 === undefined || ruta1 === null || faltan1.length) errores.push('compute (escáner): faltan claves → ' + faltan1.join(', '));
   else if (ruta2 === undefined || ruta2 === null || faltan2.length) errores.push('recomienda (Hoy): faltan claves → ' + faltan2.join(', '));
   else console.log(`✔ INDV2: las dos rutas de la web completas · N2 = ${ruta2.N2} · margen2 = ${ruta2.margen2} USDT`);
-  // ruta 3: el estudio documentado (dossier) — claves de sección obligatorias
+  // ruta 3: el estudio documentado (dossier) — claves de sección obligatorias + margen correcto
   const estudioClaves = ['sym', 'rsi14', 'bb_pb', 'z20', 'atrRatio', 'btc_dd30', 'btc_rsi14', 'liq24', 'rvol', 'fundingAct', 'corr30', 'beta30', 'dir', 'riesgos', 'lo2', 'hi2', 'N2', 'margen2'];
   const fundRows = H.slice(0, H.length - 20).filter((_, i) => i % 8 === 0).map(c => [c.t + 16 * 3600e3, 0.0001]); // funding sintético cada 8h
-  const ruta3 = globalThis.INDV2.estudio(H, H.map(c => ({ t: c.t, c: c.c })), fundRows, 'SINTETICO');
+  const ruta3 = globalThis.INDV2.estudio(H, H.map(c => ({ t: c.t, c: c.c })), fundRows, 'SINTETICO', 20); // número: notional real del símbolo
+  const ruta3b = globalThis.INDV2.estudio(H, H.map(c => ({ t: c.t, c: c.c })), fundRows, 'SINTETICO', { SINTETICO: 20, _default: 5 }); // mapa
   const faltan3 = estudioClaves.filter(k => !(k in ruta3));
   if (!ruta3 || faltan3.length) errores.push('estudio: faltan claves → ' + faltan3.join(', '));
-  else if (ruta3.fundingAct === null || ruta3.fundingAct === undefined) errores.push('estudio: la ruta de funding no devuelve fundingAct (lowerBound rota)');
-  else console.log(`✔ INDV2.estudio: dossier completo (liquidez 24h = ${ruta3.liq24.toFixed(0)} USDT · funding ${ruta3.fundingTxt} · β = ${ruta3.beta30 === null ? '—' : ruta3.beta30.toFixed(2)})`);
+  else {
+    // el margen del dossier debe salir del notional real del símbolo (20), no del default (5):
+    // margen = ceil(minNot × 1,6 × (N+1) / apalancamiento × 1,02)
+    const esperado = Math.ceil(20 * 1.6 * (ruta3.N2 + 1) / 2 * 1.02);
+    if (ruta3.margen2 !== esperado || ruta3b.margen2 !== esperado) errores.push(`estudio: margen2 ${ruta3.margen2}/${ruta3b.margen2} ≠ ceil(minNot×1,6×(N+1)/lev×1,02) = ${esperado} (¿el notional real llegó a compute?)`);
+    else console.log(`✔ INDV2.estudio: dossier completo · margen2 ${ruta3.margen2} USDT sale del notional del símbolo (20, no el default), número y mapa`);
+  }
+  if (ruta3 && (ruta3.fundingAct === null || ruta3.fundingAct === undefined)) errores.push('estudio: la ruta de funding no devuelve fundingAct (lowerBound rota)');
 } catch (e) {
   errores.push('INDV2 (smoke): ' + e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' | '));
 }

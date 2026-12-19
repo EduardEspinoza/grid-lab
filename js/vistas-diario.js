@@ -95,7 +95,7 @@ async function opRun() {
     checks.push({ ok: oos !== undefined ? oos > 0 : false, t: 'Aval fuera de muestra', d: oos !== undefined ? ('El perfil registrado rindió ' + (oos > 0 ? '+' : '') + nf(oos, 2) + ' USDT/grid en su prueba OOS histórica; no garantiza resultados futuros.') : 'No hay un aval OOS positivo registrado para este activo. «Sugerencia» solo genera un candidato de investigación y no habilita abrirlo.' });
     // EL veredicto + el estudio documentado: una sola fuente (el dossier) para veredicto y parámetros
     const fundingRows = await api('/fapi/v1/fundingRate?symbol=' + sym + '&limit=3').then(a => a.map(f => [+new Date(f.fundingTime), +f.fundingRate])).catch(() => null);
-    const est = INDV2.estudio(d.H, d.B.map(b => ({ t: b.t, c: b.c })), fundingRows, sym);
+    const est = INDV2.estudio(d.H, d.B.map(b => ({ t: b.t, c: b.c })), fundingRows, sym, mn);
     const ver = INDV2.veredicto(est, oos);
     const vCls = ver.estado === 'verde' ? 'v-open' : (ver.estado === 'papel' ? 'v-warn' : 'v-no');
     // render
