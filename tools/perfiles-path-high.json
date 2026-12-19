@@ -1,0 +1,2343 @@
+{
+  "input": "tools\\mineria-path-high.csv",
+  "cutoff": "2026-06-01T00:00:00.000Z",
+  "rowCount": 201576,
+  "methodology": {
+    "contextFeatures": [
+      "BTC7d",
+      "BTC30d",
+      "BTCvsSMA50",
+      "RSI14",
+      "ATRratio",
+      "staysP",
+      "horaUTC"
+    ],
+    "interactionOrders": [
+      1,
+      2,
+      3
+    ],
+    "outcome": "weekly equal-weighted mean of per-coin-week net PnL / estimated margin",
+    "costs": "fees and funding from simulator; no slippage or order-book impact",
+    "status": "exploratory only; validation has been inspected repeatedly and is not an untouched holdout"
+  },
+  "pooled": {
+    "profilesWithMinimumSupport": 13122,
+    "profilesPositiveInBothSplits": 4316,
+    "discoveryWeeksMin": 20,
+    "validationWeeksMin": 8,
+    "exploratoryTailScreen": {
+      "requirements": "p10 > 0% and worst week > -20% in both splits",
+      "passingProfiles": 0,
+      "topPassingByDiscoveryMean": []
+    },
+    "topByDiscoveryMean": [
+      {
+        "profile": "long|3x|10d|paso>=4|BTC7d=-3:3&BTCvsSMA50=bajo",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 15.749307805368309,
+          "medianPctMargin": 7.998483127545178,
+          "p10PctMargin": -6.295454545454546,
+          "worstWeekPctMargin": -18.963540659882124,
+          "profitableWeeksPct": 70
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 15.69715754173617,
+          "medianPctMargin": 10.476264311085739,
+          "p10PctMargin": -24.62459150326798,
+          "worstWeekPctMargin": -36.77144572349794,
+          "profitableWeeksPct": 72.72727272727273
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 15,
+        "discoveryAssetWeeks": 56,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTC7d=-3:3&BTCvsSMA50=bajo&staysP=>=80",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 15.749307805368309,
+          "medianPctMargin": 7.998483127545178,
+          "p10PctMargin": -6.295454545454546,
+          "worstWeekPctMargin": -18.963540659882124,
+          "profitableWeeksPct": 70
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 15.69715754173617,
+          "medianPctMargin": 10.476264311085739,
+          "p10PctMargin": -24.62459150326798,
+          "worstWeekPctMargin": -36.77144572349794,
+          "profitableWeeksPct": 72.72727272727273
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 15,
+        "discoveryAssetWeeks": 56,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTCvsSMA50=bajo&ATRratio=1:1.5",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 15.340333734281877,
+          "medianPctMargin": 7.112519425019426,
+          "p10PctMargin": -20.48001135043818,
+          "worstWeekPctMargin": -37.676726068086424,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": 7.76283221736406,
+          "medianPctMargin": 4.5681818181818175,
+          "p10PctMargin": -10.30314196385625,
+          "worstWeekPctMargin": -51.13547260141037,
+          "profitableWeeksPct": 75
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 23,
+        "discoveryAssetWeeks": 69,
+        "validationAssetWeeks": 32
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTCvsSMA50=bajo&ATRratio=1:1.5&staysP=>=80",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 15.340333734281877,
+          "medianPctMargin": 7.112519425019426,
+          "p10PctMargin": -20.48001135043818,
+          "worstWeekPctMargin": -37.676726068086424,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": 7.76283221736406,
+          "medianPctMargin": 4.5681818181818175,
+          "p10PctMargin": -10.30314196385625,
+          "worstWeekPctMargin": -51.13547260141037,
+          "profitableWeeksPct": 75
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 23,
+        "discoveryAssetWeeks": 69,
+        "validationAssetWeeks": 32
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTC7d=-3:3&ATRratio=1:1.5",
+        "discovery": {
+          "weeks": 23,
+          "meanPctMargin": 14.863155185639432,
+          "medianPctMargin": 11.466666666666667,
+          "p10PctMargin": -17.548780487804876,
+          "worstWeekPctMargin": -32.22727272727273,
+          "profitableWeeksPct": 65.21739130434783
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 7.760871185530354,
+          "medianPctMargin": 4.5681818181818175,
+          "p10PctMargin": -51.13547260141037,
+          "worstWeekPctMargin": -51.13547260141037,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 43,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTC7d=-3:3&ATRratio=1:1.5&staysP=>=80",
+        "discovery": {
+          "weeks": 23,
+          "meanPctMargin": 14.863155185639432,
+          "medianPctMargin": 11.466666666666667,
+          "p10PctMargin": -17.548780487804876,
+          "worstWeekPctMargin": -32.22727272727273,
+          "profitableWeeksPct": 65.21739130434783
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 7.760871185530354,
+          "medianPctMargin": 4.5681818181818175,
+          "p10PctMargin": -51.13547260141037,
+          "worstWeekPctMargin": -51.13547260141037,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 43,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTC7d=-3:3&ATRratio=1:1.5",
+        "discovery": {
+          "weeks": 21,
+          "meanPctMargin": 14.800743645512918,
+          "medianPctMargin": 13.799999999999999,
+          "p10PctMargin": -5.9393939393939394,
+          "worstWeekPctMargin": -13.995670995670995,
+          "profitableWeeksPct": 80.95238095238095
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 5.406653200045801,
+          "medianPctMargin": 0.4692907801418447,
+          "p10PctMargin": -25.280077369439073,
+          "worstWeekPctMargin": -25.280077369439073,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 22,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTC7d=-3:3&ATRratio=1:1.5&staysP=>=80",
+        "discovery": {
+          "weeks": 21,
+          "meanPctMargin": 14.800743645512918,
+          "medianPctMargin": 13.799999999999999,
+          "p10PctMargin": -5.9393939393939394,
+          "worstWeekPctMargin": -13.995670995670995,
+          "profitableWeeksPct": 80.95238095238095
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 5.406653200045801,
+          "medianPctMargin": 0.4692907801418447,
+          "p10PctMargin": -25.280077369439073,
+          "worstWeekPctMargin": -25.280077369439073,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 22,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTCvsSMA50=bajo&ATRratio=0.75:1",
+        "discovery": {
+          "weeks": 22,
+          "meanPctMargin": 11.056184298477852,
+          "medianPctMargin": 3.148936170212766,
+          "p10PctMargin": -19.97160866910867,
+          "worstWeekPctMargin": -24.84090909090909,
+          "profitableWeeksPct": 63.63636363636363
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 19.924828878135717,
+          "medianPctMargin": 17.953787878787878,
+          "p10PctMargin": 8.988238475435583,
+          "worstWeekPctMargin": -16.750000000000004,
+          "profitableWeeksPct": 90.9090909090909
+        },
+        "discoveryAssets": 19,
+        "validationAssets": 12,
+        "discoveryAssetWeeks": 37,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTCvsSMA50=bajo&ATRratio=0.75:1&staysP=>=80",
+        "discovery": {
+          "weeks": 22,
+          "meanPctMargin": 11.056184298477852,
+          "medianPctMargin": 3.148936170212766,
+          "p10PctMargin": -19.97160866910867,
+          "worstWeekPctMargin": -24.84090909090909,
+          "profitableWeeksPct": 63.63636363636363
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 19.924828878135717,
+          "medianPctMargin": 17.953787878787878,
+          "p10PctMargin": 8.988238475435583,
+          "worstWeekPctMargin": -16.750000000000004,
+          "profitableWeeksPct": 90.9090909090909
+        },
+        "discoveryAssets": 19,
+        "validationAssets": 12,
+        "discoveryAssetWeeks": 37,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTC7d=-3:3&BTCvsSMA50=bajo",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 10.498655364057962,
+          "medianPctMargin": 5.332648060338153,
+          "p10PctMargin": -4.196969696969697,
+          "worstWeekPctMargin": -12.642712216604812,
+          "profitableWeeksPct": 70
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 10.110074927530642,
+          "medianPctMargin": 6.98211944719514,
+          "p10PctMargin": -16.697928829988417,
+          "worstWeekPctMargin": -25.074879147316967,
+          "profitableWeeksPct": 72.72727272727273
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 15,
+        "discoveryAssetWeeks": 56,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTC7d=-3:3&BTCvsSMA50=bajo&staysP=>=80",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 10.498655364057962,
+          "medianPctMargin": 5.332648060338153,
+          "p10PctMargin": -4.196969696969697,
+          "worstWeekPctMargin": -12.642712216604812,
+          "profitableWeeksPct": 70
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 10.110074927530642,
+          "medianPctMargin": 6.98211944719514,
+          "p10PctMargin": -16.697928829988417,
+          "worstWeekPctMargin": -25.074879147316967,
+          "profitableWeeksPct": 72.72727272727273
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 15,
+        "discoveryAssetWeeks": 56,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTCvsSMA50=bajo&ATRratio=1:1.5",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 10.225015187754554,
+          "medianPctMargin": 4.736857194985275,
+          "p10PctMargin": -13.657620230200875,
+          "worstWeekPctMargin": -25.11911633636837,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": 4.5779270918872506,
+          "medianPctMargin": 3.045454545454545,
+          "p10PctMargin": -6.8680398085159995,
+          "worstWeekPctMargin": -41.30673313828878,
+          "profitableWeeksPct": 75
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 23,
+        "discoveryAssetWeeks": 69,
+        "validationAssetWeeks": 32
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTCvsSMA50=bajo&ATRratio=1:1.5&staysP=>=80",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 10.225015187754554,
+          "medianPctMargin": 4.736857194985275,
+          "p10PctMargin": -13.657620230200875,
+          "worstWeekPctMargin": -25.11911633636837,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": 4.5779270918872506,
+          "medianPctMargin": 3.045454545454545,
+          "p10PctMargin": -6.8680398085159995,
+          "worstWeekPctMargin": -41.30673313828878,
+          "profitableWeeksPct": 75
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 23,
+        "discoveryAssetWeeks": 69,
+        "validationAssetWeeks": 32
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTC7d=-3:3&ATRratio=1:1.5",
+        "discovery": {
+          "weeks": 23,
+          "meanPctMargin": 9.907888272783774,
+          "medianPctMargin": 7.644444444444445,
+          "p10PctMargin": -11.701612903225808,
+          "worstWeekPctMargin": -21.484848484848484,
+          "profitableWeeksPct": 65.21739130434783
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 4.2171985983239235,
+          "medianPctMargin": 3.045454545454545,
+          "p10PctMargin": -41.30673313828878,
+          "worstWeekPctMargin": -41.30673313828878,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 43,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTC7d=-3:3&ATRratio=1:1.5&staysP=>=80",
+        "discovery": {
+          "weeks": 23,
+          "meanPctMargin": 9.907888272783774,
+          "medianPctMargin": 7.644444444444445,
+          "p10PctMargin": -11.701612903225808,
+          "worstWeekPctMargin": -21.484848484848484,
+          "profitableWeeksPct": 65.21739130434783
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 4.2171985983239235,
+          "medianPctMargin": 3.045454545454545,
+          "p10PctMargin": -41.30673313828878,
+          "worstWeekPctMargin": -41.30673313828878,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 43,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|BTC7d=-3:3&ATRratio=1:1.5",
+        "discovery": {
+          "weeks": 21,
+          "meanPctMargin": 9.864978397228827,
+          "medianPctMargin": 9.2,
+          "p10PctMargin": -3.9591836734693877,
+          "worstWeekPctMargin": -9.329468599033817,
+          "profitableWeeksPct": 80.95238095238095
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 3.6049526189436873,
+          "medianPctMargin": 0.3172029172029169,
+          "p10PctMargin": -16.855510204081632,
+          "worstWeekPctMargin": -16.855510204081632,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 22,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|BTC7d=-3:3&ATRratio=1:1.5&staysP=>=80",
+        "discovery": {
+          "weeks": 21,
+          "meanPctMargin": 9.864978397228827,
+          "medianPctMargin": 9.2,
+          "p10PctMargin": -3.9591836734693877,
+          "worstWeekPctMargin": -9.329468599033817,
+          "profitableWeeksPct": 80.95238095238095
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 3.6049526189436873,
+          "medianPctMargin": 0.3172029172029169,
+          "p10PctMargin": -16.855510204081632,
+          "worstWeekPctMargin": -16.855510204081632,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 22,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|3x|5d|paso2:4|RSI14=>70&ATRratio=>2",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 9.277959537640108,
+          "medianPctMargin": 11.637908666320705,
+          "p10PctMargin": -12.568181818181818,
+          "worstWeekPctMargin": -14.222222222222221,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": -3.373979803552834,
+          "medianPctMargin": -5.556565656565657,
+          "p10PctMargin": -34.85294117647059,
+          "worstWeekPctMargin": -34.85294117647059,
+          "profitableWeeksPct": 44.44444444444444
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 39,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|3x|5d|paso2:4|RSI14=>70&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 9.277959537640108,
+          "medianPctMargin": 11.637908666320705,
+          "p10PctMargin": -12.568181818181818,
+          "worstWeekPctMargin": -14.222222222222221,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": -3.373979803552834,
+          "medianPctMargin": -5.556565656565657,
+          "p10PctMargin": -34.85294117647059,
+          "worstWeekPctMargin": -34.85294117647059,
+          "profitableWeeksPct": 44.44444444444444
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 39,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTC7d=-3:3",
+        "discovery": {
+          "weeks": 39,
+          "meanPctMargin": 9.24289589190729,
+          "medianPctMargin": 6.273530087559499,
+          "p10PctMargin": -18.708410636982066,
+          "worstWeekPctMargin": -110.65401353965183,
+          "profitableWeeksPct": 69.23076923076923
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 12.824321243023611,
+          "medianPctMargin": 10.54644652872501,
+          "p10PctMargin": -18.005311146259775,
+          "worstWeekPctMargin": -36.77144572349794,
+          "profitableWeeksPct": 61.904761904761905
+        },
+        "discoveryAssets": 35,
+        "validationAssets": 22,
+        "discoveryAssetWeeks": 111,
+        "validationAssetWeeks": 68
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTC7d=-3:3&staysP=>=80",
+        "discovery": {
+          "weeks": 39,
+          "meanPctMargin": 9.24289589190729,
+          "medianPctMargin": 6.273530087559499,
+          "p10PctMargin": -18.708410636982066,
+          "worstWeekPctMargin": -110.65401353965183,
+          "profitableWeeksPct": 69.23076923076923
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 12.824321243023611,
+          "medianPctMargin": 10.54644652872501,
+          "p10PctMargin": -18.005311146259775,
+          "worstWeekPctMargin": -36.77144572349794,
+          "profitableWeeksPct": 61.904761904761905
+        },
+        "discoveryAssets": 35,
+        "validationAssets": 22,
+        "discoveryAssetWeeks": 111,
+        "validationAssetWeeks": 68
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|ATRratio=>2&horaUTC=20",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 8.799515406162467,
+          "medianPctMargin": 8.235294117647058,
+          "p10PctMargin": -15.120267379679145,
+          "worstWeekPctMargin": -30.823529411764707,
+          "profitableWeeksPct": 85
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 17.026965247021973,
+          "medianPctMargin": 6.3735969113628705,
+          "p10PctMargin": -29.383333333333333,
+          "worstWeekPctMargin": -29.383333333333333,
+          "profitableWeeksPct": 80
+        },
+        "discoveryAssets": 16,
+        "validationAssets": 17,
+        "discoveryAssetWeeks": 30,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|ATRratio=>2&staysP=>=80&horaUTC=20",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 8.799515406162467,
+          "medianPctMargin": 8.235294117647058,
+          "p10PctMargin": -15.120267379679145,
+          "worstWeekPctMargin": -30.823529411764707,
+          "profitableWeeksPct": 85
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 17.026965247021973,
+          "medianPctMargin": 6.3735969113628705,
+          "p10PctMargin": -29.383333333333333,
+          "worstWeekPctMargin": -29.383333333333333,
+          "profitableWeeksPct": 80
+        },
+        "discoveryAssets": 16,
+        "validationAssets": 17,
+        "discoveryAssetWeeks": 30,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|3x|5d|paso2:4|BTCvsSMA50=sobre&ATRratio=>2",
+        "discovery": {
+          "weeks": 27,
+          "meanPctMargin": 8.636920570974807,
+          "medianPctMargin": 10.866290062832936,
+          "p10PctMargin": -12.568181818181818,
+          "worstWeekPctMargin": -14.222222222222221,
+          "profitableWeeksPct": 74.07407407407408
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 0.8667442180131335,
+          "medianPctMargin": 0.7159090909090908,
+          "p10PctMargin": -11.793650793650794,
+          "worstWeekPctMargin": -11.793650793650794,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 23,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 49,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|5d|paso2:4|BTCvsSMA50=sobre&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 27,
+          "meanPctMargin": 8.636920570974807,
+          "medianPctMargin": 10.866290062832936,
+          "p10PctMargin": -12.568181818181818,
+          "worstWeekPctMargin": -14.222222222222221,
+          "profitableWeeksPct": 74.07407407407408
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 0.8667442180131335,
+          "medianPctMargin": 0.7159090909090908,
+          "p10PctMargin": -11.793650793650794,
+          "worstWeekPctMargin": -11.793650793650794,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 23,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 49,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTC7d=-3:3&BTCvsSMA50=bajo",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 8.450868071744347,
+          "medianPctMargin": 5.863443963443964,
+          "p10PctMargin": -7.166666666666667,
+          "worstWeekPctMargin": -9.91871794871795,
+          "profitableWeeksPct": 80
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 5.379852476701425,
+          "medianPctMargin": 5.102832339229396,
+          "p10PctMargin": -26.012348674479462,
+          "worstWeekPctMargin": -27.55457916671934,
+          "profitableWeeksPct": 63.63636363636363
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 15,
+        "discoveryAssetWeeks": 59,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTC7d=-3:3&BTCvsSMA50=bajo&staysP=>=80",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 8.450868071744347,
+          "medianPctMargin": 5.863443963443964,
+          "p10PctMargin": -7.166666666666667,
+          "worstWeekPctMargin": -9.91871794871795,
+          "profitableWeeksPct": 80
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 5.379852476701425,
+          "medianPctMargin": 5.102832339229396,
+          "p10PctMargin": -26.012348674479462,
+          "worstWeekPctMargin": -27.55457916671934,
+          "profitableWeeksPct": 63.63636363636363
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 15,
+        "discoveryAssetWeeks": 59,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|5d|paso2:4|ATRratio=>2",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 8.412495279751527,
+          "medianPctMargin": 10.616161616161616,
+          "p10PctMargin": -5.773431410504581,
+          "worstWeekPctMargin": -14.222222222222221,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 16,
+          "meanPctMargin": 2.3841165059738167,
+          "medianPctMargin": 0.7159090909090908,
+          "p10PctMargin": -11.793650793650794,
+          "worstWeekPctMargin": -11.845142884541621,
+          "profitableWeeksPct": 56.25
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 33,
+        "discoveryAssetWeeks": 57,
+        "validationAssetWeeks": 50
+      },
+      {
+        "profile": "long|3x|5d|paso2:4|ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 8.412495279751527,
+          "medianPctMargin": 10.616161616161616,
+          "p10PctMargin": -5.773431410504581,
+          "worstWeekPctMargin": -14.222222222222221,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 16,
+          "meanPctMargin": 2.3841165059738167,
+          "medianPctMargin": 0.7159090909090908,
+          "p10PctMargin": -11.793650793650794,
+          "worstWeekPctMargin": -11.845142884541621,
+          "profitableWeeksPct": 56.25
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 33,
+        "discoveryAssetWeeks": 57,
+        "validationAssetWeeks": 50
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|RSI14=>70&ATRratio=>2",
+        "discovery": {
+          "weeks": 23,
+          "meanPctMargin": 8.222098269874486,
+          "medianPctMargin": 8.68,
+          "p10PctMargin": -13.421420083184792,
+          "worstWeekPctMargin": -21.446768101179867,
+          "profitableWeeksPct": 73.91304347826086
+        },
+        "validation": {
+          "weeks": 14,
+          "meanPctMargin": 14.71414270299652,
+          "medianPctMargin": 11.552743824802649,
+          "p10PctMargin": -12.235294117647058,
+          "worstWeekPctMargin": -23.663359710099385,
+          "profitableWeeksPct": 64.28571428571429
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 36,
+        "validationAssetWeeks": 20
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|RSI14=>70&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 23,
+          "meanPctMargin": 8.222098269874486,
+          "medianPctMargin": 8.68,
+          "p10PctMargin": -13.421420083184792,
+          "worstWeekPctMargin": -21.446768101179867,
+          "profitableWeeksPct": 73.91304347826086
+        },
+        "validation": {
+          "weeks": 14,
+          "meanPctMargin": 14.71414270299652,
+          "medianPctMargin": 11.552743824802649,
+          "p10PctMargin": -12.235294117647058,
+          "worstWeekPctMargin": -23.663359710099385,
+          "profitableWeeksPct": 64.28571428571429
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 36,
+        "validationAssetWeeks": 20
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|ATRratio=>2",
+        "discovery": {
+          "weeks": 36,
+          "meanPctMargin": 8.088160589135917,
+          "medianPctMargin": 8.235294117647058,
+          "p10PctMargin": -13.421420083184792,
+          "worstWeekPctMargin": -21.446768101179867,
+          "profitableWeeksPct": 72.22222222222221
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 3.045854328361252,
+          "medianPctMargin": 3.6341463414634134,
+          "p10PctMargin": -15.493908999497236,
+          "worstWeekPctMargin": -51.705882352941174,
+          "profitableWeeksPct": 61.904761904761905
+        },
+        "discoveryAssets": 27,
+        "validationAssets": 32,
+        "discoveryAssetWeeks": 56,
+        "validationAssetWeeks": 56
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 36,
+          "meanPctMargin": 8.088160589135917,
+          "medianPctMargin": 8.235294117647058,
+          "p10PctMargin": -13.421420083184792,
+          "worstWeekPctMargin": -21.446768101179867,
+          "profitableWeeksPct": 72.22222222222221
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 3.045854328361252,
+          "medianPctMargin": 3.6341463414634134,
+          "p10PctMargin": -15.493908999497236,
+          "worstWeekPctMargin": -51.705882352941174,
+          "profitableWeeksPct": 61.904761904761905
+        },
+        "discoveryAssets": 27,
+        "validationAssets": 32,
+        "discoveryAssetWeeks": 56,
+        "validationAssetWeeks": 56
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|BTCvsSMA50=sobre&ATRratio=>2",
+        "discovery": {
+          "weeks": 27,
+          "meanPctMargin": 8.07241787382016,
+          "medianPctMargin": 10.103970741901776,
+          "p10PctMargin": -18.424246326883242,
+          "worstWeekPctMargin": -30.959527427992477,
+          "profitableWeeksPct": 74.07407407407408
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 7.09696647982654,
+          "medianPctMargin": 4.227531727531727,
+          "p10PctMargin": -19.815847247990106,
+          "worstWeekPctMargin": -19.815847247990106,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 51,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|BTCvsSMA50=sobre&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 27,
+          "meanPctMargin": 8.07241787382016,
+          "medianPctMargin": 10.103970741901776,
+          "p10PctMargin": -18.424246326883242,
+          "worstWeekPctMargin": -30.959527427992477,
+          "profitableWeeksPct": 74.07407407407408
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 7.09696647982654,
+          "medianPctMargin": 4.227531727531727,
+          "p10PctMargin": -19.815847247990106,
+          "worstWeekPctMargin": -19.815847247990106,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 51,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|RSI14=>70&ATRratio=>2",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 7.881846748576859,
+          "medianPctMargin": 11.411032801886462,
+          "p10PctMargin": -18.424246326883242,
+          "worstWeekPctMargin": -30.959527427992477,
+          "profitableWeeksPct": 70.83333333333334
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 3.1333706129505834,
+          "medianPctMargin": 1.3303571428571428,
+          "p10PctMargin": -17.993815708101423,
+          "worstWeekPctMargin": -17.993815708101423,
+          "profitableWeeksPct": 55.55555555555556
+        },
+        "discoveryAssets": 22,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|RSI14=>70&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 7.881846748576859,
+          "medianPctMargin": 11.411032801886462,
+          "p10PctMargin": -18.424246326883242,
+          "worstWeekPctMargin": -30.959527427992477,
+          "profitableWeeksPct": 70.83333333333334
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 3.1333706129505834,
+          "medianPctMargin": 1.3303571428571428,
+          "p10PctMargin": -17.993815708101423,
+          "worstWeekPctMargin": -17.993815708101423,
+          "profitableWeeksPct": 55.55555555555556
+        },
+        "discoveryAssets": 22,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|ATRratio=>2",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 7.619220024792891,
+          "medianPctMargin": 9.988173379472945,
+          "p10PctMargin": -18.424246326883242,
+          "worstWeekPctMargin": -38.12974962417707,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 17,
+          "meanPctMargin": 3.5693238808193373,
+          "medianPctMargin": -2.6638422553056706,
+          "p10PctMargin": -22.09090909090909,
+          "worstWeekPctMargin": -25.99444444444444,
+          "profitableWeeksPct": 47.05882352941176
+        },
+        "discoveryAssets": 27,
+        "validationAssets": 36,
+        "discoveryAssetWeeks": 59,
+        "validationAssetWeeks": 52
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 7.619220024792891,
+          "medianPctMargin": 9.988173379472945,
+          "p10PctMargin": -18.424246326883242,
+          "worstWeekPctMargin": -38.12974962417707,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 17,
+          "meanPctMargin": 3.5693238808193373,
+          "medianPctMargin": -2.6638422553056706,
+          "p10PctMargin": -22.09090909090909,
+          "worstWeekPctMargin": -25.99444444444444,
+          "profitableWeeksPct": 47.05882352941176
+        },
+        "discoveryAssets": 27,
+        "validationAssets": 36,
+        "discoveryAssetWeeks": 59,
+        "validationAssetWeeks": 52
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTCvsSMA50=bajo&ATRratio=0.75:1",
+        "discovery": {
+          "weeks": 22,
+          "meanPctMargin": 7.370587276407208,
+          "medianPctMargin": 2.1,
+          "p10PctMargin": -13.317440394568052,
+          "worstWeekPctMargin": -16.560606060606062,
+          "profitableWeeksPct": 63.63636363636363
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 13.283666010352361,
+          "medianPctMargin": 11.96609977324263,
+          "p10PctMargin": 5.992882296658644,
+          "worstWeekPctMargin": -11.166666666666668,
+          "profitableWeeksPct": 90.9090909090909
+        },
+        "discoveryAssets": 19,
+        "validationAssets": 12,
+        "discoveryAssetWeeks": 37,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTCvsSMA50=bajo&ATRratio=0.75:1&staysP=>=80",
+        "discovery": {
+          "weeks": 22,
+          "meanPctMargin": 7.370587276407208,
+          "medianPctMargin": 2.1,
+          "p10PctMargin": -13.317440394568052,
+          "worstWeekPctMargin": -16.560606060606062,
+          "profitableWeeksPct": 63.63636363636363
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 13.283666010352361,
+          "medianPctMargin": 11.96609977324263,
+          "p10PctMargin": 5.992882296658644,
+          "worstWeekPctMargin": -11.166666666666668,
+          "profitableWeeksPct": 90.9090909090909
+        },
+        "discoveryAssets": 19,
+        "validationAssets": 12,
+        "discoveryAssetWeeks": 37,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTCvsSMA50=bajo&ATRratio=1:1.5",
+        "discovery": {
+          "weeks": 31,
+          "meanPctMargin": 7.221362714039077,
+          "medianPctMargin": 5.044101731601732,
+          "p10PctMargin": -14.317777777777778,
+          "worstWeekPctMargin": -26.02331002331002,
+          "profitableWeeksPct": 61.29032258064516
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": 1.0145693977236006,
+          "medianPctMargin": 1.791056166056166,
+          "p10PctMargin": -11.553191489361701,
+          "worstWeekPctMargin": -25.280077369439073,
+          "profitableWeeksPct": 66.66666666666666
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 21,
+        "discoveryAssetWeeks": 66,
+        "validationAssetWeeks": 30
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTCvsSMA50=bajo&ATRratio=1:1.5&staysP=>=80",
+        "discovery": {
+          "weeks": 31,
+          "meanPctMargin": 7.221362714039077,
+          "medianPctMargin": 5.044101731601732,
+          "p10PctMargin": -14.317777777777778,
+          "worstWeekPctMargin": -26.02331002331002,
+          "profitableWeeksPct": 61.29032258064516
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": 1.0145693977236006,
+          "medianPctMargin": 1.791056166056166,
+          "p10PctMargin": -11.553191489361701,
+          "worstWeekPctMargin": -25.280077369439073,
+          "profitableWeeksPct": 66.66666666666666
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 21,
+        "discoveryAssetWeeks": 66,
+        "validationAssetWeeks": 30
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTCvsSMA50=sobre&ATRratio=>2",
+        "discovery": {
+          "weeks": 26,
+          "meanPctMargin": 7.0212470405411604,
+          "medianPctMargin": 8.68,
+          "p10PctMargin": -7.552067736185384,
+          "worstWeekPctMargin": -92.76024955436719,
+          "profitableWeeksPct": 80.76923076923077
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 15.040596573679698,
+          "medianPctMargin": 6.384987267634326,
+          "p10PctMargin": -11.825213675213675,
+          "worstWeekPctMargin": -23.251406926406926,
+          "profitableWeeksPct": 72.72727272727273
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 42,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTCvsSMA50=sobre&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 26,
+          "meanPctMargin": 7.0212470405411604,
+          "medianPctMargin": 8.68,
+          "p10PctMargin": -7.552067736185384,
+          "worstWeekPctMargin": -92.76024955436719,
+          "profitableWeeksPct": 80.76923076923077
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 15.040596573679698,
+          "medianPctMargin": 6.384987267634326,
+          "p10PctMargin": -11.825213675213675,
+          "worstWeekPctMargin": -23.251406926406926,
+          "profitableWeeksPct": 72.72727272727273
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 42,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|3x|10d|paso1:2|RSI14=<=30&ATRratio=<0.75&horaUTC=20",
+        "discovery": {
+          "weeks": 23,
+          "meanPctMargin": 6.783544075674989,
+          "medianPctMargin": 4.156666666666666,
+          "p10PctMargin": -9.250696519377497,
+          "worstWeekPctMargin": -24.4939171868002,
+          "profitableWeeksPct": 60.86956521739131
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": -4.987289093333622,
+          "medianPctMargin": -3.961756816897003,
+          "p10PctMargin": -25.579881656804734,
+          "worstWeekPctMargin": -25.579881656804734,
+          "profitableWeeksPct": 44.44444444444444
+        },
+        "discoveryAssets": 18,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 49,
+        "validationAssetWeeks": 18
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|BTCvsSMA50=bajo&ATRratio=1.5:2",
+        "discovery": {
+          "weeks": 21,
+          "meanPctMargin": 6.531379051929858,
+          "medianPctMargin": 8.897053826931876,
+          "p10PctMargin": -11.384211027068169,
+          "worstWeekPctMargin": -16.545454545454547,
+          "profitableWeeksPct": 66.66666666666666
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 2.9175792716754145,
+          "medianPctMargin": 2.282051282051282,
+          "p10PctMargin": -16.718881118881118,
+          "worstWeekPctMargin": -16.718881118881118,
+          "profitableWeeksPct": 55.55555555555556
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 32,
+        "discoveryAssetWeeks": 52,
+        "validationAssetWeeks": 37
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|BTCvsSMA50=bajo&ATRratio=1.5:2&staysP=>=80",
+        "discovery": {
+          "weeks": 21,
+          "meanPctMargin": 6.531379051929858,
+          "medianPctMargin": 8.897053826931876,
+          "p10PctMargin": -11.384211027068169,
+          "worstWeekPctMargin": -16.545454545454547,
+          "profitableWeeksPct": 66.66666666666666
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 2.9175792716754145,
+          "medianPctMargin": 2.282051282051282,
+          "p10PctMargin": -16.718881118881118,
+          "worstWeekPctMargin": -16.718881118881118,
+          "profitableWeeksPct": 55.55555555555556
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 32,
+        "discoveryAssetWeeks": 52,
+        "validationAssetWeeks": 37
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTC7d=-3:3&RSI14=55:70",
+        "discovery": {
+          "weeks": 22,
+          "meanPctMargin": 6.520934589079681,
+          "medianPctMargin": 5.873067226890755,
+          "p10PctMargin": -9.933333333333334,
+          "worstWeekPctMargin": -14.57142857142857,
+          "profitableWeeksPct": 72.72727272727273
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": -1.7250270558228606,
+          "medianPctMargin": -6.00777044474404,
+          "p10PctMargin": -51.705882352941174,
+          "worstWeekPctMargin": -58.29117647058824,
+          "profitableWeeksPct": 33.33333333333333
+        },
+        "discoveryAssets": 20,
+        "validationAssets": 12,
+        "discoveryAssetWeeks": 40,
+        "validationAssetWeeks": 18
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTC7d=-3:3&RSI14=55:70&staysP=>=80",
+        "discovery": {
+          "weeks": 22,
+          "meanPctMargin": 6.520934589079681,
+          "medianPctMargin": 5.873067226890755,
+          "p10PctMargin": -9.933333333333334,
+          "worstWeekPctMargin": -14.57142857142857,
+          "profitableWeeksPct": 72.72727272727273
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": -1.7250270558228606,
+          "medianPctMargin": -6.00777044474404,
+          "p10PctMargin": -51.705882352941174,
+          "worstWeekPctMargin": -58.29117647058824,
+          "profitableWeeksPct": 33.33333333333333
+        },
+        "discoveryAssets": 20,
+        "validationAssets": 12,
+        "discoveryAssetWeeks": 40,
+        "validationAssetWeeks": 18
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTC7d=-3:3&RSI14=55:70",
+        "discovery": {
+          "weeks": 22,
+          "meanPctMargin": 6.408350554685781,
+          "medianPctMargin": 1.3055555555555554,
+          "p10PctMargin": -15.999256136020842,
+          "worstWeekPctMargin": -24.481700067072406,
+          "profitableWeeksPct": 54.54545454545454
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": 8.66308355940597,
+          "medianPctMargin": -13.05479242979243,
+          "p10PctMargin": -48.882352941176464,
+          "worstWeekPctMargin": -59.258403361344534,
+          "profitableWeeksPct": 41.66666666666667
+        },
+        "discoveryAssets": 20,
+        "validationAssets": 12,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 18
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTC7d=-3:3&RSI14=55:70&staysP=>=80",
+        "discovery": {
+          "weeks": 22,
+          "meanPctMargin": 6.408350554685781,
+          "medianPctMargin": 1.3055555555555554,
+          "p10PctMargin": -15.999256136020842,
+          "worstWeekPctMargin": -24.481700067072406,
+          "profitableWeeksPct": 54.54545454545454
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": 8.66308355940597,
+          "medianPctMargin": -13.05479242979243,
+          "p10PctMargin": -48.882352941176464,
+          "worstWeekPctMargin": -59.258403361344534,
+          "profitableWeeksPct": 41.66666666666667
+        },
+        "discoveryAssets": 20,
+        "validationAssets": 12,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 18
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|RSI14=>70&horaUTC=20",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 6.379284437562176,
+          "medianPctMargin": 3.114212007504691,
+          "p10PctMargin": -9.529366134751774,
+          "worstWeekPctMargin": -15.285249042145594,
+          "profitableWeeksPct": 65.625
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 2.894432908047362,
+          "medianPctMargin": 1.0681818181818181,
+          "p10PctMargin": -11.51336898395722,
+          "worstWeekPctMargin": -11.51336898395722,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 124,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|RSI14=>70&staysP=>=80&horaUTC=20",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 6.379284437562176,
+          "medianPctMargin": 3.114212007504691,
+          "p10PctMargin": -9.529366134751774,
+          "worstWeekPctMargin": -15.285249042145594,
+          "profitableWeeksPct": 65.625
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 2.894432908047362,
+          "medianPctMargin": 1.0681818181818181,
+          "p10PctMargin": -11.51336898395722,
+          "worstWeekPctMargin": -11.51336898395722,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 124,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|BTC7d=-3:3&ATRratio=1.5:2",
+        "discovery": {
+          "weeks": 29,
+          "meanPctMargin": 6.329718083422407,
+          "medianPctMargin": 8.991293391293391,
+          "p10PctMargin": -6.9473250206583534,
+          "worstWeekPctMargin": -13.955840455840457,
+          "profitableWeeksPct": 62.06896551724138
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 1.2897032326467013,
+          "medianPctMargin": -1.0416666666666665,
+          "p10PctMargin": -16.890340689121174,
+          "worstWeekPctMargin": -16.890340689121174,
+          "profitableWeeksPct": 33.33333333333333
+        },
+        "discoveryAssets": 30,
+        "validationAssets": 26,
+        "discoveryAssetWeeks": 58,
+        "validationAssetWeeks": 33
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|BTC7d=-3:3&ATRratio=1.5:2&staysP=>=80",
+        "discovery": {
+          "weeks": 29,
+          "meanPctMargin": 6.329718083422407,
+          "medianPctMargin": 8.991293391293391,
+          "p10PctMargin": -6.9473250206583534,
+          "worstWeekPctMargin": -13.955840455840457,
+          "profitableWeeksPct": 62.06896551724138
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 1.2897032326467013,
+          "medianPctMargin": -1.0416666666666665,
+          "p10PctMargin": -16.890340689121174,
+          "worstWeekPctMargin": -16.890340689121174,
+          "profitableWeeksPct": 33.33333333333333
+        },
+        "discoveryAssets": 30,
+        "validationAssets": 26,
+        "discoveryAssetWeeks": 58,
+        "validationAssetWeeks": 33
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|RSI14=>70",
+        "discovery": {
+          "weeks": 34,
+          "meanPctMargin": 6.237676779731888,
+          "medianPctMargin": 10.656666666666666,
+          "p10PctMargin": -14.392156862745098,
+          "worstWeekPctMargin": -37.31625418085107,
+          "profitableWeeksPct": 67.64705882352942
+        },
+        "validation": {
+          "weeks": 15,
+          "meanPctMargin": 9.349073532804283,
+          "medianPctMargin": 3.2144526901669765,
+          "p10PctMargin": -23.663359710099385,
+          "worstWeekPctMargin": -25.280077369439073,
+          "profitableWeeksPct": 53.333333333333336
+        },
+        "discoveryAssets": 27,
+        "validationAssets": 17,
+        "discoveryAssetWeeks": 66,
+        "validationAssetWeeks": 26
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|RSI14=>70&staysP=>=80",
+        "discovery": {
+          "weeks": 34,
+          "meanPctMargin": 6.237676779731888,
+          "medianPctMargin": 10.656666666666666,
+          "p10PctMargin": -14.392156862745098,
+          "worstWeekPctMargin": -37.31625418085107,
+          "profitableWeeksPct": 67.64705882352942
+        },
+        "validation": {
+          "weeks": 15,
+          "meanPctMargin": 9.349073532804283,
+          "medianPctMargin": 3.2144526901669765,
+          "p10PctMargin": -23.663359710099385,
+          "worstWeekPctMargin": -25.280077369439073,
+          "profitableWeeksPct": 53.333333333333336
+        },
+        "discoveryAssets": 27,
+        "validationAssets": 17,
+        "discoveryAssetWeeks": 66,
+        "validationAssetWeeks": 26
+      },
+      {
+        "profile": "long|3x|10d|paso1:2|BTCvsSMA50=bajo&RSI14=<=30&horaUTC=12",
+        "discovery": {
+          "weeks": 28,
+          "meanPctMargin": 6.224382070232692,
+          "medianPctMargin": 3.134539051342695,
+          "p10PctMargin": -11.9623104017305,
+          "worstWeekPctMargin": -32.74193548387097,
+          "profitableWeeksPct": 71.42857142857143
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": -1.4097335564126956,
+          "medianPctMargin": 0.21834650014594242,
+          "p10PctMargin": -26.475675675675674,
+          "worstWeekPctMargin": -26.475675675675674,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 26,
+        "discoveryAssetWeeks": 129,
+        "validationAssetWeeks": 68
+      },
+      {
+        "profile": "long|2x|5d|paso2:4|RSI14=>70&ATRratio=>2",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 6.18442191395916,
+          "medianPctMargin": 7.755248335893498,
+          "p10PctMargin": -8.378787878787879,
+          "worstWeekPctMargin": -9.481481481481481,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": -1.756183085031378,
+          "medianPctMargin": -3.4413091614932654,
+          "p10PctMargin": -23.235294117647058,
+          "worstWeekPctMargin": -23.235294117647058,
+          "profitableWeeksPct": 44.44444444444444
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 39,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|2x|5d|paso2:4|RSI14=>70&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 6.18442191395916,
+          "medianPctMargin": 7.755248335893498,
+          "p10PctMargin": -8.378787878787879,
+          "worstWeekPctMargin": -9.481481481481481,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": -1.756183085031378,
+          "medianPctMargin": -3.4413091614932654,
+          "p10PctMargin": -23.235294117647058,
+          "worstWeekPctMargin": -23.235294117647058,
+          "profitableWeeksPct": 44.44444444444444
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 39,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTC7d=-3:3",
+        "discovery": {
+          "weeks": 39,
+          "meanPctMargin": 6.161234923940846,
+          "medianPctMargin": 4.178240295345426,
+          "p10PctMargin": -12.472426972426973,
+          "worstWeekPctMargin": -73.76783877429483,
+          "profitableWeeksPct": 69.23076923076923
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 8.862265729836539,
+          "medianPctMargin": 7.037976272670691,
+          "p10PctMargin": -12.66783821854606,
+          "worstWeekPctMargin": -25.074879147316967,
+          "profitableWeeksPct": 61.904761904761905
+        },
+        "discoveryAssets": 35,
+        "validationAssets": 22,
+        "discoveryAssetWeeks": 111,
+        "validationAssetWeeks": 68
+      },
+      {
+        "profile": "long|2x|10d|paso>=4|BTC7d=-3:3&staysP=>=80",
+        "discovery": {
+          "weeks": 39,
+          "meanPctMargin": 6.161234923940846,
+          "medianPctMargin": 4.178240295345426,
+          "p10PctMargin": -12.472426972426973,
+          "worstWeekPctMargin": -73.76783877429483,
+          "profitableWeeksPct": 69.23076923076923
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 8.862265729836539,
+          "medianPctMargin": 7.037976272670691,
+          "p10PctMargin": -12.66783821854606,
+          "worstWeekPctMargin": -25.074879147316967,
+          "profitableWeeksPct": 61.904761904761905
+        },
+        "discoveryAssets": 35,
+        "validationAssets": 22,
+        "discoveryAssetWeeks": 111,
+        "validationAssetWeeks": 68
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTCvsSMA50=bajo&horaUTC=4",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 6.084308792390613,
+          "medianPctMargin": 3.027869432858347,
+          "p10PctMargin": -23.430555555555557,
+          "worstWeekPctMargin": -32.94230769230769,
+          "profitableWeeksPct": 54.166666666666664
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": -22.407030638147262,
+          "medianPctMargin": -28.833333333333336,
+          "p10PctMargin": -57.06122448979592,
+          "worstWeekPctMargin": -57.06122448979592,
+          "profitableWeeksPct": 37.5
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 11,
+        "discoveryAssetWeeks": 53,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTCvsSMA50=bajo&staysP=>=80&horaUTC=4",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 6.084308792390613,
+          "medianPctMargin": 3.027869432858347,
+          "p10PctMargin": -23.430555555555557,
+          "worstWeekPctMargin": -32.94230769230769,
+          "profitableWeeksPct": 54.166666666666664
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": -22.407030638147262,
+          "medianPctMargin": -28.833333333333336,
+          "p10PctMargin": -57.06122448979592,
+          "worstWeekPctMargin": -57.06122448979592,
+          "profitableWeeksPct": 37.5
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 11,
+        "discoveryAssetWeeks": 53,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|ATRratio=1.5:2&horaUTC=4",
+        "discovery": {
+          "weeks": 34,
+          "meanPctMargin": 6.014161326458214,
+          "medianPctMargin": 5.286363636363636,
+          "p10PctMargin": -15.21951219512195,
+          "worstWeekPctMargin": -28.664179104477608,
+          "profitableWeeksPct": 67.64705882352942
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 1.591734554521758,
+          "medianPctMargin": 2.282051282051282,
+          "p10PctMargin": -8.173076923076923,
+          "worstWeekPctMargin": -8.173076923076923,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 22,
+        "discoveryAssetWeeks": 83,
+        "validationAssetWeeks": 30
+      },
+      {
+        "profile": "long|3x|10d|paso2:4|ATRratio=1.5:2&staysP=>=80&horaUTC=4",
+        "discovery": {
+          "weeks": 34,
+          "meanPctMargin": 6.014161326458214,
+          "medianPctMargin": 5.286363636363636,
+          "p10PctMargin": -15.21951219512195,
+          "worstWeekPctMargin": -28.664179104477608,
+          "profitableWeeksPct": 67.64705882352942
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 1.591734554521758,
+          "medianPctMargin": 2.282051282051282,
+          "p10PctMargin": -8.173076923076923,
+          "worstWeekPctMargin": -8.173076923076923,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 22,
+        "discoveryAssetWeeks": 83,
+        "validationAssetWeeks": 30
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|ATRratio=>2&horaUTC=20",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 5.865987047346222,
+          "medianPctMargin": 5.48,
+          "p10PctMargin": -10.077321867321867,
+          "worstWeekPctMargin": -20.56,
+          "profitableWeeksPct": 85
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 11.465074914806957,
+          "medianPctMargin": 5.361081944060668,
+          "p10PctMargin": -19.58888888888889,
+          "worstWeekPctMargin": -19.58888888888889,
+          "profitableWeeksPct": 80
+        },
+        "discoveryAssets": 16,
+        "validationAssets": 17,
+        "discoveryAssetWeeks": 30,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|ATRratio=>2&staysP=>=80&horaUTC=20",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 5.865987047346222,
+          "medianPctMargin": 5.48,
+          "p10PctMargin": -10.077321867321867,
+          "worstWeekPctMargin": -20.56,
+          "profitableWeeksPct": 85
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": 11.465074914806957,
+          "medianPctMargin": 5.361081944060668,
+          "p10PctMargin": -19.58888888888889,
+          "worstWeekPctMargin": -19.58888888888889,
+          "profitableWeeksPct": 80
+        },
+        "discoveryAssets": 16,
+        "validationAssets": 17,
+        "discoveryAssetWeeks": 30,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|2x|5d|paso2:4|BTCvsSMA50=sobre&ATRratio=>2",
+        "discovery": {
+          "weeks": 27,
+          "meanPctMargin": 5.756785393311366,
+          "medianPctMargin": 7.24431471838777,
+          "p10PctMargin": -8.378787878787879,
+          "worstWeekPctMargin": -9.481481481481481,
+          "profitableWeeksPct": 74.07407407407408
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 0.5771301273382228,
+          "medianPctMargin": 0.4793052475979307,
+          "p10PctMargin": -7.861702127659575,
+          "worstWeekPctMargin": -7.861702127659575,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 23,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 49,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|2x|5d|paso2:4|BTCvsSMA50=sobre&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 27,
+          "meanPctMargin": 5.756785393311366,
+          "medianPctMargin": 7.24431471838777,
+          "p10PctMargin": -8.378787878787879,
+          "worstWeekPctMargin": -9.481481481481481,
+          "profitableWeeksPct": 74.07407407407408
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 0.5771301273382228,
+          "medianPctMargin": 0.4793052475979307,
+          "p10PctMargin": -7.861702127659575,
+          "worstWeekPctMargin": -7.861702127659575,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 23,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 49,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|BTC7d=-3:3&BTCvsSMA50=bajo",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 5.634309578762052,
+          "medianPctMargin": 3.9074951976578,
+          "p10PctMargin": -4.777777777777778,
+          "worstWeekPctMargin": -6.609673938540932,
+          "profitableWeeksPct": 80
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 3.925406011904219,
+          "medianPctMargin": 4.674127481713689,
+          "p10PctMargin": -14.823983417468114,
+          "worstWeekPctMargin": -17.344495144495145,
+          "profitableWeeksPct": 63.63636363636363
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 15,
+        "discoveryAssetWeeks": 59,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|BTC7d=-3:3&BTCvsSMA50=bajo&staysP=>=80",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 5.634309578762052,
+          "medianPctMargin": 3.9074951976578,
+          "p10PctMargin": -4.777777777777778,
+          "worstWeekPctMargin": -6.609673938540932,
+          "profitableWeeksPct": 80
+        },
+        "validation": {
+          "weeks": 11,
+          "meanPctMargin": 3.925406011904219,
+          "medianPctMargin": 4.674127481713689,
+          "p10PctMargin": -14.823983417468114,
+          "worstWeekPctMargin": -17.344495144495145,
+          "profitableWeeksPct": 63.63636363636363
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 15,
+        "discoveryAssetWeeks": 59,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|horaUTC=12",
+        "discovery": {
+          "weeks": 43,
+          "meanPctMargin": 5.623809731064038,
+          "medianPctMargin": 5.255656108597284,
+          "p10PctMargin": -20.25,
+          "worstWeekPctMargin": -29.384615384615383,
+          "profitableWeeksPct": 62.7906976744186
+        },
+        "validation": {
+          "weeks": 19,
+          "meanPctMargin": 8.332928648266803,
+          "medianPctMargin": 7.084682020514158,
+          "p10PctMargin": -53.08333333333334,
+          "worstWeekPctMargin": -61.770833333333336,
+          "profitableWeeksPct": 52.63157894736842
+        },
+        "discoveryAssets": 20,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 78,
+        "validationAssetWeeks": 48
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|staysP=>=80&horaUTC=12",
+        "discovery": {
+          "weeks": 43,
+          "meanPctMargin": 5.623809731064038,
+          "medianPctMargin": 5.255656108597284,
+          "p10PctMargin": -20.25,
+          "worstWeekPctMargin": -29.384615384615383,
+          "profitableWeeksPct": 62.7906976744186
+        },
+        "validation": {
+          "weeks": 19,
+          "meanPctMargin": 8.332928648266803,
+          "medianPctMargin": 7.084682020514158,
+          "p10PctMargin": -53.08333333333334,
+          "worstWeekPctMargin": -61.770833333333336,
+          "profitableWeeksPct": 52.63157894736842
+        },
+        "discoveryAssets": 20,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 78,
+        "validationAssetWeeks": 48
+      },
+      {
+        "profile": "long|2x|5d|paso2:4|ATRratio=>2",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 5.607574826278478,
+          "medianPctMargin": 7.068027210884353,
+          "p10PctMargin": -3.845736367104057,
+          "worstWeekPctMargin": -9.481481481481481,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 16,
+          "meanPctMargin": 1.8671199699353962,
+          "medianPctMargin": 0.4793052475979307,
+          "p10PctMargin": -7.231481481481483,
+          "worstWeekPctMargin": -7.861702127659575,
+          "profitableWeeksPct": 56.25
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 33,
+        "discoveryAssetWeeks": 57,
+        "validationAssetWeeks": 50
+      },
+      {
+        "profile": "long|2x|5d|paso2:4|ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 5.607574826278478,
+          "medianPctMargin": 7.068027210884353,
+          "p10PctMargin": -3.845736367104057,
+          "worstWeekPctMargin": -9.481481481481481,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 16,
+          "meanPctMargin": 1.8671199699353962,
+          "medianPctMargin": 0.4793052475979307,
+          "p10PctMargin": -7.231481481481483,
+          "worstWeekPctMargin": -7.861702127659575,
+          "profitableWeeksPct": 56.25
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 33,
+        "discoveryAssetWeeks": 57,
+        "validationAssetWeeks": 50
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|RSI14=>70&ATRratio=>2",
+        "discovery": {
+          "weeks": 23,
+          "meanPctMargin": 5.478641129377198,
+          "medianPctMargin": 5.783783783783784,
+          "p10PctMargin": -8.941146155431868,
+          "worstWeekPctMargin": -14.296199224700965,
+          "profitableWeeksPct": 73.91304347826086
+        },
+        "validation": {
+          "weeks": 14,
+          "meanPctMargin": 10.041515572952411,
+          "medianPctMargin": 7.692881125842798,
+          "p10PctMargin": -8.16,
+          "worstWeekPctMargin": -15.775358827310047,
+          "profitableWeeksPct": 71.42857142857143
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 36,
+        "validationAssetWeeks": 20
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|RSI14=>70&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 23,
+          "meanPctMargin": 5.478641129377198,
+          "medianPctMargin": 5.783783783783784,
+          "p10PctMargin": -8.941146155431868,
+          "worstWeekPctMargin": -14.296199224700965,
+          "profitableWeeksPct": 73.91304347826086
+        },
+        "validation": {
+          "weeks": 14,
+          "meanPctMargin": 10.041515572952411,
+          "medianPctMargin": 7.692881125842798,
+          "p10PctMargin": -8.16,
+          "worstWeekPctMargin": -15.775358827310047,
+          "profitableWeeksPct": 71.42857142857143
+        },
+        "discoveryAssets": 21,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 36,
+        "validationAssetWeeks": 20
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTCvsSMA50=bajo",
+        "discovery": {
+          "weeks": 39,
+          "meanPctMargin": 5.394605625936784,
+          "medianPctMargin": 5.429725720075264,
+          "p10PctMargin": -22.96481367374228,
+          "worstWeekPctMargin": -24.623853211009173,
+          "profitableWeeksPct": 56.41025641025641
+        },
+        "validation": {
+          "weeks": 17,
+          "meanPctMargin": 1.6857682771938085,
+          "medianPctMargin": 2.5548780487804876,
+          "p10PctMargin": -20.096704793028326,
+          "worstWeekPctMargin": -22.966202374111237,
+          "profitableWeeksPct": 52.94117647058824
+        },
+        "discoveryAssets": 37,
+        "validationAssets": 41,
+        "discoveryAssetWeeks": 142,
+        "validationAssetWeeks": 100
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|BTCvsSMA50=bajo&staysP=>=80",
+        "discovery": {
+          "weeks": 39,
+          "meanPctMargin": 5.394605625936784,
+          "medianPctMargin": 5.429725720075264,
+          "p10PctMargin": -22.96481367374228,
+          "worstWeekPctMargin": -24.623853211009173,
+          "profitableWeeksPct": 56.41025641025641
+        },
+        "validation": {
+          "weeks": 17,
+          "meanPctMargin": 1.6857682771938085,
+          "medianPctMargin": 2.5548780487804876,
+          "p10PctMargin": -20.096704793028326,
+          "worstWeekPctMargin": -22.966202374111237,
+          "profitableWeeksPct": 52.94117647058824
+        },
+        "discoveryAssets": 37,
+        "validationAssets": 41,
+        "discoveryAssetWeeks": 142,
+        "validationAssetWeeks": 100
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|ATRratio=>2",
+        "discovery": {
+          "weeks": 36,
+          "meanPctMargin": 5.391456109629733,
+          "medianPctMargin": 5.48,
+          "p10PctMargin": -8.941146155431868,
+          "worstWeekPctMargin": -14.296199224700965,
+          "profitableWeeksPct": 72.22222222222221
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 2.9005434228337865,
+          "medianPctMargin": 2.4258485404202865,
+          "p10PctMargin": -8.555547904226067,
+          "worstWeekPctMargin": -23.700000000000003,
+          "profitableWeeksPct": 66.66666666666666
+        },
+        "discoveryAssets": 27,
+        "validationAssets": 32,
+        "discoveryAssetWeeks": 56,
+        "validationAssetWeeks": 56
+      },
+      {
+        "profile": "long|2x|5d|paso>=4|ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 36,
+          "meanPctMargin": 5.391456109629733,
+          "medianPctMargin": 5.48,
+          "p10PctMargin": -8.941146155431868,
+          "worstWeekPctMargin": -14.296199224700965,
+          "profitableWeeksPct": 72.22222222222221
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 2.9005434228337865,
+          "medianPctMargin": 2.4258485404202865,
+          "p10PctMargin": -8.555547904226067,
+          "worstWeekPctMargin": -23.700000000000003,
+          "profitableWeeksPct": 66.66666666666666
+        },
+        "discoveryAssets": 27,
+        "validationAssets": 32,
+        "discoveryAssetWeeks": 56,
+        "validationAssetWeeks": 56
+      },
+      {
+        "profile": "long|2x|10d|paso2:4|BTCvsSMA50=sobre&ATRratio=>2",
+        "discovery": {
+          "weeks": 27,
+          "meanPctMargin": 5.381973300077721,
+          "medianPctMargin": 6.732795443758899,
+          "p10PctMargin": -12.284367086765434,
+          "worstWeekPctMargin": -20.64232029355182,
+          "profitableWeeksPct": 74.07407407407408
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 4.730894546008607,
+          "medianPctMargin": 2.8194253900329436,
+          "p10PctMargin": -13.217993690554666,
+          "worstWeekPctMargin": -13.217993690554666,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 51,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|2x|10d|paso2:4|BTCvsSMA50=sobre&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 27,
+          "meanPctMargin": 5.381973300077721,
+          "medianPctMargin": 6.732795443758899,
+          "p10PctMargin": -12.284367086765434,
+          "worstWeekPctMargin": -20.64232029355182,
+          "profitableWeeksPct": 74.07407407407408
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 4.730894546008607,
+          "medianPctMargin": 2.8194253900329436,
+          "p10PctMargin": -13.217993690554666,
+          "worstWeekPctMargin": -13.217993690554666,
+          "profitableWeeksPct": 62.5
+        },
+        "discoveryAssets": 24,
+        "validationAssets": 20,
+        "discoveryAssetWeeks": 51,
+        "validationAssetWeeks": 25
+      },
+      {
+        "profile": "long|3x|5d|paso2:4|RSI14=>70&horaUTC=20",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 5.342459448913696,
+          "medianPctMargin": 6.317073170731708,
+          "p10PctMargin": -6.970197666318356,
+          "worstWeekPctMargin": -27.51219512195122,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 1.6771207495106972,
+          "medianPctMargin": -0.6507900125652989,
+          "p10PctMargin": -6.555037555037555,
+          "worstWeekPctMargin": -6.555037555037555,
+          "profitableWeeksPct": 50
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 129,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|3x|5d|paso2:4|RSI14=>70&staysP=>=80&horaUTC=20",
+        "discovery": {
+          "weeks": 32,
+          "meanPctMargin": 5.342459448913696,
+          "medianPctMargin": 6.317073170731708,
+          "p10PctMargin": -6.970197666318356,
+          "worstWeekPctMargin": -27.51219512195122,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 8,
+          "meanPctMargin": 1.6771207495106972,
+          "medianPctMargin": -0.6507900125652989,
+          "p10PctMargin": -6.555037555037555,
+          "worstWeekPctMargin": -6.555037555037555,
+          "profitableWeeksPct": 50
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 16,
+        "discoveryAssetWeeks": 129,
+        "validationAssetWeeks": 24
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTC7d=-3:3",
+        "discovery": {
+          "weeks": 40,
+          "meanPctMargin": 5.33541686022986,
+          "medianPctMargin": 5.445313852813852,
+          "p10PctMargin": -9.45,
+          "worstWeekPctMargin": -52.36635500284722,
+          "profitableWeeksPct": 67.5
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 5.700745631172268,
+          "medianPctMargin": -1.5899903154879127,
+          "p10PctMargin": -20.568748393789647,
+          "worstWeekPctMargin": -27.55457916671934,
+          "profitableWeeksPct": 47.61904761904761
+        },
+        "discoveryAssets": 35,
+        "validationAssets": 22,
+        "discoveryAssetWeeks": 113,
+        "validationAssetWeeks": 68
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTC7d=-3:3&staysP=>=80",
+        "discovery": {
+          "weeks": 40,
+          "meanPctMargin": 5.33541686022986,
+          "medianPctMargin": 5.445313852813852,
+          "p10PctMargin": -9.45,
+          "worstWeekPctMargin": -52.36635500284722,
+          "profitableWeeksPct": 67.5
+        },
+        "validation": {
+          "weeks": 21,
+          "meanPctMargin": 5.700745631172268,
+          "medianPctMargin": -1.5899903154879127,
+          "p10PctMargin": -20.568748393789647,
+          "worstWeekPctMargin": -27.55457916671934,
+          "profitableWeeksPct": 47.61904761904761
+        },
+        "discoveryAssets": 35,
+        "validationAssets": 22,
+        "discoveryAssetWeeks": 113,
+        "validationAssetWeeks": 68
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|ATRratio=>2&horaUTC=20",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 5.331812180813903,
+          "medianPctMargin": 10.818181818181818,
+          "p10PctMargin": -25.645276292335115,
+          "worstWeekPctMargin": -38.35294117647059,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 18.514743998486967,
+          "medianPctMargin": 13.203535353535353,
+          "p10PctMargin": -35.05380200860832,
+          "worstWeekPctMargin": -35.05380200860832,
+          "profitableWeeksPct": 66.66666666666666
+        },
+        "discoveryAssets": 18,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 32,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|ATRratio=>2&staysP=>=80&horaUTC=20",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 5.331812180813903,
+          "medianPctMargin": 10.818181818181818,
+          "p10PctMargin": -25.645276292335115,
+          "worstWeekPctMargin": -38.35294117647059,
+          "profitableWeeksPct": 75
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 18.514743998486967,
+          "medianPctMargin": 13.203535353535353,
+          "p10PctMargin": -35.05380200860832,
+          "worstWeekPctMargin": -35.05380200860832,
+          "profitableWeeksPct": 66.66666666666666
+        },
+        "discoveryAssets": 18,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 32,
+        "validationAssetWeeks": 21
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTCvsSMA50=sobre&RSI14=>70",
+        "discovery": {
+          "weeks": 26,
+          "meanPctMargin": 5.315359756785895,
+          "medianPctMargin": 10.656666666666666,
+          "p10PctMargin": -21.174999999999997,
+          "worstWeekPctMargin": -52.24679144385026,
+          "profitableWeeksPct": 73.07692307692307
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 14.37647442736961,
+          "medianPctMargin": 11.03983193277311,
+          "p10PctMargin": -23.251406926406926,
+          "worstWeekPctMargin": -23.251406926406926,
+          "profitableWeeksPct": 55.55555555555556
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 11,
+        "discoveryAssetWeeks": 57,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|3x|5d|paso>=4|BTCvsSMA50=sobre&RSI14=>70&staysP=>=80",
+        "discovery": {
+          "weeks": 26,
+          "meanPctMargin": 5.315359756785895,
+          "medianPctMargin": 10.656666666666666,
+          "p10PctMargin": -21.174999999999997,
+          "worstWeekPctMargin": -52.24679144385026,
+          "profitableWeeksPct": 73.07692307692307
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 14.37647442736961,
+          "medianPctMargin": 11.03983193277311,
+          "p10PctMargin": -23.251406926406926,
+          "worstWeekPctMargin": -23.251406926406926,
+          "profitableWeeksPct": 55.55555555555556
+        },
+        "discoveryAssets": 26,
+        "validationAssets": 11,
+        "discoveryAssetWeeks": 57,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "short|3x|10d|paso2:4|BTC7d=-3:3&BTCvsSMA50=bajo&RSI14=<=30",
+        "discovery": {
+          "weeks": 20,
+          "meanPctMargin": 5.2845750863009275,
+          "medianPctMargin": 4.750538774143909,
+          "p10PctMargin": -2.497436355029527,
+          "worstWeekPctMargin": -8.59380395686412,
+          "profitableWeeksPct": 80
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 0.7898219392341671,
+          "medianPctMargin": 3.737373737373737,
+          "p10PctMargin": -17.943181818181817,
+          "worstWeekPctMargin": -17.943181818181817,
+          "profitableWeeksPct": 77.77777777777779
+        },
+        "discoveryAssets": 28,
+        "validationAssets": 27,
+        "discoveryAssetWeeks": 68,
+        "validationAssetWeeks": 30
+      },
+      {
+        "profile": "long|3x|10d|paso1:2|BTCvsSMA50=bajo&RSI14=<=30&horaUTC=20",
+        "discovery": {
+          "weeks": 27,
+          "meanPctMargin": 5.275574514039816,
+          "medianPctMargin": 4.561088596689123,
+          "p10PctMargin": -14.287769784172662,
+          "worstWeekPctMargin": -30.607843137254903,
+          "profitableWeeksPct": 59.25925925925925
+        },
+        "validation": {
+          "weeks": 10,
+          "meanPctMargin": -3.4756077705967776,
+          "medianPctMargin": 2.278481012658228,
+          "p10PctMargin": -25.579881656804734,
+          "worstWeekPctMargin": -25.579881656804734,
+          "profitableWeeksPct": 60
+        },
+        "discoveryAssets": 25,
+        "validationAssets": 25,
+        "discoveryAssetWeeks": 118,
+        "validationAssetWeeks": 53
+      },
+      {
+        "profile": "short|3x|10d|paso1:2|BTCvsSMA50=sobre&RSI14=30:45&ATRratio=<0.75",
+        "discovery": {
+          "weeks": 29,
+          "meanPctMargin": 5.2594072789779815,
+          "medianPctMargin": 6.574381625239422,
+          "p10PctMargin": -1.4204545454545454,
+          "worstWeekPctMargin": -23.452378229750167,
+          "profitableWeeksPct": 79.3103448275862
+        },
+        "validation": {
+          "weeks": 12,
+          "meanPctMargin": 0.43914283632642687,
+          "medianPctMargin": 3.7618092326360646,
+          "p10PctMargin": -7.0091840169087405,
+          "worstWeekPctMargin": -33.45544554455446,
+          "profitableWeeksPct": 83.33333333333334
+        },
+        "discoveryAssets": 33,
+        "validationAssets": 22,
+        "discoveryAssetWeeks": 88,
+        "validationAssetWeeks": 32
+      },
+      {
+        "profile": "long|2x|10d|paso2:4|RSI14=>70&ATRratio=>2",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 5.254434576002123,
+          "medianPctMargin": 7.6065713131248875,
+          "p10PctMargin": -12.284367086765434,
+          "worstWeekPctMargin": -20.64232029355182,
+          "profitableWeeksPct": 70.83333333333334
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 1.8112096904498063,
+          "medianPctMargin": 0.8869047619047619,
+          "p10PctMargin": -12.008411472697187,
+          "worstWeekPctMargin": -12.008411472697187,
+          "profitableWeeksPct": 55.55555555555556
+        },
+        "discoveryAssets": 22,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|2x|10d|paso2:4|RSI14=>70&ATRratio=>2&staysP=>=80",
+        "discovery": {
+          "weeks": 24,
+          "meanPctMargin": 5.254434576002123,
+          "medianPctMargin": 7.6065713131248875,
+          "p10PctMargin": -12.284367086765434,
+          "worstWeekPctMargin": -20.64232029355182,
+          "profitableWeeksPct": 70.83333333333334
+        },
+        "validation": {
+          "weeks": 9,
+          "meanPctMargin": 1.8112096904498063,
+          "medianPctMargin": 0.8869047619047619,
+          "p10PctMargin": -12.008411472697187,
+          "worstWeekPctMargin": -12.008411472697187,
+          "profitableWeeksPct": 55.55555555555556
+        },
+        "discoveryAssets": 22,
+        "validationAssets": 14,
+        "discoveryAssetWeeks": 41,
+        "validationAssetWeeks": 17
+      },
+      {
+        "profile": "long|3x|10d|paso>=4|RSI14=>70&ATRratio=>2",
+        "discovery": {
+          "weeks": 22,
+          "meanPctMargin": 5.163830124929877,
+          "medianPctMargin": 10.9587345987346,
+          "p10PctMargin": -21.568614718614715,
+          "worstWeekPctMargin": -31.99123885918003,
+          "profitableWeeksPct": 68.18181818181817
+        },
+        "validation": {
+          "weeks": 14,
+          "meanPctMargin": 18.09779896240385,
+          "medianPctMargin": 7.5,
+          "p10PctMargin": -14.467323855482196,
+          "worstWeekPctMargin": -21.88,
+          "profitableWeeksPct": 64.28571428571429
+        },
+        "discoveryAssets": 22,
+        "validationAssets": 15,
+        "discoveryAssetWeeks": 38,
+        "validationAssetWeeks": 21
+      }
+    ]
+  },
+  "perCoin": {
+    "profilesWithMinimumSupport": 12432,
+    "profilesPositiveInBothSplits": 4593,
+    "discoveryWeeksMin": 15,
+    "validationWeeksMin": 8
+  }
+}
