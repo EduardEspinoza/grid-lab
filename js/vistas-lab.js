@@ -40,11 +40,18 @@ $('opScan').addEventListener('click', async () => {
           const P0 = ind.P0;
           const contexts = (ind.contextos || []).map(c => c.txt).join(' · ');
           const trampas = (ind.trampas || []).join('; ');
+          // estricto: el contexto GLOBAL de BTC no abre verdes por sí solo; el verde exige
+          // contexto de la MONEDA (sobreextendida/squeeze) + aval OOS positivo registrado
+          const AVAL = (diarioCfg && diarioCfg.avalOOS) || {};
+          const aval = AVAL[sym];
+          const conMoneda = (ind.contextos || []).filter(c => c.id !== 'btc-dd');
+          const globalCtx = (ind.contextos || []).filter(c => c.id === 'btc-dd').map(c => c.txt);
           let verdict, cls, motivo;
           if (trampas.length) { verdict = '🔴 no'; cls = 'neg'; motivo = 'trampa: ' + trampas; }
-          else if (ind.contextos && ind.contextos.length) { verdict = '🟢 recomendada'; cls = 'pos'; motivo = 'contexto validado: ' + contexts; }
-          else { verdict = '🔴 no'; cls = 'neg'; motivo = 'sin contexto validado (base: solo candidato paper)'; }
-          rows.push({ sym, price: P0, verdict, cls, motivo, bb: ind.bb_pb, rsi: ind.rsi14, atrR: ind.atrRatio, btcdd: ind.btc_dd30, score: ind.score, contextos: ind.contextos || [] });
+          else if (conMoneda.length === 0) { verdict = '🔴 no'; cls = 'neg'; motivo = 'sin contexto validado de la moneda' + (globalCtx.length ? ' (solo contexto global BTC: ' + globalCtx + ')' : ''); }
+          else if (!(aval > 0)) { verdict = '🔵 candidato paper'; cls = 'muted'; motivo = 'contexto de moneda: ' + conMoneda.map(c => c.txt).join(' · ') + (globalCtx.length ? ' · amplificado por: ' + globalCtx : '') + ' · sin aval OOS positivo — solo investigación'; }
+          else { verdict = '🟢 recomendada'; cls = 'pos'; motivo = 'contexto de moneda: ' + conMoneda.map(c => c.txt).join(' · ') + (globalCtx.length ? ' · amplificado por: ' + globalCtx : '') + ' · aval OOS +' + nf(aval, 2); }
+          rows.push({ sym, price: P0, verdict, cls, motivo, bb: ind.bb_pb, rsi: ind.rsi14, atrR: ind.atrRatio, btcdd: ind.btc_dd30, score: ind.score, aval: aval !== undefined && aval !== null ? +aval.toFixed(2) : null });
         }
       } catch (e) { rows.push({ sym, verdict: '⚠ error', cls: 'neg', msg: (e.message || '').slice(0, 60) }); }
       await new Promise(r => setTimeout(r, 60));
@@ -56,22 +63,23 @@ $('opScan').addEventListener('click', async () => {
   } catch (e) { LAB.running = false; $('opScan').disabled = false; $('opScanStop').style.display = 'none'; showError(e.message); }
 });
 function renderScan(rows, total, done, final) {
-  const order = { '🟢 recomendada': 0, '🔴 no': 1, '🔴 nueva': 2, '⚠ error': 3 };
-  const sorted = [...rows].sort((a, b) => { const oa = order[a.verdict] ?? 9, ob = order[b.verdict] ?? 9; if (oa !== ob) return oa - ob; return (b.score || 0) - (a.score || 0); });
+  const order = { '🟢 recomendada': 0, '🔵 candidato paper': 1, '🔴 no': 2, '🔴 nueva': 3, '⚠ error': 4 };
+  const sorted = [...rows].sort((a, b) => { const oa = order[a.verdict] ?? 9, ob = order[b.verdict] ?? 9; if (oa !== ob) return oa - ob; return (b.aval || 0) - (a.aval || 0) || (b.score || 0) - (a.score || 0); });
   const kpi = (l, v) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
   const recs = rows.filter(r => r.verdict === '🟢 recomendada').length;
-  const reds = rows.filter(r => r.verdict !== '🟢 recomendada').length;
-  let html = `<div class="kpis">${kpi('🟢 recomendadas (contexto validado v2)', recs)}${kpi('🔴 resto', reds)}${kpi('Analizados', done + ' / ' + total)}</div>`;
-  html += `<div class="scroll"><table><thead><tr><th>Moneda</th><th>Precio</th><th>Boll %B</th><th>RSI-14</th><th>ATR ratio</th><th>BTC DD-30d</th><th>Veredicto</th><th></th></tr></thead><tbody>`;
+  const papel = rows.filter(r => r.verdict === '🔵 candidato paper').length;
+  const reds = rows.filter(r => r.verdict !== '🟢 recomendada' && r.verdict !== '🔵 candidato paper').length;
+  let html = `<div class="kpis">${kpi('🟢 recomendadas (aval OOS + contexto de moneda)', recs)}${kpi('🔵 candidatos paper (sin aval)', papel)}${kpi('🔴 no abrir', reds)}${kpi('Analizados', done + ' / ' + total)}</div>`;
+  html += `<div class="scroll"><table><thead><tr><th>Moneda</th><th>Precio</th><th>Boll %B</th><th>RSI-14</th><th>ATR ratio</th><th>BTC DD-30d</th><th>Aval OOS</th><th>Veredicto</th><th></th></tr></thead><tbody>`;
   sorted.forEach(r => {
     let extra = '';
     if (r.verdict === '⚠ error') extra = `<div class="small">${r.msg || ''}</div>`;
     else if (r.motivo) extra = `<div class="small">${r.motivo}</div>`;
     const precioTxt = r.price === 0 ? '—' : (r.price < 0.1 ? nf(r.price, 6) : nf(r.price, 2));
     const link = `<button class="mini" onclick="window.open(location.origin+location.pathname+'?sym=${r.sym}')">análisis ↗</button>`;
-    html += `<tr><td><b>${r.sym}</b></td><td>${precioTxt}</td><td>${r.bb !== undefined && r.bb !== null ? nf(r.bb, 2) : '—'}</td><td>${r.rsi !== undefined && r.rsi !== null ? nf(r.rsi, 0) : '—'}</td><td>${r.atrR !== undefined && r.atrR !== null ? nf(r.atrR, 2) + '×' : '—'}</td><td>${r.btcdd !== undefined && r.btcdd !== null ? nf(r.btcdd, 0) + '%' : '—'}</td><td class="${r.cls}"><b>${r.verdict}</b>${extra}</td><td>${link}</td></tr>`;
+    html += `<tr><td><b>${r.sym}</b></td><td>${precioTxt}</td><td>${r.bb !== undefined && r.bb !== null ? nf(r.bb, 2) : '—'}</td><td>${r.rsi !== undefined && r.rsi !== null ? nf(r.rsi, 0) : '—'}</td><td>${r.atrR !== undefined && r.atrR !== null ? nf(r.atrR, 2) + '×' : '—'}</td><td>${r.btcdd !== undefined && r.btcdd !== null ? nf(r.btcdd, 0) + '%' : '—'}</td><td>${r.aval !== null && r.aval !== undefined ? (r.aval > 0 ? '+' : '') + nf(r.aval, 2) : '—'}</td><td class="${r.cls}"><b>${r.verdict}</b>${extra}</td><td>${link}</td></tr>`;
   });
-  html += '</tbody></table></div><div class="small">🟢 = tiene al menos un contexto validado (informe-v2-gridl: grid largo 1d/2d/5d · 2x) y ninguna trampa conocida; ordenadas por número de contextos. Cualquier trampa o falta de contexto = 🔴 con el motivo. Nota: «BTC drawdown ≥ 20%» es un contexto GLOBAL (aplica a todas las monedas a la vez); los demás son de cada moneda. Los contextos validados son candidatos de investigación validados en dos mitades — no avales de dinero real.</div>';
+  html += '</tbody></table></div><div class="small">🟢 = contexto validado de la PROPIA moneda (sobreextendida/squeeze) + aval OOS positivo + sin trampas: lo único en verde. 🔵 = cumple contextos pero sin aval OOS aprobado: solo paper/investigación. 🔴 = resto, con motivo. «BTC drawdown ≥ 20%» es contexto global y aparece como amplificador, no abre verdes por sí solo. Todo es candidato de investigación validado en dos mitades — no avales de dinero real hasta que el walk-forward pre-registrado cumpla.</div>';
   $('opScanOut').innerHTML = html;
 }
 
