@@ -127,7 +127,7 @@ async function opRun() {
       Rango: <b>${nf(lo2, 1)} – ${nf(hi2, 1)} USDT</b> · Grids: <b>${N2}</b> · paso ≈ ${nf(paso2, 2)} USDT<br>
       Margen: <b>${margen2} USDT</b> · Apalancamiento: <b>2x</b><br>
       SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen2 / 2)} USDT</b><br>
-      Salida: cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b></div>
+      Salida: cerrar el bot al <b>primer cierre 1h fuera del rango</b> (sin confirmación — la regla de la batería v2 validada)</div>
       <div class="small" style="margin-top:4px">Variante con mejor resultado en pruebas: <b>grid cubierto</b> — añade un corto de BTC de notional ≈ β (correlación 30d) × margen×2, que convierte la deriva adversa en aliada (+0,90/sem en validación vs +0,64 sin cubrir). Requiere gestionar dos bots a la vez.</div>
       <div class="small" style="margin-top:4px">⚠ Si el formulario de Binance pide un margen mayor, <b>usa la cifra de Binance</b>. Antes de crear el bot, verifica que su precio de liquidación quede por debajo de ${nf(proj.pMin.p5, 1)} (P5 de mínimos); si no, no abras.</div></div>`;
     html += `<div class="small" style="margin-top:6px">Pulsa «Analizar ahora» de nuevo para recalcular con el precio del momento.</div>`;
