@@ -64,13 +64,17 @@ try {
   for (let i = 0; i < 300 * 24 + 1; i++) { const o = p; p = p * (1 + 0.02 * Math.sin(i / 30)); H.push({ t: Date.now() - (300 * 24 + 1 - i) * 3600000, o, h: Math.max(o, p) * 1.002, l: Math.min(o, p) * 0.998, c: p }); }
   const src = fs.readFileSync(path.join(DIR, 'indicadores-v2.js'), 'utf8').replace(/window\.INDV2 = INDV2;/, 'globalThis.INDV2 = INDV2;');
   (0, eval)(src);
-  const ind = globalThis.INDV2.compute(H, H.map(c => ({ t: c.t, c: c.c })), 5);
   const esperadas = ['P0', 'ret24', 'ret7', 'bb_pb', 'bb_w', 'rsi14', 'z20', 'sma20rel', 'sma50rel', 'slope20', 'atrRatio', 'atrD', 'btc_dd30', 'btc_ret7', 'btc_ret30', 'contextos', 'trampas', 'score', 'base', 'lo2', 'hi2', 'N2', 'margen2', 'paso2'];
-  const faltan = esperadas.filter(k => !(k in ind));
-  if (faltan.length) errores.push('INDV2.compute: faltan claves → ' + faltan.join(', '));
-  else console.log('✔ INDV2.recomienda (vía compute): todas las claves presentes, N2 = ' + ind.N2 + ', margen2 = ' + ind.margen2);
+  // ruta 1: la del escáner (compute) · ruta 2: la de «Hoy» (recomienda)
+  if (typeof globalThis.INDV2.recomienda !== 'function') errores.push('INDV2.recomienda no es una función (la vista Hoy la usa)');
+  const ruta1 = globalThis.INDV2.compute(H, H.map(c => ({ t: c.t, c: c.c })), 5);
+  const ruta2 = globalThis.INDV2.recomienda(H, H.map(c => ({ t: c.t, c: c.c })), 5);
+  const faltan1 = esperadas.filter(k => !(k in ruta1)), faltan2 = esperadas.filter(k => !(k in ruta2));
+  if (ruta1 === undefined || ruta1 === null || faltan1.length) errores.push('compute (escáner): faltan claves → ' + faltan1.join(', '));
+  else if (ruta2 === undefined || ruta2 === null || faltan2.length) errores.push('recomienda (Hoy): faltan claves → ' + faltan2.join(', '));
+  else console.log(`✔ INDV2: las dos rutas de la web completas · N2 = ${ruta2.N2} · margen2 = ${ruta2.margen2} USDT`);
 } catch (e) {
-  errores.push('INDV2.compute (smoke): ' + e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' | '));
+  errores.push('INDV2 (smoke): ' + e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' | '));
 }
 console.log(errores.length ? '✘ HALLAZGOS:\n' + errores.map(e => '  - ' + e).join('\n') : '✔ sin referencias huérfanas detectadas');
 process.exit(errores.length ? 1 : 0);

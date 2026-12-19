@@ -89,6 +89,6 @@ const INDV2 = (() => {
     }
     return out;
   }
-  return { compute };
+  return { compute, recomienda: (H, btcH, minNot) => compute(H, btcH, minNot) };
 })();
 window.INDV2 = INDV2;

@@ -4,7 +4,7 @@
 
 /* caché: recarga única silenciosa cuando cambia la build (sin mostrar versión) */
 try {
-  const build = 'b20261219a';
+  const build = 'b20261219b';
   if (localStorage.getItem('gl:build') !== build) { localStorage.setItem('gl:build', build); location.reload(); }
 } catch (e) { }
 
