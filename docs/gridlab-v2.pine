@@ -3,9 +3,11 @@
 // GridLab v2 — recomendador de grids largos validados
 // Implementa los contextos de entrada validados en dos mitades independientes
 // (descubrimiento 2024→2026-05 · validación 2026-06→2026-12; 253.910 operaciones,
-// 39 monedas del top 100 — ver grid-lab/tools/informe-v2-gridl.md).
-// Uso: gráfico de 1 hora del par USDT que quieras. Todo es candidato de paper
-// trading: no es aval de dinero real (verdisclaimer al final de la tabla).
+// 39 monedas del top 100 — ver grid-lab/tools/informe-v2-gridl.md y docs/CALCULOS-V2.md).
+// USO: gráfico de 1 hora del par USDT que quieras. Todo es candidato de paper
+// trading: no es aval de dinero real (ver la fila «Aviso» de la tabla).
+// Nota de método: todas las peticiones diarias usan expr[1] + lookahead_on
+// (= el valor del día anterior confirmado: la misma regla «velas cerradas» del motor).
 // ─────────────────────────────────────────────────────────────────────────────
 indicator("GridLab v2 — grids largos validados", "GridLab v2", overlay = true, max_lines_count = 60, max_labels_count = 60, max_boxes_count = 20)
 
@@ -16,48 +18,50 @@ grpV = "Visual"
 showTable   = input.bool(true,  "Mostrar tabla de decisión", group = grpV)
 showLevels  = input.bool(true,  "Dibujar niveles del grid", group = grpV)
 showBox     = input.bool(true,  "Sombrear el rango del grid", group = grpV)
-multAtr     = input.float(0.6,  "Multiplicador ATR (grids)", minval = 0.2, maxval = 2, step = 0.1, group = grpG, tooltip = "N = multiplicador × rango / ATR-1h. 0,6 = grids anchos (perfil validado).")
-minNot      = input.float(5.0,  "Notional mínimo por nivel (USDT)", minval = 1, group = grpG, tooltip = "MIN_NOTIONAL del exchange. BTC/ETH piden más: ajusta por par.")
-feeM        = input.float(0.018, "Maker %", minval = 0, step = 0.001, group = grpC)
-feeT        = input.float(0.045, "Taker %", minval = 0, step = 0.001, group = grpC)
+multAtr     = input.float(0.6,  "Multiplicador ATR (grids)", minval = 0.2, maxval = 2.0, step = 0.1, group = grpG, tooltip = "N = multiplicador × rango / ATR-1h. 0,6 = grids anchos (perfil validado).")
+minNot      = input.float(5.0,  "Notional mínimo por nivel (USDT)", minval = 1.0, group = grpG, tooltip = "MIN_NOTIONAL del exchange. BTC/ETH piden más: ajusta por par.")
+feeM        = input.float(0.018, "Maker %", minval = 0.0, step = 0.001, group = grpC)
+feeT        = input.float(0.045, "Taker %", minval = 0.0, step = 0.001, group = grpC)
 
-// ════════ Indicadores diarios — patrón no-repaint: expr[1] + lookahead_on ════════
-// (devuelve el valor del día ANTERIOR confirmado = la misma regla «velas cerradas» del motor)
-rsiD     = request.security(syminfo.tickerid, "D", ta.rsi(close, 14)[1], lookahead = barmerge.lookahead_on)
-sma20D   = request.security(syminfo.tickerid, "D", ta.sma(close, 20)[1], lookahead = barmerge.lookahead_on)
-atrD     = request.security(syminfo.tickerid, "D", ta.atr(14)[1], lookahead = barmerge.lookahead_on)
+// ════════ Indicadores diarios de la moneda (no-repaint: expr[1] + lookahead_on) ════════
+rsiD      = request.security(syminfo.tickerid, "D", ta.rsi(close, 14)[1], lookahead = barmerge.lookahead_on)
+sma20D    = request.security(syminfo.tickerid, "D", ta.sma(close, 20)[1], lookahead = barmerge.lookahead_on)
 sma20Prev = request.security(syminfo.tickerid, "D", ta.sma(close, 20)[6], lookahead = barmerge.lookahead_on)
+atrD      = request.security(syminfo.tickerid, "D", ta.atr(14)[1], lookahead = barmerge.lookahead_on)
+bbMid     = request.security(syminfo.tickerid, "D", ta.sma(close, 20)[1], lookahead = barmerge.lookahead_on)
+bbUp      = request.security(syminfo.tickerid, "D", (ta.sma(close, 20) + 2 * ta.stdev(close, 20))[1], lookahead = barmerge.lookahead_on)
+bbLo      = request.security(syminfo.tickerid, "D", (ta.sma(close, 20) - 2 * ta.stdev(close, 20))[1], lookahead = barmerge.lookahead_on)
 
-// Bollinger 20d ± 2σ (diario)
-bbMid = request.security(syminfo.tickerid, "D", ta.sma(close, 20)[1], lookahead = barmerge.lookahead_on)
-bbUp  = request.security(syminfo.tickerid, "D", (ta.sma(close, 20) + 2 * ta.stdev(close, 20))[1], lookahead = barmerge.lookahead_on)
-bbLo  = request.security(syminfo.tickerid, "D", (ta.sma(close, 20) - 2 * ta.stdev(close, 20))[1], lookahead = barmerge.lookahead_on)
+// ════════ Indicadores diarios de BTC ════════
+btcDd  = request.security("BINANCE:BTCUSDT", "D", (((close / ta.highest(close, 30)) - 1) * 100)[1], lookahead = barmerge.lookahead_on)
+btcR7  = request.security("BINANCE:BTCUSDT", "D", ((((close / close[7])) - 1) * 100)[1], lookahead = barmerge.lookahead_on)
+btcR30 = request.security("BINANCE:BTCUSDT", "D", ((((close / close[30])) - 1) * 100)[1], lookahead = barmerge.lookahead_on)
 
-// BTC: drawdown 30d, retorno 7d y 30d
-btcDd  = request.security("BINANCE:BTCUSDT", "D", (close / ta.highest(close, 30) - 1) * 100)[1]
-btcR7  = request.security("BINANCE:BTCUSDT", "D", (close / close[7] - 1) * 100)[1]
-btcR30 = request.security("BINANCE:BTCUSDT", "D", (close / close[30] - 1) * 100)[1]
-
-// Rango del grid: percentiles 10/90 de los movimientos de 2 días (trailing 180d, diario)
+// ════════ Rango del grid: percentiles 10/90 de los movimientos de 2 días (diario, 180d) ════════
 moveLo2 = ta.lowest(low, 2) / close[2] - 1
 moveHi2 = ta.highest(high, 2) / close[2] - 1
 p10 = request.security(syminfo.tickerid, "D", ta.percentile_nearest_rank(moveLo2, 180, 10)[1], lookahead = barmerge.lookahead_on)
 p90 = request.security(syminfo.tickerid, "D", ta.percentile_nearest_rank(moveHi2, 180, 90)[1], lookahead = barmerge.lookahead_on)
 
-// ════════ Indicadores horarios (el gráfico debe estar en 1h) ════════
+// ════════ Indicadores horarios (usar el gráfico en 1h) ════════
 es1h = timeframe.period == "1h"
 ret24 = (close / close[24] - 1) * 100
 atrH  = ta.atr(14)
 atrMedia = ta.sma(ta.atr(14), 720)
 atrRatio = atrMedia > 0 ? atrH / atrMedia : na
+
+// ════════ Bollinger de la moneda contra el precio ACTUAL (open de la vela) ════════
+bbPb = bbUp > bbLo ? (close - bbLo) / (bbUp - bbLo) : na
+bbW  = bbMid > 0 ? (bbUp - bbLo) / bbMid * 100 : na
+z20  = atrD > 0 ? (close - sma20D) / atrD : na
 slope20 = sma20Prev > 0 ? (sma20D / sma20Prev - 1) * 100 : na
 
 // ════════ Contextos validados (bandas idénticas al informe-v2-gridl) ════════
-ctxBtcDd  = not na(btcDd) and btcDd <= -20
-ctxBb     = not na(bbPb) and bbPb > 0.8
-ctxRsi    = not na(rsiD) and rsiD > 70
-ctxZ      = not na(atrD) and atrD > 0 and (close - sma20D) / atrD > 2
-ctxSqz    = not na(bbUp) and not na(bbLo) and (bbUp - bbLo) / bbMid * 100 < 10
+ctxBtcDd = not na(btcDd) and btcDd <= -20
+ctxBb    = not na(bbPb) and bbPb > 0.8
+ctxRsi   = not na(rsiD) and rsiD > 70
+ctxZ     = not na(z20) and z20 > 2
+ctxSqz   = not na(bbW) and bbW < 10
 nCtx = (ctxBtcDd ? 1 : 0) + (ctxBb ? 1 : 0) + (ctxRsi ? 1 : 0) + (ctxZ ? 1 : 0) + (ctxSqz ? 1 : 0)
 trampaAtr = not na(atrRatio) and atrRatio > 1.5
 trampaRet = ret24 <= -2
@@ -65,48 +69,48 @@ nTrampa = (trampaAtr ? 1 : 0) + (trampaRet ? 1 : 0)
 recomendada = nCtx >= 1 and nTrampa == 0
 
 // ════════ Parámetros del grid ════════
-P0 = open
-lo2 = P0 * (1 + p10 / 100)
-hi2 = P0 * (1 + p90 / 100)
-N = math.max(5, math.min(490, math.round(multAtr * (hi2 - lo2) / math.max(atrH, syminfo.mintick))))
-paso = (hi2 - lo2) / N
-margen = math.ceil(minNot * 1.6 * (N + 1) / 2 * 1.02)
-pasoPct = paso / P0 * 100
-ctxTxt = (ctxBtcDd ? "BTC drawdown ≥20%  " : "") + (ctxBb ? "moneda sobreextendida (BB %B)  " : "") + (ctxRsi ? "RSI > 70  " : "") + (ctxZ ? "z-score > 2  " : "") + (ctxSqz ? "compresión volatilidad  " : "")
+float P0 = open
+float lo2 = P0 * (1 + p10 / 100)
+float hi2 = P0 * (1 + p90 / 100)
+int   N = math.max(5, math.min(490, math.round(multAtr * (hi2 - lo2) / math.max(atrH, syminfo.mintick))))
+float paso = (hi2 - lo2) / N
+int   margen = math.ceil(minNot * 1.6 * (N + 1) / 2 * 1.02)
+float pasoPct = paso / P0 * 100
+string ctxTxt = (ctxBtcDd ? "BTC drawdown ≥20%  " : "") + (ctxBb ? "moneda sobreextendida (BB %B)  " : "") + (ctxRsi ? "RSI > 70  " : "") + (ctxZ ? "z-score > 2  " : "") + (ctxSqz ? "compresión volatilidad" : "")
 
 // ════════ Visual: niveles del grid + caja del rango ════════
-var line[] nivelLineas = array.new<line>()
-var label[] nivelLabels = array.new<label>()
+var array<line> nivelLineas = array.new<line>()
+var array<label> nivelLabels = array.new<label>()
 var box rangoBox = na
 if barstate.islast
     if showBox
-        if not na(rangoBox)
-            box.delete(rangoBox)
+        box.delete(rangoBox)
         rangoBox := box.new(bar_index - 40, hi2, bar_index + 20, lo2, border_color = recomendada ? color.new(color.green, 40) : color.new(color.gray, 60), bgcolor = recomendada ? color.new(color.green, 92) : color.new(color.gray, 95))
     if showLevels
         for l in nivelLineas
             line.delete(l)
         for l in nivelLabels
             label.delete(l)
-        pasoN = math.max(1, math.round(N / 10))
+        int pasoN = math.max(1, math.round(N / 10))
         for i = 0 to N by pasoN
-            y = lo2 + i * paso
-            esBorde = i == 0 or i + pasoN > N
+            float y = lo2 + i * paso
+            bool esBorde = i == 0 or i + pasoN > N
             array.push(nivelLineas, line.new(bar_index - 40, y, bar_index + 20, y, color = color.new(esBorde ? color.orange : color.gray, esBorde ? 15 : 55), style = esBorde ? line.style_solid : line.style_dashed))
             array.push(nivelLabels, label.new(bar_index + 21, y, str.tostring(y, format.mintick), style = label.style_label_left, color = color.new(color.white, 100), textcolor = color.new(esBorde ? color.orange : color.gray, 0), size = size.tiny))
 
 // ════════ Visual: tabla de decisión ════════
-var table t = table.new(position.top_right, 2, 13, bgcolor = color.new(color.white, 15), border_width = 1, border_color = color.new(color.gray, 60), frame_width = 2, frame_color = color.new(color.gray, 40))
+var table t = table.new(position.top_right, 2, 13, bgcolor = color.new(color.white, 10), border_width = 1, border_color = color.new(color.gray, 60), frame_width = 2, frame_color = color.new(color.gray, 40))
+color colOk = #147a54
+color colNo = #bd3a33
 if barstate.islast and showTable
-    colOk = color.new(#147a54, 0), colNo = color.new(#bd3a33, 0)
     table.cell(t, 0, 0, "GridLab v2", text_color = color.white, bgcolor = color.new(#161b23, 0), text_size = size.small)
     table.cell(t, 1, 0, recomendada ? "🟢 recomendada" : "🔴 sin contexto", text_color = color.white, bgcolor = recomendada ? color.new(#147a54, 0) : color.new(#bd3a33, 0), text_size = size.small)
     table.cell(t, 0, 1, "Par", text_size = size.small)
-    table.cell(t, 1, 1, syminfo.ticker + " · precio " + str.tostring(close, format.mintick), text_size = size.small)
+    table.cell(t, 1, 1, syminfo.ticker + " · " + str.tostring(close, format.mintick), text_size = size.small)
     table.cell(t, 0, 2, "Contextos validados", text_size = size.small)
     table.cell(t, 1, 2, nCtx >= 1 ? ctxTxt : "ninguno (solo base)", text_color = nCtx >= 1 ? colOk : color.gray, text_size = size.tiny)
     table.cell(t, 0, 3, "Trampas", text_size = size.small)
-    table.cell(t, 1, 3, nTrampa >= 1 ? (trampaAtr ? "ATR > 1,5× " : "") + (trampaRet ? "ret24 ≤ −2%" : "") : "ninguna", text_color = nTrampa >= 1 ? colNo : color.gray, text_size = size.tiny)
+    table.cell(t, 1, 3, nTrampa >= 1 ? (trampaAtr ? "ATR > 1,5×  " : "") + (trampaRet ? "ret24 ≤ −2%" : "") : "ninguna", text_color = nTrampa >= 1 ? colNo : color.gray, text_size = size.tiny)
     table.cell(t, 0, 4, "Horizonte", text_size = size.small)
     table.cell(t, 1, 4, "2 días (renovar si persiste)", text_size = size.small)
     table.cell(t, 0, 5, "Rango", text_size = size.small)
@@ -120,12 +124,11 @@ if barstate.islast and showTable
     table.cell(t, 0, 9, "Salida", text_size = size.small)
     table.cell(t, 1, 9, "2 velas 1h fuera del rango", text_size = size.small)
     table.cell(t, 0, 10, "Variante cubierta", text_size = size.small)
-    table.cell(t, 1, 10, "corto BTC ≈ β × margen×2 (opcional)", text_size = size.tiny)
+    table.cell(t, 1, 10, "corto BTC ≈ β × margen×2", text_size = size.tiny)
     table.cell(t, 0, 11, "Expectativa validada", text_size = size.small)
-    expTxt = nCtx >= 1 ? "+0,9 a +13,2 %/sem según contexto" : "+0,64 %/sem (base)"
-    table.cell(t, 1, 11, expTxt, text_size = size.tiny)
-    table.cell(t, 0, 12, "Aviso", text_size = size.tiny)
-    table.cell(t, 1, 12, "candidato paper — no aval dinero real", text_color = colNo, text_size = size.tiny)
+    table.cell(t, 1, 11, nCtx >= 1 ? "+0,9 a +13,2 %/sem según contexto" : "+0,64 %/sem (base)", text_size = size.tiny)
+    table.cell(t, 0, 12, not es1h ? "⚠ marco temporal" : "Aviso", text_size = size.tiny)
+    table.cell(t, 1, 12, not es1h ? "USAR GRÁFICO DE 1H" : "candidato paper — no aval dinero real", text_color = not es1h ? colNo : colNo, text_size = size.tiny)
 
 // ════════ Fondo según veredicto ════════
 bgcolor(recomendada ? color.new(color.green, 94) : nTrampa >= 1 ? color.new(color.red, 96) : na)
