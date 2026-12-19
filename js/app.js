@@ -2,6 +2,12 @@
 /* app.js — navegación entre módulos, dial de profundidad y arranque.
    Los módulos (nucleo, motor, gráficos, vistas) comparten scope global con este archivo. */
 
+/* caché: recarga única silenciosa cuando cambia la build (sin mostrar versión) */
+try {
+  const build = 'b20261219a';
+  if (localStorage.getItem('gl:build') !== build) { localStorage.setItem('gl:build', build); location.reload(); }
+} catch (e) { }
+
 /* ---------- dial de profundidad (1 Sencillo · 2 Detalle · 3 Entrañas) ---------- */
 function setNivel(n) {
   n = Math.max(1, Math.min(3, +n || 1));

@@ -4,6 +4,7 @@
    diarios usan velas de días CERRADOS; la entrada se evalúa al open de la vela actual. */
 
 const INDV2 = (() => {
+  const DAYW = 86400000;
   function rsiDe(cierres, i, n = 14) {
     if (i < n) return null;
     let sub = 0, baj = 0;
@@ -18,7 +19,7 @@ const INDV2 = (() => {
   }
   /* H = velas 1h de la moneda (≥ 260 días); btcH = velas 1h de BTC (≥ 30 días).
      Devuelve indicadores diarios + contexto validado + score para el escáner. */
-  function compute(H, btcH) {
+  function compute(H, btcH, minNot) {
     if (H.length < 260 * 24) return null;
     const dias = Math.floor(H.length / 24) - 1; // último día COMPLETADO
     const cierres = [];
@@ -70,7 +71,22 @@ const INDV2 = (() => {
     if (ret24 <= -2) trampas.push('ret 24h ≤ −2% (comprar desplomes murió: −1,5%)');
     const score = contextos.reduce((s, c) => s + 1, 0) - trampas.length * 2;
     const base = { desc: +1.78, val: +0.64 }; // grid-l-2d-m0.6 (referencia base)
-    return { P0, ret24, ret7, bb_pb, bb_w, rsi14, z20, sma20rel, sma50rel, slope20, atrRatio, atrD, btc_dd30, btc_ret7, btc_ret30, contextos, trampas, score, base };
+    const out = { P0, ret24, ret7, bb_pb, bb_w, rsi14, z20, sma20rel, sma50rel, slope20, atrRatio, atrD, btc_dd30, btc_ret7, btc_ret30, contextos, trampas, score, base };
+    /* recomendación completa del bot v2: rango p10/p90 de movimientos de 2 días
+       (trailing 180d, días cerrados), N = 0,6×rango/ATR-horario, margen mínimo viable */
+    const movs2 = [];
+    for (let i = 48; i < prev; i += 24) { const base2 = H[i - 48].c; let a = Infinity, b = -Infinity; for (let k = i - 47; k <= i; k++) { const r2 = H[k].c / base2 - 1; if (r2 < a) a = r2; if (r2 > b) b = r2; } movs2.push({ mn: a, mx: b, t: H[i].t }); }
+    const w2 = movs2.filter(m => m.t < H[prev].t - 2 * DAYW).slice(-173);
+    if (w2.length >= 60) {
+      const qde = (arr, p) => { const s = [...arr].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))]; };
+      const loF2 = qde(w2.map(m => m.mn), 0.10), hiF2 = qde(w2.map(m => m.mx), 0.90);
+      out.lo2 = H[prev].c * (1 + loF2);
+      out.hi2 = H[prev].c * (1 + hiF2);
+      out.N2 = Math.max(5, Math.min(490, Math.round(0.6 * (out.hi2 - out.lo2) / Math.max(atrH, 1e-9))));
+      out.margen2 = Math.ceil((minNot || 5) * 1.6 * (out.N2 + 1) / 2 * 1.02);
+      out.paso2 = (out.hi2 - out.lo2) / out.N2;
+    }
+    return out;
   }
   return { compute };
 })();

@@ -106,13 +106,8 @@ async function opRun() {
     }
     html += '</div>';
     // recomendación v2: contexto validado + grid largo de 2 días (informe-v2-gridl)
-    const indV2 = INDV2.compute(d.H, d.B.map(b => ({ t: b.t, c: b.c })));
-    const movs2 = []; for (let i = 48; i < d.H.length; i += 24) { const base = d.H[i - 48].c; let a = Infinity, b = -Infinity; for (let k = i - 47; k <= i; k++) { const r2 = d.H[k].c / base - 1; if (r2 < a) a = r2; if (r2 > b) b = r2; } movs2.push({ mn: a, mx: b, t: d.H[i].t }); }
-    const w2 = movs2.filter(m => m.t < nowH - 2 * DAY).slice(-173);
-    const lo2 = P0 * (1 + q2(w2.map(m => m.mn))), hi2 = P0 * (1 + (w2.length ? Math.max(...w2.map(m => m.mx)) : 0));
-    const N2 = Math.max(5, Math.min(490, Math.round(0.6 * (hi2 - lo2) / Math.max(atrNow, 1e-9))));
-    const margen2 = Math.ceil(mn * 1.6 * (N2 + 1) / 2 * 1.02);
-    const paso2 = (hi2 - lo2) / N2;
+    const indV2 = INDV2.recomienda(d.H, d.B.map(b => ({ t: b.t, c: b.c })), mn);
+    const lo2 = indV2.lo2, hi2 = indV2.hi2, N2 = indV2.N2, margen2 = indV2.margen2, paso2 = indV2.paso2;
     const ctxHtml = (indV2.contextos && indV2.contextos.length)
       ? indV2.contextos.map(c => `<div class="chk"><span class="chk-ok">✔</span><div><b>${c.txt}</b><div class="small">validado en dos mitades: descubrimiento ${c.desc >= 0 ? '+' : ''}${nf(c.desc, 2)}% sem-pond → validación ${c.val >= 0 ? '+' : ''}${nf(c.val, 2)}%</div></div></div>`).join('')
       : '<div class="chk"><span class="chk-no">✘</span><div><b>Sin contexto validado</b><div class="small">La moneda no está en ninguno de los contextos que sobrevivieron la validación: expectativa de referencia = la base (+0,64%/sem en validación).</div></div></div>';
