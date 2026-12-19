@@ -1,0 +1,75 @@
+'use strict';
+/* Indicadores v2 para la web: los contextos validados del informe-v2-gridl
+   (grids largos 1d/2d/5d, 2x, margen mínimo viable). Sin lookahead: los indicadores
+   diarios usan velas de días CERRADOS; la entrada se evalúa al open de la vela actual. */
+
+const INDV2 = (() => {
+  function rsiDe(cierres, i, n = 14) {
+    if (i < n) return null;
+    let sub = 0, baj = 0;
+    for (let k = i - n + 1; k <= i; k++) { const d = cierres[k] - cierres[k - 1]; if (d > 0) sub += d; else baj -= d; }
+    const ms = sub / n, mb = baj / n;
+    return mb === 0 ? 100 : 100 - 100 / (1 + ms / mb);
+  }
+  function smaDe(valores, n, hasta) {
+    if (hasta + 1 < n) return null;
+    let s = 0; for (let k = hasta - n + 1; k <= hasta; k++) s += valores[k];
+    return s / n;
+  }
+  /* H = velas 1h de la moneda (≥ 260 días); btcH = velas 1h de BTC (≥ 30 días).
+     Devuelve indicadores diarios + contexto validado + score para el escáner. */
+  function compute(H, btcH) {
+    if (H.length < 260 * 24) return null;
+    const dias = Math.floor(H.length / 24) - 1; // último día COMPLETADO
+    const cierres = [];
+    for (let j = dias - 200; j <= dias; j++) cierres.push(H[j * 24 + 23].c);
+    const nC = cierres.length - 1;
+    const P0 = H[H.length - 1].o; // precio actual (open de la vela en curso)
+    // retornos
+    const ret24 = (H[H.length - 2].c / H[H.length - 26].c - 1) * 100;
+    const ret7 = (H[H.length - 2].c / H[H.length - 2 - 7 * 24].c - 1) * 100;
+    // medias móviles y Bollinger de la moneda
+    const sma20 = smaDe(cierres, 20, nC), sma50 = smaDe(cierres, 50, nC);
+    const sma20antes = smaDe(cierres, 20, nC - 5);
+    const slope20 = sma20 && sma20antes ? (sma20 / sma20antes - 1) * 100 : null;
+    const sd = (() => { const v20 = cierres.slice(nC - 19, nC + 1); const m = v20.reduce((a, x) => a + x, 0) / 20; return Math.sqrt(v20.reduce((s, x) => s + (x - m) ** 2, 0) / 20); })();
+    const sup = sma20 + 2 * sd, inf = sma20 - 2 * sd;
+    const bb_pb = sup > inf ? (P0 - inf) / (sup - inf) : null;
+    const bb_w = (sup - inf) / sma20 * 100;
+    const rsi14 = rsiDe(cierres, nC);
+    // ATR diario (14) para el z-score y ratio horario
+    let sTr = 0, nTr = 0;
+    for (let k = dias - 13; k <= dias; k++) { const c = H[k * 24 + 23]; const tr = Math.max(c.h - c.l, Math.abs(c.h - H[(k - 1) * 24 + 23].c), Math.abs(c.l - H[(k - 1) * 24 + 23].c)); sTr += tr; nTr++; }
+    const atrD = sTr / nTr;
+    const z20 = sma20 && atrD > 0 ? (P0 - sma20) / atrD : null;
+    // ATR horario ratio (como el diario)
+    let sTrH = 0, nTrH = 0;
+    for (let k = Math.max(1, H.length - 720); k < H.length; k++) { const tr = Math.max(H[k].h - H[k].l, Math.abs(H[k].h - H[k - 1].c), Math.abs(H[k].l - H[k - 1].c)); sTrH += tr; nTrH++; }
+    const atrH = atr14(H.slice(H.length - 14 * 24, H.length));
+    const atrRatio = nTrH ? atrH / (sTrH / nTrH) : null;
+    // BTC: drawdown 30d y contexto
+    let btc_dd30 = null, btc_ret7 = null, btc_ret30 = null;
+    if (btcH && btcH.length >= 30 * 24 + 1) {
+      const iB = btcH.length - 2; // último día cerrado de BTC
+      const hi30 = Math.max(...btcH.slice(iB - 30 * 24, iB + 1).map(c => c.c));
+      btc_dd30 = (btcH[iB].c / hi30 - 1) * 100;
+      btc_ret7 = (btcH[iB].c / btcH[iB - 7 * 24].c - 1) * 100;
+      btc_ret30 = (btcH[iB].c / btcH[iB - 30 * 24].c - 1) * 100;
+    }
+    // contexto validado (informe-v2-gridl: las bandas idénticas del análisis)
+    const contextos = [];
+    if (btc_dd30 !== null && btc_dd30 <= -20) contextos.push({ id: 'btc-dd', txt: 'BTC en drawdown ≥ 20% (30d)', desc: +15.25, val: +9.55 });
+    if (bb_pb !== null && bb_pb > 0.8) contextos.push({ id: 'bb-alto', txt: 'moneda sobreextendida (Bollinger %B > 0,8)', desc: +10.82, val: +11.35 });
+    if (rsi14 !== null && rsi14 > 70) contextos.push({ id: 'rsi-alto', txt: 'RSI-14 > 70', desc: +10.73, val: +13.16 });
+    if (z20 !== null && z20 > 2) contextos.push({ id: 'z-alto', txt: 'z-score > 2 vs SMA-20', desc: +10.60, val: +7.28 });
+    if (bb_w !== null && bb_w < 10) contextos.push({ id: 'squeeze', txt: 'compresión de volatilidad (ancho Bollinger < 10%)', desc: +3.90, val: +9.31 });
+    const trampas = [];
+    if (atrRatio !== null && atrRatio > 1.5) trampas.push('ATR > 1,5× su media 30d (murió en validación: −3,7%)');
+    if (ret24 <= -2) trampas.push('ret 24h ≤ −2% (comprar desplomes murió: −1,5%)');
+    const score = contextos.reduce((s, c) => s + 1, 0) - trampas.length * 2;
+    const base = { desc: +1.78, val: +0.64 }; // grid-l-2d-m0.6 (referencia base)
+    return { P0, ret24, ret7, bb_pb, bb_w, rsi14, z20, sma20rel, sma50rel, slope20, atrRatio, atrD, btc_dd30, btc_ret7, btc_ret30, contextos, trampas, score, base };
+  }
+  return { compute };
+})();
+window.INDV2 = INDV2;

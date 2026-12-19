@@ -16,6 +16,9 @@ $('opScan').addEventListener('click', async () => {
     const bad = /(USDC|TUSD|FDUSD|DAI|EUR|BUSD|USDP|SUSD|AEUR)/i;
     const top = tick.filter(t2 => t2.symbol.endsWith('USDT') && !bad.test(t2.symbol)).sort((a, b) => +b.quoteVolume - +a.quoteVolume).slice(0, 100);
     const rows = [];
+    // BTC una sola vez (300 días) para el drawdown 30d de todos los escaneos
+    const nowH0 = Date.now(); nowH0 -= nowH0 % 3600000;
+    const btcH = (await fetchRange('BTCUSDT', '1h', nowH0 - 300 * DAY, nowH0, 300 * 24 + 5)).map(k => ({ t: k.t, c: k.c }));
     for (let i = 0; i < top.length; i++) {
       if (opScanStopFlag) break;
       const sym = top[i].symbol;
@@ -23,40 +26,25 @@ $('opScan').addEventListener('click', async () => {
       $('opScanProg').style.width = (i / top.length * 100) + '%';
       try {
         let nowH2 = Date.now(); nowH2 -= nowH2 % 3600000;
-        const d = await labAssetData(sym, nowH2 - 200 * DAY, nowH2);
-        if (!d.H || d.H.length < 3000) { rows.push({ sym, verdict: '🔴 nueva', cls: 'neg', motivo: 'historial insuficiente en este perp', price: 0, atrPct: 0, staysP: 0, oos: null, volOk: false }); }
+        // indicadores v2 cacheados por moneda (TTL 1 h): evita re-descargar cada escaneo
+        let ind = null;
+        try { const raw = JSON.parse(localStorage.getItem('gl:v2ind|' + sym) || 'null'); if (raw && raw.ts > Date.now() - 3600e3) ind = raw.ind; } catch (e) { }
+        if (!ind) {
+          const H = await fetchRange(sym, '1h', nowH2 - 300 * DAY, nowH2, 300 * 24 + 5);
+          if (!H || H.length < 260 * 24) { rows.push({ sym, verdict: '🔴 nueva', cls: 'neg', motivo: 'historial insuficiente (< 260 días)', price: 0 }); await new Promise(r => setTimeout(r, 60)); renderScan(rows, top.length, i + 1); continue; }
+          ind = INDV2.compute(H, btcH);
+          try { localStorage.setItem('gl:v2ind|' + sym, JSON.stringify({ ts: Date.now(), ind })); } catch (e) { }
+        }
+        if (!ind) { rows.push({ sym, verdict: '🔴 nueva', cls: 'neg', motivo: 'historial insuficiente', price: 0 }); }
         else {
-          const pre = labPre(d.H, d.B, d.F);
-          const H = d.H, atr = pre.atr, atrM = pre.atrMean30;
-          const atrNow = atr[H.length - 1], atrMedia = atrM[H.length - 1];
-          const volOk = atrNow > atrMedia;
-          const P0 = H[H.length - 1].c;
-          const dT = pre.dayT, tEnd = nowH2 - 7 * DAY;
-          const d0 = lbIdx(dT, tEnd - 180 * DAY), d1 = lbIdx(dT, tEnd);
-          const sl2 = pre.dayMin.slice(d0, d1), sh2 = pre.dayMax.slice(d0, d1);
-          const q = (arr, p2) => { const s2 = [...arr].sort((x, y) => x - y); return s2[Math.min(s2.length - 1, Math.max(0, Math.round(p2 * (s2.length - 1))))]; };
-          const loF = q(sl2, .10), hiF = q(sh2, .90);
-          const lo = P0 * (1 + loF), hi = P0 * (1 + hiF);
-          let stays = 0; for (let k2 = 0; k2 < sl2.length; k2++) if (sl2[k2] >= loF && sh2[k2] <= hiF) stays++;
-          const staysP = stays / Math.max(1, sl2.length);
-          // estabilidad (racha de 2 días, igual que el diario): ayer también pasaba vol+rango
-          const atrAyer = atr[H.length - 25], mediaAyer = atrM[H.length - 25];
-          const d0a = lbIdx(dT, tEnd - DAY - 180 * DAY), d1a = lbIdx(dT, tEnd - DAY);
-          const wMinA = pre.dayMin.slice(d0a, d1a), wMaxA = pre.dayMax.slice(d0a, d1a);
-          const loFa = q(wMinA, .10), hiFa = q(wMaxA, .90);
-          let staysA = 0; for (let k2 = 0; k2 < wMinA.length; k2++) if (wMinA[k2] >= loFa && wMaxA[k2] <= hiFa) staysA++;
-          const estable = atrAyer > mediaAyer && wMinA.length > 0 && (staysA / wMinA.length) >= 0.55;
-          // estándar único estricto (el mismo del diario): 🟢 solo con aval OOS positivo
-          const AVAL = (diarioCfg && diarioCfg.avalOOS) || {};
-          const oos = AVAL[sym];
-          let motivo;
-          if (!volOk) motivo = 'sin volatilidad viva';
-          else if (staysP < 0.55) motivo = 'rango débil (' + nf(staysP * 100, 0) + '%)';
-          else if (!estable) motivo = 'no llevan 2 días seguidos cumpliéndose';
-          else if (oos === undefined) motivo = 'sin aval OOS aprobado — «Sugerencia» solo genera candidatos de investigación';
-          else if (oos <= 0) motivo = 'OOS negativo (' + nf(oos, 2) + ')';
-          const verdict = motivo ? '🔴 no' : '🟠 papel', cls = motivo ? 'neg' : 'muted';
-          rows.push({ sym, price: P0, verdict, cls, motivo: motivo || 'pasa filtros actuales; solo candidato para paper', atrPct: +((atrNow / atrMedia) * 100).toFixed(0), staysP: +(staysP * 100).toFixed(0), oos: oos !== undefined ? +oos.toFixed(2) : null, volOk, lo, hi, N: 0 });
+          const P0 = ind.P0;
+          const contexts = (ind.contextos || []).map(c => c.txt).join(' · ');
+          const trampas = (ind.trampas || []).join('; ');
+          let verdict, cls, motivo;
+          if (trampas.length) { verdict = '🔴 no'; cls = 'neg'; motivo = 'trampa: ' + trampas; }
+          else if (ind.contextos && ind.contextos.length) { verdict = '🟢 recomendada'; cls = 'pos'; motivo = 'contexto validado: ' + contexts; }
+          else { verdict = '🔴 no'; cls = 'neg'; motivo = 'sin contexto validado (base: solo candidato paper)'; }
+          rows.push({ sym, price: P0, verdict, cls, motivo, bb: ind.bb_pb, rsi: ind.rsi14, atrR: ind.atrRatio, btcdd: ind.btc_dd30, score: ind.score, contextos: ind.contextos || [] });
         }
       } catch (e) { rows.push({ sym, verdict: '⚠ error', cls: 'neg', msg: (e.message || '').slice(0, 60) }); }
       await new Promise(r => setTimeout(r, 60));
@@ -68,21 +56,21 @@ $('opScan').addEventListener('click', async () => {
   } catch (e) { LAB.running = false; $('opScan').disabled = false; $('opScanStop').style.display = 'none'; showError(e.message); }
 });
 function renderScan(rows, total, done, final) {
-  const order = { '🟠 papel': 0, '🔴 no': 1, '🔴 nueva': 2, '⚠ error': 3 };
-  const sorted = [...rows].sort((a, b) => { const oa = order[a.verdict] ?? 9, ob = order[b.verdict] ?? 9; if (oa !== ob) return oa - ob; return (b.staysP || 0) - (a.staysP || 0); });
+  const order = { '🟢 recomendada': 0, '🔴 no': 1, '🔴 nueva': 2, '⚠ error': 3 };
+  const sorted = [...rows].sort((a, b) => { const oa = order[a.verdict] ?? 9, ob = order[b.verdict] ?? 9; if (oa !== ob) return oa - ob; return (b.score || 0) - (a.score || 0); });
   const kpi = (l, v) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
-  const paper = rows.filter(r => r.verdict === '🟠 papel').length;
-  const reds = rows.filter(r => r.verdict !== '🟠 papel').length;
-  let html = `<div class="kpis">${kpi('🟠 candidato solo para paper', paper)}${kpi('🔴 no abrir', reds)}${kpi('Analizados', done + ' / ' + total)}</div>`;
-  html += `<div class="scroll"><table><thead><tr><th>Moneda</th><th>Precio</th><th>Vol. (vs media 30d)</th><th>P(se mantiene)</th><th>OOS</th><th>Veredicto</th><th></th></tr></thead><tbody>`;
+  const recs = rows.filter(r => r.verdict === '🟢 recomendada').length;
+  const reds = rows.filter(r => r.verdict !== '🟢 recomendada').length;
+  let html = `<div class="kpis">${kpi('🟢 recomendadas (contexto validado v2)', recs)}${kpi('🔴 resto', reds)}${kpi('Analizados', done + ' / ' + total)}</div>`;
+  html += `<div class="scroll"><table><thead><tr><th>Moneda</th><th>Precio</th><th>Boll %B</th><th>RSI-14</th><th>ATR ratio</th><th>BTC DD-30d</th><th>Veredicto</th><th></th></tr></thead><tbody>`;
   sorted.forEach(r => {
     let extra = '';
     if (r.verdict === '⚠ error') extra = `<div class="small">${r.msg || ''}</div>`;
     else if (r.motivo) extra = `<div class="small">${r.motivo}</div>`;
-    const link = (r.lo !== undefined) ? `<button class="mini" onclick="window.open(location.origin+location.pathname+'?sym=${r.sym}')">análisis ↗</button>` : '';
-    html += `<tr><td><b>${r.sym}</b></td><td>${r.price ? nf(r.price, 2) : '—'}</td><td>${r.atrPct ? r.atrPct + '%' : '—'}</td><td>${r.staysP ? r.staysP + '%' : '—'}</td><td>${r.oos !== null && r.oos !== undefined ? (r.oos > 0 ? '+' : '') + nf(r.oos, 2) : '—'}</td><td class="${r.cls}"><b>${r.verdict}</b>${extra}</td><td>${link}</td></tr>`;
+    const link = `<button class="mini" onclick="window.open(location.origin+location.pathname+'?sym=${r.sym}')">análisis ↗</button>`;
+    html += `<tr><td><b>${r.sym}</b></td><td>${r.price ? nf(r.price, 2) : '—'}</td><td>${r.bb !== undefined && r.bb !== null ? nf(r.bb, 2) : '—'}</td><td>${r.rsi !== undefined && r.rsi !== null ? nf(r.rsi, 0) : '—'}</td><td>${r.atrR !== undefined && r.atrR !== null ? nf(r.atrR, 2) + '×' : '—'}</td><td>${r.btcdd !== undefined && r.btcdd !== null ? nf(r.btcdd, 0) + '%' : '—'}</td><td class="${r.cls}"><b>${r.verdict}</b>${extra}</td><td>${link}</td></tr>`;
   });
-  html += '</tbody></table></div><div class="small">🟠 = pasa las puertas y tiene aval OOS histórico positivo registrado; es candidato solo para paper, nunca aprobación para dinero real. Sin aval o si falla alguna puerta, el veredicto es 🔴.</div>';
+  html += '</tbody></table></div><div class="small">🟢 = tiene al menos un contexto validado (informe-v2-gridl: grid largo 1d/2d/5d · 2x) y ninguna trampa conocida; ordenadas por número de contextos. Cualquier trampa o falta de contexto = 🔴 con el motivo. Los contextos validados son candidatos de investigación validados en dos mitades — no avales de dinero real.</div>';
   $('opScanOut').innerHTML = html;
 }
 

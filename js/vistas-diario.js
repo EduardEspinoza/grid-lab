@@ -15,7 +15,7 @@ async function opRun() {
     if (!/^[A-Z0-9]+$/.test(sym)) throw new Error('símbolo inválido');
     setStatus('Analizando ' + sym + '…');
     let nowH = Date.now(); nowH -= nowH % 3600000;
-    const d = await labAssetData(sym, nowH - 200 * DAY, nowH);
+    const d = await labAssetData(sym, nowH - 300 * DAY, nowH);
     if (!d.H || d.H.length < 3000) throw new Error('sin datos suficientes de ' + sym + ' (¿existe el perp en Binance?)');
     const pre = labPre(d.H, d.B, d.F);
     const H = d.H, atr = pre.atr, atrM = pre.atrMean30;
@@ -105,14 +105,29 @@ async function opRun() {
       html += `<div class="chk">${ic}<div><b>${c.t}</b><div class="small">${c.d}</div></div></div>`;
     }
     html += '</div>';
+    // recomendación v2: contexto validado + grid largo de 2 días (informe-v2-gridl)
+    const indV2 = INDV2.compute(d.H, d.B.map(b => ({ t: b.t, c: b.c })));
+    const movs2 = []; for (let i = 48; i < d.H.length; i += 24) { const base = d.H[i - 48].c; let a = Infinity, b = -Infinity; for (let k = i - 47; k <= i; k++) { const r2 = d.H[k].c / base - 1; if (r2 < a) a = r2; if (r2 > b) b = r2; } movs2.push({ mn: a, mx: b, t: d.H[i].t }); }
+    const w2 = movs2.filter(m => m.t < nowH - 2 * DAY).slice(-173);
+    const lo2 = P0 * (1 + q2(w2.map(m => m.mn))), hi2 = P0 * (1 + (w2.length ? Math.max(...w2.map(m => m.mx)) : 0));
+    const N2 = Math.max(5, Math.min(490, Math.round(0.6 * (hi2 - lo2) / Math.max(atrNow, 1e-9))));
+    const margen2 = Math.ceil(mn * 1.6 * (N2 + 1) / 2 * 1.02);
+    const paso2 = (hi2 - lo2) / N2;
+    const ctxHtml = (indV2.contextos && indV2.contextos.length)
+      ? indV2.contextos.map(c => `<div class="chk"><span class="chk-ok">✔</span><div><b>${c.txt}</b><div class="small">validado en dos mitades: descubrimiento ${c.desc >= 0 ? '+' : ''}${nf(c.desc, 2)}% sem-pond → validación ${c.val >= 0 ? '+' : ''}${nf(c.val, 2)}%</div></div></div>`).join('')
+      : '<div class="chk"><span class="chk-no">✘</span><div><b>Sin contexto validado</b><div class="small">La moneda no está en ninguno de los contextos que sobrevivieron la validación: expectativa de referencia = la base (+0,64%/sem en validación).</div></div></div>';
+    const trampasHtml = (indV2.trampas && indV2.trampas.length) ? `<div class="chk"><span class="chk-no">✘</span><div><b>Trampa conocida</b><div class="small">${indV2.trampas.join('; ')}</div></div></div>` : '';
+    const ctxRefs = (indV2.contextos && indV2.contextos.length) ? indV2.contextos.map(c => c.val).join(' / ') + '%' : '0,64%';
+    html += `<div class="card"><h3>Recomendación v2 — contexto validado del momento</h3>${ctxHtml}${trampasHtml}<div class="small" style="margin-top:6px">Expectativa de referencia (validación jun-dic 2026): ${ctxRefs} sem-pond sobre margen · base sin contexto: +0,64%. Candidato validado en dos mitades — <b>no</b> es aval de dinero real: exige protocolo walk-forward en papel.</div></div>`;
     html += `<div class="card"><h3>Parámetros para Binance (futuros USDⓈ-M, margen AISLADO)</h3><div class="pbox">
       Par: <b>${sym}</b> · Modo: <b>LARGO</b> (orden inicial: ${posInicialTxt})<br>
-      Rango: <b>${nf(lo, 1)} – ${nf(hi, 1)} USDT</b> · Grids: <b>${N}</b> · paso ≈ ${nf(paso, 2)} USDT<br>
-      Margen: <b>${margen} USDT</b> · Apalancamiento: <b>${lev}x</b><br>
-      SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen / 2)} USDT</b><br>
-      Salida: cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b> · Horizonte: revisar a los <b>7 días</b></div>`;
-    html += `<div class="small" style="margin-top:4px">⚠ Este análisis no constituye una recomendación para dinero real. Incluso si pasa todos los filtros, el resultado es solo candidato para paper; la evidencia global sigue siendo insuficiente.</div>`;
-    html += `<div class="small" style="margin-top:4px">Si el formulario de Binance pide un margen mayor, <b>usa la cifra de Binance</b>. Antes de crear el bot, verifica que su precio de liquidación quede por debajo de ${nf(proj.pMin.p5, 1)} (P5 de mínimos); si no, no abras.</div></div>`;
+      Horizonte: <b>2 días</b> (revisar/renovar cada 2 días si las condiciones persisten)<br>
+      Rango: <b>${nf(lo2, 1)} – ${nf(hi2, 1)} USDT</b> · Grids: <b>${N2}</b> · paso ≈ ${nf(paso2, 2)} USDT<br>
+      Margen: <b>${margen2} USDT</b> · Apalancamiento: <b>2x</b><br>
+      SL: cerrar todo si el patrimonio cae a <b>−${Math.round(margen2 / 2)} USDT</b><br>
+      Salida: cerrar el bot tras <b>2 velas 1h consecutivas fuera del rango</b></div>
+      <div class="small" style="margin-top:4px">Variante con mejor resultado en pruebas: <b>grid cubierto</b> — añade un corto de BTC de notional ≈ β (correlación 30d) × margen×2, que convierte la deriva adversa en aliada (+0,90/sem en validación vs +0,64 sin cubrir). Requiere gestionar dos bots a la vez.</div>
+      <div class="small" style="margin-top:4px">⚠ Si el formulario de Binance pide un margen mayor, <b>usa la cifra de Binance</b>. Antes de crear el bot, verifica que su precio de liquidación quede por debajo de ${nf(proj.pMin.p5, 1)} (P5 de mínimos); si no, no abras.</div></div>`;
     html += `<div class="small" style="margin-top:6px">Pulsa «Analizar ahora» de nuevo para recalcular con el precio del momento.</div>`;
     $('opOut').innerHTML = html;
     setStatus('✔ análisis de ' + sym + ' completado');
