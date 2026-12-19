@@ -21,6 +21,7 @@ const INDV2 = (() => {
      Devuelve indicadores diarios + contexto validado + score para el escáner. */
   function compute(H, btcH, minNot) {
     if (H.length < 260 * 24) return null;
+    const prev = H.length - 2; // última vela cerrada (la vela i0-length-1 es la en curso)
     const dias = Math.floor(H.length / 24) - 1; // último día COMPLETADO
     const cierres = [];
     for (let j = dias - 200; j <= dias; j++) cierres.push(H[j * 24 + 23].c);
