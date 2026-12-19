@@ -17,7 +17,7 @@ $('opScan').addEventListener('click', async () => {
     const top = tick.filter(t2 => t2.symbol.endsWith('USDT') && !bad.test(t2.symbol)).sort((a, b) => +b.quoteVolume - +a.quoteVolume).slice(0, 100);
     const rows = [];
     // BTC una sola vez (300 días) para el drawdown 30d de todos los escaneos
-    const nowH0 = Date.now(); nowH0 -= nowH0 % 3600000;
+    let nowH0 = Date.now(); nowH0 -= nowH0 % 3600000;
     const btcH = (await fetchRange('BTCUSDT', '1h', nowH0 - 300 * DAY, nowH0, 300 * 24 + 5)).map(k => ({ t: k.t, c: k.c }));
     for (let i = 0; i < top.length; i++) {
       if (opScanStopFlag) break;
@@ -67,10 +67,11 @@ function renderScan(rows, total, done, final) {
     let extra = '';
     if (r.verdict === '⚠ error') extra = `<div class="small">${r.msg || ''}</div>`;
     else if (r.motivo) extra = `<div class="small">${r.motivo}</div>`;
+    const precioTxt = r.price === 0 ? '—' : (r.price < 0.1 ? nf(r.price, 6) : nf(r.price, 2));
     const link = `<button class="mini" onclick="window.open(location.origin+location.pathname+'?sym=${r.sym}')">análisis ↗</button>`;
-    html += `<tr><td><b>${r.sym}</b></td><td>${r.price ? nf(r.price, 2) : '—'}</td><td>${r.bb !== undefined && r.bb !== null ? nf(r.bb, 2) : '—'}</td><td>${r.rsi !== undefined && r.rsi !== null ? nf(r.rsi, 0) : '—'}</td><td>${r.atrR !== undefined && r.atrR !== null ? nf(r.atrR, 2) + '×' : '—'}</td><td>${r.btcdd !== undefined && r.btcdd !== null ? nf(r.btcdd, 0) + '%' : '—'}</td><td class="${r.cls}"><b>${r.verdict}</b>${extra}</td><td>${link}</td></tr>`;
+    html += `<tr><td><b>${r.sym}</b></td><td>${precioTxt}</td><td>${r.bb !== undefined && r.bb !== null ? nf(r.bb, 2) : '—'}</td><td>${r.rsi !== undefined && r.rsi !== null ? nf(r.rsi, 0) : '—'}</td><td>${r.atrR !== undefined && r.atrR !== null ? nf(r.atrR, 2) + '×' : '—'}</td><td>${r.btcdd !== undefined && r.btcdd !== null ? nf(r.btcdd, 0) + '%' : '—'}</td><td class="${r.cls}"><b>${r.verdict}</b>${extra}</td><td>${link}</td></tr>`;
   });
-  html += '</tbody></table></div><div class="small">🟢 = tiene al menos un contexto validado (informe-v2-gridl: grid largo 1d/2d/5d · 2x) y ninguna trampa conocida; ordenadas por número de contextos. Cualquier trampa o falta de contexto = 🔴 con el motivo. Los contextos validados son candidatos de investigación validados en dos mitades — no avales de dinero real.</div>';
+  html += '</tbody></table></div><div class="small">🟢 = tiene al menos un contexto validado (informe-v2-gridl: grid largo 1d/2d/5d · 2x) y ninguna trampa conocida; ordenadas por número de contextos. Cualquier trampa o falta de contexto = 🔴 con el motivo. Nota: «BTC drawdown ≥ 20%» es un contexto GLOBAL (aplica a todas las monedas a la vez); los demás son de cada moneda. Los contextos validados son candidatos de investigación validados en dos mitades — no avales de dinero real.</div>';
   $('opScanOut').innerHTML = html;
 }
 
