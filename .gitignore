@@ -13,3 +13,5 @@ tools/perfiles-path-high.json
 tools/perfiles-path-low.json
 tools/perfiles-fees-2x.json
 tools/escenarios-filas.csv
+tools/mineria-v2.csv
+tools/cache-v3/
