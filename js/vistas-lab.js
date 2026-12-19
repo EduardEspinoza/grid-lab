@@ -39,7 +39,8 @@ $('opScan').addEventListener('click', async () => {
         else {
           // EL veredicto compartido (la misma función que usa «Hoy») — coherencia por construcción
           const AVAL = (diarioCfg && diarioCfg.avalOOS) || {};
-          const ver = INDV2.veredicto(ind, AVAL[sym]);
+          const aval = AVAL[sym];
+          const ver = INDV2.veredicto(ind, aval);
           rows.push({ sym, price: ind.P0, verdict: ver.verdict, cls: ver.cls, motivo: ver.motivo, bb: ind.bb_pb, rsi: ind.rsi14, atrR: ind.atrRatio, btcdd: ind.btc_dd30, score: ind.score, aval: aval !== undefined && aval !== null ? +aval.toFixed(2) : null });
         }
       } catch (e) { rows.push({ sym, verdict: '⚠ error', cls: 'neg', msg: (e.message || '').slice(0, 60) }); }
