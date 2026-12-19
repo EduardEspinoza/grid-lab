@@ -29,7 +29,7 @@ function smaDe(valores, n, hasta) {
 
 function featuresV2({ H, btc, funding, i0 }) {
   const prev = i0 - 1; // última vela cerrada
-  if (prev < 200 * 24) return null;
+  if (prev < 260 * 24) return null; // features diarias exigen 250 días cerrados + margen
   // cierres diarios estrictamente cerrados: vela diaria j cierra en (j+1)*24−1 → último día completo = floor(i0/24)−1
   const dias = Math.floor(i0 / 24);
   const cierres = [], vols = [];
@@ -103,6 +103,8 @@ function featuresV2({ H, btc, funding, i0 }) {
     f.btc_dd30 = (btc[iB].c / hi30 - 1) * 100;
   }
   // funding prevaleciente de la moneda
+  f.funding = null;
+  f.funding_avg3 = null;
   if (funding) {
     const iF = lowerBound(funding, H[i0].t) - 1;
     f.funding = iF >= 0 ? funding[iF][1] * 100 : null;
@@ -116,4 +118,5 @@ function featuresV2({ H, btc, funding, i0 }) {
   f.atr_ratio = atrMean > 0 ? atrNow / atrMean : null;
   return f;
 }
-module.exports = { featuresV2, lowerBound };
+const FEATURE_KEYS = ['ret24', 'ret7', 'ret14', 'ret30', 'sma20rel', 'sma50rel', 'sma200rel', 'slope20', 'z20', 'bb_pb', 'bb_w', 'macd_hist', 'rsi14', 'rvol', 'dist_hi30', 'dist_lo30', 'consec', 'corr30', 'beta30', 'outperf7', 'btc_ret7', 'btc_ret30', 'btc_sma50', 'btc_rsi14', 'btc_dd30', 'funding', 'funding_avg3', 'atr_ratio'];
+module.exports = { featuresV2, lowerBound, FEATURE_KEYS };

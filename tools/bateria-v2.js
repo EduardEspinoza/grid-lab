@@ -7,7 +7,7 @@
    Cutoff: entradas ≥ cutoff = VALIDACIÓN (holdout); el resto = DESCUBRIMIENTO. */
 const fs = require('fs'), path = require('path');
 const { simulate, atr14, trendStat } = require('../analizar.js');
-const { featuresV2, lowerBound } = require('./features-v2.js');
+const { featuresV2, lowerBound, FEATURE_KEYS } = require('./features-v2.js');
 const DAY = 86400000;
 const cfg = require('../config.json');
 const SALIDA = process.argv[2] || path.join(__dirname, 'mineria-v2.csv');
@@ -84,7 +84,7 @@ function dirParcial(C, lado, maxVelas) {
   const universo = [...candidatos.entries()].filter(([, c]) => c.H.length >= 730 * 24);
   console.log(`universo: ${universo.length} monedas (datos: ${dirV})`);
   const salida = fs.createWriteStream(SALIDA);
-  const CAB = ['sym', 'entrada_utc', 'hora', 'dia', 'mes', 'estrategia', 'pnl_pct_notional', 'razon', 'f_ret24', 'f_ret7', 'f_ret14', 'f_ret30', 'f_sma20rel', 'f_sma50rel', 'f_sma200rel', 'f_slope20', 'f_z20', 'f_bb_pb', 'f_bb_w', 'f_macd_hist', 'f_rsi14', 'f_rvol', 'f_dist_hi30', 'f_dist_lo30', 'f_consec', 'f_corr30', 'f_outperf7', 'f_beta30', 'f_btc_ret7', 'f_btc_ret30', 'f_btc_sma50', 'f_btc_rsi14', 'f_btc_dd30', 'f_funding', 'f_funding_avg3', 'f_atr_ratio'];
+  const CAB = ['sym', 'entrada_utc', 'hora', 'dia', 'mes', 'estrategia', 'pnl_pct_notional', 'razon'].concat(FEATURE_KEYS.map(k => 'f_' + k));
   salida.write(CAB.join(',') + '\n');
   let total = 0, disc = 0, val = 0;
   const t0r = Date.now();
@@ -101,7 +101,7 @@ function dirParcial(C, lado, maxVelas) {
     let filasCoin = 0;
     const atrArr = new Float64Array(H.length);
     for (let i = 1; i < H.length; i++) { const tr = Math.max(H[i].h - H[i].l, Math.abs(H[i].h - H[i - 1].c), Math.abs(H[i].l - H[i - 1].c)); atrArr[i] = (atrArr[i - 1] * 13 + tr) / 14; }
-    for (let d = 210; d + 11 * 24 <= Math.floor(H.length / 24) - 1; d += PASO_DIAS) {
+    for (let d = 265; d + 11 <= Math.floor(H.length / 24) - 1; d += PASO_DIAS) {
       for (const hora of HORAS) {
         const i0 = d * 24 + hora;
         if (i0 + 11 * 24 >= H.length) continue;
@@ -113,12 +113,13 @@ function dirParcial(C, lado, maxVelas) {
           total++; filasCoin++;
           const esVal = H[i0].t >= CUTOFF; if (esVal) val++; else disc++;
           const vals = [sym, new Date(H[i0].t).toISOString(), hora, DIAS[dUTC.getUTCDay()], dUTC.getUTCMonth() + 1, id, pnl.toFixed(3), razon];
-          for (const k of Object.keys(F)) vals.push(F[k] === null || F[k] === undefined ? '' : (typeof F[k] === 'number' ? +F[k].toFixed(4) : F[k]));
+          for (const k of FEATURE_KEYS) vals.push(F[k] === null || F[k] === undefined ? '' : (typeof F[k] === 'number' ? +F[k].toFixed(4) : F[k]));
           salida.write(vals.join(',') + '\n');
         };
         const beta = F.beta30 || 1;
         const iB = BTC ? lowerBound(BTC, H[i0].t) - 1 : -1;
         const btcMove = (iB > 0 && BTC[iB + 5 * 24]) ? (BTC[Math.min(iB + 5 * 24, BTC.length - 1)].c / BTC[iB].c - 1) * 100 : 0;
+        const atrH = atrArr[i0];
         for (const horV of HORDS) {
           const iFin = Math.min(i0 + horV, H.length - 1);
           const m = movs[horV];
@@ -152,7 +153,6 @@ function dirParcial(C, lado, maxVelas) {
             }
           }
         }
-        const atrH = atrArr[i0];
         const C24 = H.slice(i0, i0 + 25), C48 = H.slice(i0, i0 + 49), C72 = H.slice(i0, i0 + 73), C7d = H.slice(i0, i0 + 169);
         pasada(F.ret24 > 2 ? dirFijo(C24, 'long', 24, 0.06).pnl : null, '', 'momento-L-24h');
         pasada(F.ret24 < -2 ? dirFijo(C24, 'short', 24, 0.06).pnl : null, '', 'momento-S-24h');

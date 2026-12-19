@@ -4,8 +4,10 @@
    Un patrón solo "sobrevive" si conserva signo y tamaño en ambas mitades. */
 const fs = require('fs'), path = require('path');
 const SALIDA = process.argv[2] || 'mineria-v2.csv';
+const FILTRO = process.argv[3] || ''; // p. ej. "grid-l" para aislar la familia positiva
 const CAB = fs.readFileSync(path.join(__dirname, SALIDA), 'utf8').split('\n')[0].split(',');
-const R = fs.readFileSync(path.join(__dirname, SALIDA || 'mineria-v2.csv'), 'utf8').split('\n').slice(1).filter(l => l.trim()).map(l => { const c = l.split(','); const r = {}; CAB.forEach((k, i) => r[k] = c[i]); r.t = Date.parse(r.entrada_utc); r.pnl = +r.pnl_pct_notional; r.hora = +r.hora; r.mes = +r.mes; return r; });
+const R = fs.readFileSync(path.join(__dirname, SALIDA), 'utf8').split('\n').slice(1).filter(l => l.trim()).map(l => { const c = l.split(','); const r = {}; CAB.forEach((k, i) => r[k] = c[i]); r.t = Date.parse(r.entrada_utc); r.pnl = +r.pnl_pct_notional; r.hora = +r.hora; r.mes = +r.mes; return r; }).filter(r => !FILTRO || r.estrategia.startsWith(FILTRO));
+if (FILTRO) console.log(`(filtro de estrategia: "${FILTRO}")`);
 const CUTOFF = Date.parse('2026-06-01T00:00:00Z');
 const disc = R.filter(r => r.t < CUTOFF), val = R.filter(r => r.t >= CUTOFF);
 const MIN_OPS = 2000;
@@ -20,13 +22,16 @@ function semanas(grupo) {
 }
 function linea(nombre, gD, gV) {
   const sD = semanas(gD), sV = semanas(gV);
-  const sobrevive = Math.sign(sD.media) === Math.sign(sV.media) && Math.abs(sD.media) > 0.05 && Math.abs(sV.media) > 0.05;
-  return `  ${nombre.padEnd(30)} | DESC ${String(sD.semanas).padStart(4)} sem · ${sD.media >= 0 ? '+' : ''}${sD.media.toFixed(2)} sem-pond · p10 ${sD.p10.toFixed(2)} · peor ${sD.peor.toFixed(2)} | VAL ${String(sV.semanas).padStart(3)} sem · ${sV.media >= 0 ? '+' : ''}${sV.media.toFixed(2)} · p10 ${sV.p10.toFixed(2)} · peor ${sV.peor.toFixed(2)} | ${sobrevive ? '✔ SOBREVIVE' : '✗ muere'}`;
+  const positivos = sD.media > 0 && sV.media > 0;
+  const signo = Math.sign(sD.media) === Math.sign(sV.media);
+  const veredicto = positivos ? '✔ SOBREVIVE (positivo)' : (signo && sD.media < 0 ? '· perdedor consistente' : '✗ muere');
+  return `  ${nombre.padEnd(30)} | DESC ${String(sD.semanas).padStart(4)} sem · ${sD.media >= 0 ? '+' : ''}${sD.media.toFixed(2)} sem-pond · p10 ${sD.p10.toFixed(2)} · peor ${sD.peor.toFixed(2)} | VAL ${String(sV.semanas).padStart(3)} sem · ${sV.media >= 0 ? '+' : ''}${sV.media.toFixed(2)} · p10 ${sV.p10.toFixed(2)} · peor ${sV.peor.toFixed(2)} | ${veredicto}`;
 }
 function dim(nombre, fn, valores) {
   const grupos = new Map();
-  for (const r of disc) { const k = fn(r); if (k === null || k === undefined || isNaN(k)) continue; let g = grupos.get(k); if (!g) { g = { d: [], v: [] }; grupos.set(k, g); } g.d.push(r); }
-  for (const r of val) { const k = fn(r); if (k === null || k === undefined || isNaN(k)) continue; let g = grupos.get(k); if (!g) { g = { d: [], v: [] }; grupos.set(k, g); } g.v.push(r); }
+  const clave = r => { const k = fn(r); if (k === null || k === undefined || (typeof k === 'number' && isNaN(k)) || k === '') return null; let g = grupos.get(k); if (!g) { g = { d: [], v: [] }; grupos.set(k, g); } return g; };
+  for (const r of disc) { const g = clave(r); if (g) g.d.push(r); }
+  for (const r of val) { const g = clave(r); if (g) g.v.push(r); }
   console.log(`\n== ${nombre} ==`);
   const orden = valores ? valores.filter(v => grupos.has(v)) : [...grupos.keys()].sort((a, b) => typeof a === 'number' ? a - b : String(a).localeCompare(String(b)));
   for (const v of orden) {
