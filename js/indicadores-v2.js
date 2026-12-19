@@ -89,6 +89,19 @@ const INDV2 = (() => {
     }
     return out;
   }
-  return { compute, recomienda: (H, btcH, minNot) => compute(H, btcH, minNot) };
+  /* EL veredicto: una sola regla usada por el escáner y por «Hoy». Entrada: el indicador
+     ya computado (r) + el aval OOS del símbolo. Estándar v2: contexto de la PROPIA moneda
+     + aval OOS positivo + sin trampas. Devuelve estado (verde/papel/rojo) + título + motivo. */
+  function veredicto(r, aval) {
+    if (!r) return { estado: 'rojo', verdict: '🔴 no', cls: 'neg', titulo: '🔴 SIN HISTORIAL SUFICIENTE', motivo: 'menos de 260 días de velas', ind: null };
+    const conMoneda = r.contextos.filter(c => c.id !== 'btc-dd');
+    const globalCtx = r.contextos.filter(c => c.id === 'btc-dd').map(c => c.txt);
+    const razonCtx = conMoneda.length ? conMoneda.map(c => c.txt).join(' · ') + (globalCtx.length ? ' · amplificado por: ' + globalCtx.join(', ') : '') : (globalCtx.length ? 'solo contexto global BTC: ' + globalCtx.join(', ') : 'ninguno de los contextos validados');
+    if (r.trampas.length) return { estado: 'rojo', verdict: '🔴 no', cls: 'neg', titulo: '🔴 NO ABRIR — trampa validada', motivo: r.trampas.join('; '), ind: r };
+    if (!conMoneda.length) return { estado: 'rojo', verdict: '🔴 no', cls: 'neg', titulo: '🔴 NO ABRIR — sin contexto de la moneda', motivo: razonCtx + '.', ind: r };
+    if (!(aval > 0)) return { estado: 'papel', verdict: '🔵 candidato paper', cls: 'muted', titulo: '🔵 CANDIDATO PAPER — sin aval OOS', motivo: razonCtx + '. Sin aval OOS positivo registrado: solo investigación, no dinero real.', ind: r };
+    return { estado: 'verde', verdict: '🟢 recomendada', cls: 'pos', titulo: '🟢 RECOMENDADA — contexto validado + aval', motivo: razonCtx + '. Aval OOS +' + aval.toFixed(2) + ' USDT/grid.', ind: r };
+  }
+  return { compute, recomienda: (H, btcH, minNot) => compute(H, btcH, minNot), veredicto };
 })();
 window.INDV2 = INDV2;

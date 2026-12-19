@@ -37,21 +37,10 @@ $('opScan').addEventListener('click', async () => {
         }
         if (!ind) { rows.push({ sym, verdict: '🔴 nueva', cls: 'neg', motivo: 'historial insuficiente', price: 0 }); }
         else {
-          const P0 = ind.P0;
-          const contexts = (ind.contextos || []).map(c => c.txt).join(' · ');
-          const trampas = (ind.trampas || []).join('; ');
-          // estricto: el contexto GLOBAL de BTC no abre verdes por sí solo; el verde exige
-          // contexto de la MONEDA (sobreextendida/squeeze) + aval OOS positivo registrado
+          // EL veredicto compartido (la misma función que usa «Hoy») — coherencia por construcción
           const AVAL = (diarioCfg && diarioCfg.avalOOS) || {};
-          const aval = AVAL[sym];
-          const conMoneda = (ind.contextos || []).filter(c => c.id !== 'btc-dd');
-          const globalCtx = (ind.contextos || []).filter(c => c.id === 'btc-dd').map(c => c.txt);
-          let verdict, cls, motivo;
-          if (trampas.length) { verdict = '🔴 no'; cls = 'neg'; motivo = 'trampa: ' + trampas; }
-          else if (conMoneda.length === 0) { verdict = '🔴 no'; cls = 'neg'; motivo = 'sin contexto validado de la moneda' + (globalCtx.length ? ' (solo contexto global BTC: ' + globalCtx + ')' : ''); }
-          else if (!(aval > 0)) { verdict = '🔵 candidato paper'; cls = 'muted'; motivo = 'contexto de moneda: ' + conMoneda.map(c => c.txt).join(' · ') + (globalCtx.length ? ' · amplificado por: ' + globalCtx : '') + ' · sin aval OOS positivo — solo investigación'; }
-          else { verdict = '🟢 recomendada'; cls = 'pos'; motivo = 'contexto de moneda: ' + conMoneda.map(c => c.txt).join(' · ') + (globalCtx.length ? ' · amplificado por: ' + globalCtx : '') + ' · aval OOS +' + nf(aval, 2); }
-          rows.push({ sym, price: P0, verdict, cls, motivo, bb: ind.bb_pb, rsi: ind.rsi14, atrR: ind.atrRatio, btcdd: ind.btc_dd30, score: ind.score, aval: aval !== undefined && aval !== null ? +aval.toFixed(2) : null });
+          const ver = INDV2.veredicto(ind, AVAL[sym]);
+          rows.push({ sym, price: ind.P0, verdict: ver.verdict, cls: ver.cls, motivo: ver.motivo, bb: ind.bb_pb, rsi: ind.rsi14, atrR: ind.atrRatio, btcdd: ind.btc_dd30, score: ind.score, aval: aval !== undefined && aval !== null ? +aval.toFixed(2) : null });
         }
       } catch (e) { rows.push({ sym, verdict: '⚠ error', cls: 'neg', msg: (e.message || '').slice(0, 60) }); }
       await new Promise(r => setTimeout(r, 60));

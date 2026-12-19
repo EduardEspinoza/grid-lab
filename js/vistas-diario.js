@@ -93,20 +93,19 @@ async function opRun() {
       checks.push({ ok: tardeOk, t: 'No es una entrada tardía', d: tardeOk ? 'El movimiento aún tiene recorrido por delante (tendencia de ' + trendDias + ' días, recorrido ' + nf(dirLate, 0) + '%).' : 'No abre: ' + motivos.join('; ') + '.' });
     }
     checks.push({ ok: oos !== undefined ? oos > 0 : false, t: 'Aval fuera de muestra', d: oos !== undefined ? ('El perfil registrado rindió ' + (oos > 0 ? '+' : '') + nf(oos, 2) + ' USDT/grid en su prueba OOS histórica; no garantiza resultados futuros.') : 'No hay un aval OOS positivo registrado para este activo. «Sugerencia» solo genera un candidato de investigación y no habilita abrirlo.' });
-    const paperCandidate = checks.every(c => c.ok === true);
-    let vCls, vTxt;
-    if (paperCandidate) { vCls = 'v-warn'; vTxt = '🟠 CANDIDATO PARA PAPER — no abrir con dinero real'; }
-    else { vCls = 'v-no'; vTxt = '🔴 NO ABRIR — ' + checks.filter(c => c.ok !== true).map(c => c.t.toLowerCase()).join(', '); }
+    // EL veredicto: la misma función que usa el escáner (coherencia por construcción)
+    const ver = INDV2.veredicto(INDV2.compute(d.H, d.B.map(b => ({ t: b.t, c: b.c })), mn), oos);
+    const vCls = ver.estado === 'verde' ? 'v-open' : (ver.estado === 'papel' ? 'v-warn' : 'v-no');
     // render
-    let html = `<div class="card ${vCls}" style="padding:14px"><b>${vTxt}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0, 2)} USDT · apalancamiento ${lev}x por claridad del caso (confianza ${confPct}%) · margen mínimo viable ${margen} USDT · horizonte 7 días</div></div>`;
-    html += `<div class="card">`;
+    let html = `<div class="card ${vCls}" style="padding:14px"><b>${ver.titulo}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0, 2)} USDT · ${ver.motivo}</div></div>`;
+    html += `<div class="card"><h3>Chequeo clásico (informativo — no decide el veredicto)</h3>`;
     for (const c of checks) {
       const ic = c.ok === true ? '<span class="chk-ok">✔</span>' : '<span class="chk-no">✘</span>';
       html += `<div class="chk">${ic}<div><b>${c.t}</b><div class="small">${c.d}</div></div></div>`;
     }
     html += '</div>';
     // recomendación v2: contexto validado + grid largo de 2 días (informe-v2-gridl)
-    const indV2 = INDV2.recomienda(d.H, d.B.map(b => ({ t: b.t, c: b.c })), mn);
+    const indV2 = ver.ind || INDV2.recomienda(d.H, d.B.map(b => ({ t: b.t, c: b.c })), mn);
     const lo2 = indV2.lo2, hi2 = indV2.hi2, N2 = indV2.N2, margen2 = indV2.margen2, paso2 = indV2.paso2;
     const ctxHtml = (indV2.contextos && indV2.contextos.length)
       ? indV2.contextos.map(c => `<div class="chk"><span class="chk-ok">✔</span><div><b>${c.txt}</b><div class="small">validado en dos mitades: descubrimiento ${c.desc >= 0 ? '+' : ''}${nf(c.desc, 2)}% sem-pond → validación ${c.val >= 0 ? '+' : ''}${nf(c.val, 2)}%</div></div></div>`).join('')
