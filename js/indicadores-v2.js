@@ -52,13 +52,14 @@ const INDV2 = (() => {
     const sma20rel = sma20 ? (P0 / sma20 - 1) * 100 : null;
     const sma50rel = sma50 ? (P0 / sma50 - 1) * 100 : null;
     // BTC: drawdown 30d y contexto
-    let btc_dd30 = null, btc_ret7 = null, btc_ret30 = null;
+    let btc_dd30 = null, btc_ret7 = null, btc_ret30 = null, btc_rsi14 = null;
     if (btcH && btcH.length >= 30 * 24 + 1) {
       const iB = btcH.length - 2; // último día cerrado de BTC
       const hi30 = Math.max(...btcH.slice(iB - 30 * 24, iB + 1).map(c => c.c));
       btc_dd30 = (btcH[iB].c / hi30 - 1) * 100;
       btc_ret7 = (btcH[iB].c / btcH[iB - 7 * 24].c - 1) * 100;
       btc_ret30 = (btcH[iB].c / btcH[iB - 30 * 24].c - 1) * 100;
+      btc_rsi14 = rsiDe(btcH.slice(0, iB + 1).map(c => c.c), Math.floor(iB / 24));
     }
     // contexto validado (informe-v2-gridl: las bandas idénticas del análisis)
     const contextos = [];
@@ -72,7 +73,7 @@ const INDV2 = (() => {
     if (ret24 <= -2) trampas.push('ret 24h ≤ −2% (comprar desplomes murió: −1,5%)');
     const score = contextos.reduce((s, c) => s + 1, 0) - trampas.length * 2;
     const base = { desc: +1.78, val: +0.64 }; // grid-l-2d-m0.6 (referencia base)
-    const out = { P0, ret24, ret7, bb_pb, bb_w, rsi14, z20, sma20rel, sma50rel, slope20, atrRatio, atrD, btc_dd30, btc_ret7, btc_ret30, contextos, trampas, score, base };
+    const out = { P0, ret24, ret7, bb_pb, bb_w, rsi14, z20, sma20rel, sma50rel, slope20, atrRatio, atrD, btc_dd30, btc_ret7, btc_ret30, btc_rsi14, contextos, trampas, score, base };
     /* recomendación completa del bot v2: rango p10/p90 de movimientos de 2 días
        (trailing 180d, días cerrados), N = 0,6×rango/ATR-horario, margen mínimo viable */
     const movs2 = [];
@@ -102,6 +103,64 @@ const INDV2 = (() => {
     if (!(aval > 0)) return { estado: 'papel', verdict: '🔵 candidato paper', cls: 'muted', titulo: '🔵 CANDIDATO PAPER — sin aval OOS', motivo: razonCtx + '. Sin aval OOS positivo registrado: solo investigación, no dinero real.', ind: r };
     return { estado: 'verde', verdict: '🟢 recomendada', cls: 'pos', titulo: '🟢 RECOMENDADA — contexto validado + aval', motivo: razonCtx + '. Aval OOS +' + aval.toFixed(2) + ' USDT/grid.', ind: r };
   }
-  return { compute, recomienda: (H, btcH, minNot) => compute(H, btcH, minNot), veredicto };
+  /* EL estudio por moneda: dossier documentado que respalda cada parámetro del bot.
+     Secciones obligatorias: contexto moneda · contexto BTC · indicadores técnicos ·
+     dirección evaluada con evidencia (incluido por qué NO corto/neutro) · rango ·
+     apalancamiento · condición de stop · liquidez · funding. */
+  function estudio(H, btcH, funding, sym) {
+    const base = compute(H, btcH, null);
+    if (!base) return null;
+    const prev = H.length - 2;
+    // volumen y liquidez (quote USDT aproximado de las últimas 24h cerradas)
+    const v24 = H.slice(prev - 23, prev + 1);
+    const liq24 = v24.reduce((s, c) => s + (c.v || 0) * ((c.h + c.l) / 2), 0);
+    const volMed = H.slice(prev - 480, prev + 1).reduce((s, c) => s + (c.v || 0), 0) / 480;
+    const rvol = volMed > 0 ? (H[prev].v || 0) / volMed : null;
+    // funding prevaleciente
+    let fundingAct = null, fundingTxt = '—';
+    if (funding && funding.length) {
+      const iF = lowerBound(funding, H[H.length - 1].t) - 1;
+      if (iF >= 0) { fundingAct = funding[iF][1] * 100; fundingTxt = nf2(fundingAct, 4) + '%'; }
+    }
+    // correlación y beta 30d con BTC
+    let corr30 = null, beta30 = null;
+    if (btcH && btcH.length >= 31 * 24) {
+      let lo = 0, hi = btcH.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (btcH[m].t < H[H.length - 1].t) lo = m + 1; else hi = m; }
+      const iB = lo - 1;
+      if (iB >= 30 * 24) {
+        const rc = [], rb = [];
+        for (let d = 1; d <= 30; d++) { const jC = H.length - 30 * 24 + d * 24 - 1; const jB = iB - 30 * 24 + d * 24; if (H[jC] && H[jC - 24] && btcH[jB] && btcH[jB - 24]) { rc.push(Math.log(H[jC].c / H[jC - 24].c)); rb.push(Math.log(btcH[jB].c / btcH[jB - 24].c)); } }
+        const mc = rc.reduce((a, x) => a + x, 0) / rc.length, mb = rb.reduce((a, x) => a + x, 0) / rb.length;
+        let sxy = 0, sxx = 0, syy = 0;
+        for (let k = 0; k < rc.length; k++) { sxy += (rc[k] - mc) * (rb[k] - mb); sxx += (rc[k] - mc) ** 2; syy += (rb[k] - mb) ** 2; }
+        corr30 = sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
+        beta30 = sxx > 0 ? sxy / sxx : null;
+      }
+    }
+    // evidencia de dirección (de los estudios: informe-v2-gridl · autopsia)
+    const dir = {
+      elegida: 'LARGO',
+      familia: 'grid-l: la única familia con expectativa positiva en ambas mitades (+1,66/+1,83 desc → +0,41/+0,90 val sem-pond sobre margen)',
+      descartadas: [
+        { op: 'CORTO', razon: 'perdedor consistente en ambas mitades (−0,13 desc → −0,80 val por notional)' },
+        { op: 'NEUTRO', razon: 'perdedor consistente en ambas mitades (−0,66 desc → −1,15 val); solo "menos malo"' },
+      ],
+    };
+    // riesgo documentado
+    const riesgos = [];
+    if (base.atrRatio !== null && base.atrRatio > 1.5) riesgos.push('ATR > 1,5× media 30d: espiga validada como perdedora');
+    if (base.ret24 <= -2) riesgos.push('ret 24h ≤ −2%: comprar desplomes validado como perdedor');
+    if (liq24 < 1e6) riesgos.push('liquidez 24h < 1M USDT: ejecución más frágil');
+    if (fundingAct !== null && fundingAct > 0.05) riesgos.push('funding > 0,05%: largos aglomerados pagando mucho');
+    return {
+      sym, P0: base.P0, rsi14: base.rsi14, bb_pb: base.bb_pb, bb_w: base.bb_w, z20: base.z20, atrRatio: base.atrRatio, atrD: base.atrD, sma20rel: base.sma20rel, sma50rel: base.sma50rel, slope20: base.slope20, ret24: base.ret24, ret7: base.ret7, btc_dd30: base.btc_dd30, btc_ret7: base.btc_ret7, btc_ret30: base.btc_ret30, btc_rsi14: base.btc_rsi14, contextos: base.contextos, trampas: base.trampas, score: base.score, lo2: base.lo2, hi2: base.hi2, N2: base.N2, margen2: base.margen2, paso2: base.paso2,
+      liq24, rvol, fundingAct, fundingTxt, corr30, beta30, dir, riesgos,
+    };
+  }
+  function nf2(v, d) { return new Intl.NumberFormat('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); }
+  /* índice del primer elemento con t >= x (búsqueda binaria) */
+  function lowerBound(arr, x) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m][0] < x) lo = m + 1; else hi = m; } return lo; }
+  return { compute, recomienda: (H, btcH, minNot) => compute(H, btcH, minNot), veredicto, estudio };
 })();
 window.INDV2 = INDV2;

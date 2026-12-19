@@ -93,26 +93,34 @@ async function opRun() {
       checks.push({ ok: tardeOk, t: 'No es una entrada tardía', d: tardeOk ? 'El movimiento aún tiene recorrido por delante (tendencia de ' + trendDias + ' días, recorrido ' + nf(dirLate, 0) + '%).' : 'No abre: ' + motivos.join('; ') + '.' });
     }
     checks.push({ ok: oos !== undefined ? oos > 0 : false, t: 'Aval fuera de muestra', d: oos !== undefined ? ('El perfil registrado rindió ' + (oos > 0 ? '+' : '') + nf(oos, 2) + ' USDT/grid en su prueba OOS histórica; no garantiza resultados futuros.') : 'No hay un aval OOS positivo registrado para este activo. «Sugerencia» solo genera un candidato de investigación y no habilita abrirlo.' });
-    // EL veredicto: la misma función que usa el escáner (coherencia por construcción)
-    const ver = INDV2.veredicto(INDV2.compute(d.H, d.B.map(b => ({ t: b.t, c: b.c })), mn), oos);
+    // EL veredicto + el estudio documentado: una sola fuente (el dossier) para veredicto y parámetros
+    const fundingRows = await api('/fapi/v1/fundingRate?symbol=' + sym + '&limit=3').then(a => a.map(f => [+new Date(f.fundingTime), +f.fundingRate])).catch(() => null);
+    const est = INDV2.estudio(d.H, d.B.map(b => ({ t: b.t, c: b.c })), fundingRows, sym);
+    const ver = INDV2.veredicto(est, oos);
     const vCls = ver.estado === 'verde' ? 'v-open' : (ver.estado === 'papel' ? 'v-warn' : 'v-no');
     // render
-    let html = `<div class="card ${vCls}" style="padding:14px"><b>${ver.titulo}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(P0, 2)} USDT · ${ver.motivo}</div></div>`;
+    let html = `<div class="card ${vCls}" style="padding:14px"><b>${ver.titulo}</b><div class="small" style="margin-top:4px">${sym} · precio actual ${nf(est.P0, 2)} USDT · ${ver.motivo}</div></div>`;
     html += `<div class="card"><h3>Chequeo clásico (informativo — no decide el veredicto)</h3>`;
     for (const c of checks) {
       const ic = c.ok === true ? '<span class="chk-ok">✔</span>' : '<span class="chk-no">✘</span>';
       html += `<div class="chk">${ic}<div><b>${c.t}</b><div class="small">${c.d}</div></div></div>`;
     }
     html += '</div>';
-    // recomendación v2: contexto validado + grid largo de 2 días (informe-v2-gridl)
-    const indV2 = ver.ind || INDV2.recomienda(d.H, d.B.map(b => ({ t: b.t, c: b.c })), mn);
-    const lo2 = indV2.lo2, hi2 = indV2.hi2, N2 = indV2.N2, margen2 = indV2.margen2, paso2 = indV2.paso2;
-    const ctxHtml = (indV2.contextos && indV2.contextos.length)
-      ? indV2.contextos.map(c => `<div class="chk"><span class="chk-ok">✔</span><div><b>${c.txt}</b><div class="small">validado en dos mitades: descubrimiento ${c.desc >= 0 ? '+' : ''}${nf(c.desc, 2)}% sem-pond → validación ${c.val >= 0 ? '+' : ''}${nf(c.val, 2)}%</div></div></div>`).join('')
+    const lo2 = est.lo2, hi2 = est.hi2, N2 = est.N2, margen2 = est.margen2, paso2 = est.paso2;
+    const ctxHtml = (est.contextos && est.contextos.length)
+      ? est.contextos.map(c => `<div class="chk"><span class="chk-ok">✔</span><div><b>${c.txt}</b><div class="small">validado en dos mitades: descubrimiento ${c.desc >= 0 ? '+' : ''}${nf(c.desc, 2)}% sem-pond → validación ${c.val >= 0 ? '+' : ''}${nf(c.val, 2)}%</div></div></div>`).join('')
       : '<div class="chk"><span class="chk-no">✘</span><div><b>Sin contexto validado</b><div class="small">La moneda no está en ninguno de los contextos que sobrevivieron la validación: expectativa de referencia = la base (+0,64%/sem en validación).</div></div></div>';
-    const trampasHtml = (indV2.trampas && indV2.trampas.length) ? `<div class="chk"><span class="chk-no">✘</span><div><b>Trampa conocida</b><div class="small">${indV2.trampas.join('; ')}</div></div></div>` : '';
-    const ctxRefs = (indV2.contextos && indV2.contextos.length) ? indV2.contextos.map(c => c.val).join(' / ') + '%' : '0,64%';
-    html += `<div class="card"><h3>Recomendación v2 — contexto validado del momento</h3>${ctxHtml}${trampasHtml}<div class="small" style="margin-top:6px">Expectativa de referencia (validación jun-dic 2026): ${ctxRefs} sem-pond sobre margen · base sin contexto: +0,64%. Candidato validado en dos mitades — <b>no</b> es aval de dinero real: exige protocolo walk-forward en papel.</div></div>`;
+    const trampasHtml = (est.trampas && est.trampas.length) ? `<div class="chk"><span class="chk-no">✘</span><div><b>Trampa conocida</b><div class="small">${est.trampas.join('; ')}</div></div></div>` : '';
+    const ctxRefs = (est.contextos && est.contextos.length) ? est.contextos.map(c => c.val).join(' / ') + '%' : '0,64%';
+    html += `<div class="card"><h3>Estudio documentado — lo que respalda la recomendación</h3>
+      <div class="chk"><span class="chk-ok">✔</span><div><b>Contexto de la moneda</b><div class="small">RSI-14 ${nf(est.rsi14, 0)} · Bollinger %B ${est.bb_pb === null ? '—' : nf(est.bb_pb, 2)} · ancho BB ${est.bb_w === null ? '—' : nf(est.bb_w, 1)}% · z-score vs SMA-20 ${est.z20 === null ? '—' : nf(est.z20, 2)} ATR · ret 24h ${nf(est.ret24, 1)}% · ret 7d ${nf(est.ret7, 1)}% · ATR ${est.atrRatio === null ? '—' : nf(est.atrRatio, 2)}× su media 30d · SMA-20 ${est.sma20rel === null ? '—' : nf(est.sma20rel, 1)}% · SMA-50 ${est.sma50rel === null ? '—' : nf(est.sma50rel, 1)}%</div></div></div>
+      <div class="chk"><span class="chk-ok">✔</span><div><b>Contexto de BTC</b><div class="small">drawdown 30d ${est.btc_dd30 === null ? '—' : nf(est.btc_dd30, 1)}% · ret 7d ${est.btc_ret7 === null ? '—' : nf(est.btc_ret7, 1)}% · ret 30d ${est.btc_ret30 === null ? '—' : nf(est.btc_ret30, 1)}% · RSI-14 BTC ${est.btc_rsi14 === null ? '—' : nf(est.btc_rsi14, 0)}</div></div></div>
+      <div class="chk"><span class="chk-ok">✔</span><div><b>Posicionamiento y microestructura</b><div class="small">funding ${est.fundingTxt} · liquidez 24h ≈ ${nf(est.liq24 / 1e6, 1)}M USDT · RVOL ${est.rvol === null ? '—' : nf(est.rvol, 2)} · correlación 30d con BTC ${est.corr30 === null ? '—' : nf(est.corr30, 2)} · β ${est.beta30 === null ? '—' : nf(est.beta30, 2)}</div></div></div>
+      <div class="chk"><span class="chk-ok">✔</span><div><b>Dirección evaluada: ${est.dir.elegida}</b><div class="small">${est.dir.familia}. Descartadas por evidencia: ${est.dir.descartadas.map(d => d.op + ' (' + d.razon + ')').join('; ')}.</div></div></div>
+      <div class="chk"><span class="chk-ok">✔</span><div><b>Condición de stop y salida</b><div class="small">SL −50% del margen: la cola de SL fue el 0,6% de las operaciones pero el 21% del dinero perdido — el margen mínimo viable + SL acotan esa cola. Salida: cierre al salir del rango (la batería v2 validada salía inmediatamente). Horizonte 2 días: renovar solo si el contexto persiste.</div></div></div>
+      ${(est.riesgos && est.riesgos.length) ? `<div class="chk"><span class="chk-no">✘</span><div><b>Riesgos documentados</b><div class="small">${est.riesgos.join(' · ')}</div></div></div>` : ''}
+      </div>`;
+    html += `<div class="card"><h3>Contexto validado del momento</h3>${ctxHtml}${trampasHtml}<div class="small" style="margin-top:6px">Expectativa de referencia (validación jun-dic 2026): ${ctxRefs} sem-pond sobre margen · base sin contexto: +0,64%. Candidato validado en dos mitades — <b>no</b> es aval de dinero real: exige protocolo walk-forward en papel.</div></div>`;
     html += `<div class="card"><h3>Parámetros para Binance (futuros USDⓈ-M, margen AISLADO)</h3><div class="pbox">
       Par: <b>${sym}</b> · Modo: <b>LARGO</b> (orden inicial: ${posInicialTxt})<br>
       Horizonte: <b>2 días</b> (revisar/renovar cada 2 días si las condiciones persisten)<br>

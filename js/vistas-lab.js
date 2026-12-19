@@ -115,13 +115,14 @@ async function labAssetData(sym, from, to) {
   try {
     const raw = localStorage.getItem(key); if (raw) {
       const o = JSON.parse(raw);
-      if (o && o.H && o.H.length > 1000) { return { H: o.H.map(r => ({ t: r[0], o: r[1], h: r[2], l: r[3], c: r[4] })), B: o.B.map(r => ({ t: r[0], o: r[1], h: r[2], l: r[3], c: r[4] })), F: (o.F || []).map(r => ({ t: r[0], r: r[1] })) }; }
+      // la caché debe traer volumen (índice 5): las anteriores a la versión con volumen se refetean
+      if (o && o.H && o.H.length > 1000 && o.H[0].length >= 6) { return { H: o.H.map(r => ({ t: r[0], o: r[1], h: r[2], l: r[3], c: r[4], v: r[5] })), B: o.B.map(r => ({ t: r[0], o: r[1], h: r[2], l: r[3], c: r[4], v: r[5] })), F: (o.F || []).map(r => ({ t: r[0], r: r[1] })) }; }
     }
   } catch (e) { }
   const H = await fetchRange(sym, '1h', from, to - 1, 100000);
   const B = await fetchRange('BTCUSDT', '1h', from, to - 1, 100000);
   const F = await fetchFunding(sym, from, to - 1).catch(() => []);
-  try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), H: H.map(r => [r.t, r.o, r.h, r.l, r.c]), B: B.map(r => [r.t, r.o, r.h, r.l, r.c]), F: F.map(r => [r.t, r.r]) })); } catch (e) { }
+  try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), H: H.map(r => [r.t, r.o, r.h, r.l, r.c, r.v]), B: B.map(r => [r.t, r.o, r.h, r.l, r.c, r.v]), F: F.map(r => [r.t, r.r]) })); } catch (e) { }
   return { H, B, F };
 }
 async function labRunVariants(H, pre, margin, tA, tB, nWin, maker, taker, variants) {

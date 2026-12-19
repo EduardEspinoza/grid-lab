@@ -78,7 +78,7 @@ async function fetchRange(sym, itv, startMs, endMs, maxCandles = 20000) {
     const a = await api('/fapi/v1/klines?symbol=' + sym + '&interval=' + itv + '&startTime=' + cur + '&limit=1500');
     if (!Array.isArray(a) || !a.length) break;
     let cut = false;
-    for (const k of a) { if (k[0] > endMs || out.length >= maxCandles) { cut = true; break; } out.push({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }); }
+    for (const k of a) { if (k[0] > endMs || out.length >= maxCandles) { cut = true; break; } out.push({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }); }
     if (cut) break;
     const last = a[a.length - 1][0];
     if (a.length < 1500) break;
@@ -100,7 +100,7 @@ async function loadDaily(sym) {
     setStatus('Cargando velas diarias… ' + rows.length);
     const a = await api('/fapi/v1/klines?symbol=' + sym + '&interval=1d&startTime=' + cur + '&limit=1000');
     if (!Array.isArray(a) || !a.length) break;
-    for (const k of a) rows.push({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] });
+    for (const k of a) rows.push({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] });
     if (a.length < 1000) break;
     cur = a[a.length - 1][0] + DAY;
   }
