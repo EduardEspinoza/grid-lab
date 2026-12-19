@@ -130,10 +130,98 @@ async function opRun() {
       Salida: cerrar el bot al <b>primer cierre 1h fuera del rango</b> (sin confirmación — la regla de la batería v2 validada)</div>
       <div class="small" style="margin-top:4px">Variante con mejor resultado en pruebas: <b>grid cubierto</b> — añade un corto de BTC de notional ≈ β (correlación 30d) × margen×2, que convierte la deriva adversa en aliada (+0,90/sem en validación vs +0,64 sin cubrir). Requiere gestionar dos bots a la vez.</div>
       <div class="small" style="margin-top:4px">⚠ Si el formulario de Binance pide un margen mayor, <b>usa la cifra de Binance</b>. Antes de crear el bot, verifica que su precio de liquidación quede por debajo de ${nf(proj.pMin.p5, 1)} (P5 de mínimos); si no, no abras.</div></div>`;
+    // alternativas a la recomendación: comparación emparejada (misma entrada para todas las variantes)
+    try {
+      const alt = opVariantesData(d.H, d.F, mn, (diarioCfg.comisionMaker || 0.018) / 100, (diarioCfg.comisionTaker || 0.045) / 100);
+      if (alt && alt.variantes.length >= 5) {
+        html += `<div class="card"><h3>Alternativas a la recomendación — resultados probables en ${sym} (últimos ${Math.round(alt.dias)} días)</h3>
+        <table><thead><tr><th>Alternativa</th><th>Grids</th><th>Lev</th><th>Salida</th><th>Media/op</th><th>% margen</th><th>p10</th><th>Peor</th><th>Liq·SL</th><th>Evidencia global</th></tr></thead><tbody>` +
+          alt.variantes.map((v, ix) => `<tr${ix === 0 ? ' style="font-weight:600"' : ''}>
+            <td style="text-align:left">${v.nombre}${ix === 0 ? ' ←' : ''}</td>
+            <td>${v.N ?? '—'}</td><td>${v.lev}x</td><td>${v.exC === 1 ? 'inmediata' : '2 cierres'}</td>
+            <td class="${v.media >= 0 ? 'pos' : 'neg'}">${v.media >= 0 ? '+' : ''}${nf(v.media, 2)}</td>
+            <td class="${v.pct >= 0 ? 'pos' : 'neg'}">${v.pct === null ? '—' : (v.pct >= 0 ? '+' : '') + nf(v.pct, 2) + '%'}</td>
+            <td class="${v.p10 >= 0 ? 'pos' : 'neg'}">${nf(v.p10, 2)}</td>
+            <td class="neg">${nf(v.peor, 2)}</td>
+            <td>${v.liq || v.sl ? `<span class="neg">${v.liq}·${v.sl}</span>` : '0·0'}</td>
+            <td class="small" style="text-align:left">${v.ref}</td></tr>`).join('') +
+          `</tbody></table>
+        <div class="small" style="margin-top:8px"><b>Cómo leerla:</b> las mismas entradas (apertura de cada día con 180d de historial) se simulan para TODAS las variantes — la comparación entre filas aísla el efecto del parámetro. Las medias <b>incluyen entradas fuera del contexto validado</b> (sin puerta): compara entre filas, no contra el veredicto con puerta. Media/op en USDT sobre margen mínimo viable; % sobre el margen de la fila. «Evidencia global» = batería v2 sobre todas las monedas, dos mitades.</div>
+        <div class="small" style="margin-top:4px">⚠ La recomendación congelada del protocolo walk-forward <b>no</b> cambia con esta tabla: retocar parámetros a mitad de ventana invalidaría la prueba. Las variantes «no está en el barrido» son candidato a pre-registro aparte, no a operación.</div>
+        </div>`;
+      }
+    } catch (e) { html += `<div class="card small">Alternativas no disponibles: ${(e.message || '').slice(0, 80)}</div>`; }
     html += `<div class="small" style="margin-top:6px">Pulsa «Analizar ahora» de nuevo para recalcular con el precio del momento.</div>`;
     $('opOut').innerHTML = html;
     setStatus('✔ análisis de ' + sym + ' completado');
   } catch (e) { showError(e.message); }
+}
+/* Alternativas a la recomendación: para CADA variante (grids, rango, apalancamiento, salida)
+   simula las MISMAS ventanas de entrada (comparación emparejada) sobre los datos ya
+   descargados de esta moneda. Puro, sin DOM — el guardia la ejercita con datos sintéticos. */
+function opVariantesData(H, F, mnNum, maker, taker) {
+  if (!H || H.length < 200 * 24) return null;
+  const DAY_MS = 86400000;
+  // cierres diarios (para los movimientos por horizonte, el método de la batería validada)
+  const dc = []; for (let i = 23; i < H.length; i += 24) dc.push(H[i].c);
+  // ATR-14 1h por índice (para N por ventana)
+  const atr = new Array(H.length); atr[0] = H[0].h - H[0].l;
+  for (let i = 1; i < H.length; i++) { const tr = Math.max(H[i].h - H[i].l, Math.abs(H[i].h - H[i - 1].c), Math.abs(H[i].l - H[i - 1].c)); atr[i] = (atr[i - 1] * 13 + tr) / 14; }
+  const fundT = (F || []).map(f => f.t);
+  // movimientos de `hor` días: min/max de los cierres dentro de cada ventana diaria (sin look-ahead)
+  const movs = {};
+  for (const hor of [1, 2, 5]) {
+    const mn = [], mx = [];
+    for (let d = hor; d < dc.length; d++) { let a = Infinity, b = -Infinity; for (let k = d - hor + 1; k <= d; k++) { const r2 = dc[k] / dc[d - hor] - 1; if (r2 < a) a = r2; if (r2 > b) b = r2; } mn.push(a); mx.push(b); }
+    movs[hor] = { mn, mx };
+  }
+  const qde = (arr, p2) => { const s = [...arr].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(p2 * (s.length - 1))))]; };
+  const VAR = [
+    { id: 'base', nombre: 'Recomendada — 2d · densidad 0,6 · 2x · salida inmediata', hor: 2, mul: 0.6, qLo: 0.10, qHi: 0.90, lev: 2, exC: 1, ref: 'batería v2: +0,64 % sem-pond en validación' },
+    { id: 'm13', nombre: 'Más grids (densidad 1,3)', hor: 2, mul: 1.3, qLo: 0.10, qHi: 0.90, lev: 2, exC: 1, ref: 'batería v2: +0,58 % en validación' },
+    { id: 'm03', nombre: 'Menos grids (densidad 0,3)', hor: 2, mul: 0.3, qLo: 0.10, qHi: 0.90, lev: 2, exC: 1, ref: 'no está en el barrido de la batería' },
+    { id: 'estrecho', nombre: 'Rango estrecho (p25/p75)', hor: 2, mul: 0.6, qLo: 0.25, qHi: 0.75, lev: 2, exC: 1, ref: 'no está en el barrido de la batería' },
+    { id: 'amplio', nombre: 'Rango amplio (p05/p95)', hor: 2, mul: 0.6, qLo: 0.05, qHi: 0.95, lev: 2, exC: 1, ref: 'no está en el barrido de la batería' },
+    { id: 'hor1', nombre: 'Horizonte 1 día', hor: 1, mul: 0.6, qLo: 0.10, qHi: 0.90, lev: 2, exC: 1, ref: 'batería v2: +0,46 % en validación' },
+    { id: 'hor5', nombre: 'Horizonte 5 días', hor: 5, mul: 0.6, qLo: 0.10, qHi: 0.90, lev: 2, exC: 1, ref: 'batería v2: +0,48 % en validación' },
+    { id: 'lev3', nombre: 'Apalancamiento 3x (menos margen, mismo notional)', hor: 2, mul: 0.6, qLo: 0.10, qHi: 0.90, lev: 3, exC: 1, ref: 'batería 2x–6x: PnL casi plano, 0 liquidaciones' },
+    { id: 'conf2', nombre: 'Salida confirmada: 2 cierres 1h fuera del rango', hor: 2, mul: 0.6, qLo: 0.10, qHi: 0.90, lev: 2, exC: 2, ref: 'regla del perfil 7d anterior; no en la batería v2' },
+  ];
+  const res = {}; for (const v of VAR) res[v.id] = { ...v, n: 0, sum: 0, pnls: [], liq: 0, sl: 0, margen: null, N: null, lo: null, hi: null };
+  // ventanas ancladas a la apertura de cada día, con 180d de movimientos por delante y hor×24 velas detrás
+  const iMin = 180 * 24, iMax = H.length - 5 * 24 - 1;
+  if (iMax <= iMin) return null;
+  for (let i0 = iMin; i0 <= iMax; i0 += 24) {
+    const P0 = H[i0].o, tE = H[i0].t, dIdx = i0 / 24;
+    for (const v of VAR) {
+      const r = res[v.id], mv = movs[v.hor];
+      // movimientos disponibles: ventanas que terminan en el día dIdx-1 (el último cierre conocido)
+      const jMax = dIdx - 1 - v.hor;
+      if (jMax < 119) continue;
+      const mnS = mv.mn.slice(Math.max(0, jMax - 179), jMax + 1), mxS = mv.mx.slice(Math.max(0, jMax - 179), jMax + 1);
+      const lo = P0 * (1 + qde(mnS, v.qLo)), hi = P0 * (1 + qde(mxS, v.qHi));
+      if (!(hi > lo)) continue;
+      const aE = atr[i0 - 1] || atr[i0];
+      const N = Math.max(5, Math.min(490, Math.round(v.mul * (hi - lo) / Math.max(aE, 1e-9))));
+      const margen = Math.ceil(mnNum * 1.6 * (N + 1) / v.lev * 1.02);
+      const C = H.slice(i0, i0 + v.hor * 24);
+      if (C.length < v.hor * 24 * 0.9) continue;
+      const iF0 = lbIdx(fundT, tE), iF1 = lbIdx(fundT, tE + v.hor * DAY_MS);
+      let sim;
+      try { sim = simulate(C, { lo, hi, N, mode: 'long', leverage: v.lev, margin: margen, sizing: 'binance', closeOnExit: true, maker, taker, mmr: 0.005, itv: '1h', snapDays: [v.hor], keepDetail: false, audit: false, fund: F ? F.slice(iF0, iF1) : null, sl: 0.5, tp: 0, exitConfirm: v.exC, inicialPos: 'si' }); } catch (e) { continue; }
+      r.n++; r.sum += sim.pnlEnd; r.pnls.push(sim.pnlEnd);
+      if (sim.liqDay !== null && sim.liqDay !== undefined) r.liq++;
+      if (sim.slDay !== null && sim.slDay !== undefined) r.sl++;
+      r.margen = margen; r.N = N; r.lo = lo; r.hi = hi;
+    }
+  }
+  const out = [];
+  for (const v of VAR) {
+    const r = res[v.id];
+    if (!r.n) continue;
+    out.push({ id: r.id, nombre: r.nombre, ref: r.ref, n: r.n, N: r.N, margen: r.margen, lo: r.lo, hi: r.hi, media: r.sum / r.n, p10: qde(r.pnls, 0.10), peor: Math.min(...r.pnls), liq: r.liq, sl: r.sl, pct: r.margen ? r.sum / r.n / r.margen * 100 : null, lev: r.lev, exC: r.exC });
+  }
+  return { variantes: out, dias: (iMax - iMin) / 24 };
 }
 /* recorrido ya hecho según la dirección que sugiere la proyección (para la puerta de tardía) */
 function recModeLate(probUp, runUp, runDown) {

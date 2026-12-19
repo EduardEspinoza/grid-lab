@@ -22,6 +22,7 @@ function simulate(C, p) {
   let gpos = 0, pos = base, cash = -base * q * P0, fees = Math.abs(base) * q * P0 * taker, realized = 0, pairs = 0, fills = 0;
   const longs = [], shorts = []; let liq = -1, exIdx = -1, exUp = null, exPnl = null, touchIdx = -1, minEq = M, maxEq = M, auditMax = 0, slIdx = -1, slPnl = null, tpIdx = -1, tpPnl = null;
   const eq = [], trades = [];
+  let outRun = 0; // cierres 1h consecutivos fuera del rango (para exitConfirm)
   const equity = P => M + cash + pos * q * P - fees;
   const doBuy = i => {
     const pr = lev[i]; gpos++; pos++; cash -= q * pr; fees += q * pr * fee; fills++; ord[i] = 0; if (i + 1 < lev.length) ord[i + 1] = -1;
@@ -69,7 +70,13 @@ function simulate(C, p) {
     }
     if (liq >= 0) break;
     if (slIdx >= 0 || tpIdx >= 0) break;
-    if (exIdx < 0 && (c.c < lo || c.c > hi)) { exIdx = idx; exUp = c.c > hi; exPnl = equity(c.c) - M - Math.abs(pos) * q * c.c * taker; if (p.closeOnExit) break; }
+    if (exIdx < 0) {
+      // salida por rango: exitConfirm 1 = primer cierre fuera del rango (batería v2 validada);
+      // exitConfirm k = k cierres 1h consecutivos fuera (regla del perfil 7d anterior)
+      const fuera = c.c < lo || c.c > hi;
+      if (fuera) outRun++; else outRun = 0;
+      if (fuera && outRun >= (p.exitConfirm || 1)) { exIdx = idx; exUp = c.c > hi; exPnl = equity(c.c) - M - Math.abs(pos) * q * c.c * taker; if (p.closeOnExit) break; }
+    }
     if (p.keepDetail) eq.push(equity(c.c));
     for (const d of (p.snapDays || [30, 60])) { const si = Math.round(d * cpd); if (si === idx) snap[d] = liq >= 0 && liq <= idx ? -M : equity(c.c) - M; }
   }

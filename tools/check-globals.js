@@ -27,6 +27,8 @@ const errores = [];
 const leidosMap = new Map();
 const almacen = {}; // lo que los módulos asignan a globals (window.X, const compartidos)
 const declarados = new Set();
+// builtins REALES (el código smoked necesita aritmética real; los proxies mágicos son solo para el DOM)
+const REALES = new Set(['Math', 'JSON', 'Intl', 'Date', 'Number', 'String', 'Boolean', 'Object', 'Array', 'Set', 'Map', 'Symbol', 'Proxy', 'Reflect', 'parseFloat', 'parseInt', 'isNaN', 'isFinite', 'Promise', 'Error', 'TypeError', 'RangeError']);
 for (const f of ORDEN) {
   const s = fs.readFileSync(path.join(DIR, f), 'utf8');
   for (const m of s.matchAll(/(?:^|\n)\s*(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/g)) declarados.add(m[1]);
@@ -36,6 +38,7 @@ const global = new Proxy(almacen, {
   get(t, prop) {
     if (typeof prop !== 'string') return undefined;
     if (prop in t) return t[prop];
+    if (REALES.has(prop)) return globalThis[prop]; // builtin real del host
     if (NAVEGADOR.has(prop)) return magico('nav.' + prop);
     if (declarados.has(prop)) return undefined; // declarado pero aún no ejecutado → no registrar
     const m = leidosMap;
@@ -91,5 +94,29 @@ try {
 } catch (e) {
   errores.push('INDV2 (smoke): ' + e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' | '));
 }
+/* ejercicio de opVariantesData (las alternativas de Hoy) en el contexto vm real de los módulos */
+try {
+  // velas sintéticas construidas con Math REAL (fuera del vm) e inyectadas por el almacen
+  const HSINT = []; let pS = 100;
+  for (let i = 0; i < 300 * 24 + 1; i++) { const o = pS; pS = pS * (1 + 0.02 * Math.sin(i / 30)); HSINT.push({ t: i * 3600000, o, h: Math.max(o, pS) * 1.002, l: Math.min(o, pS) * 0.998, c: pS, v: 1000 }); }
+  const FSINT = []; for (let i = 0; i < 300; i++) FSINT.push({ t: i * 3600000 * 24 + 16 * 3600000, r: 0.0001 });
+  almacen.HSINT = HSINT; almacen.FSINT = FSINT;
+  const chk = vm.runInContext(`(() => {
+    try {
+      const r = opVariantesData(HSINT, FSINT, 20, 0.00018, 0.00045);
+      if (!r || !r.variantes) return 'sin resultado';
+      if (r.variantes.length < 8) return 'solo ' + r.variantes.length + ' variantes con datos (esperado ≥ 8)';
+      const sinNum = r.variantes.filter(v => !isFinite(v.media) || !isFinite(v.p10) || !isFinite(v.peor));
+      if (sinNum.length) return 'variantes sin números: ' + sinNum.map(v => v.id).join(', ');
+      const b = r.variantes.find(v => v.id === 'base'), l3 = r.variantes.find(v => v.id === 'lev3');
+      if (b && l3 && !(l3.margen < b.margen)) return 'el margen 3x (' + l3.margen + ') no es menor que el 2x (' + b.margen + ')';
+      const c2 = r.variantes.find(v => v.id === 'conf2');
+      if (c2 && c2.n !== b.n) return 'ventanas desalineadas entre variantes (conf2 ' + c2.n + ' vs base ' + b.n + ')';
+      return null;
+    } catch (e) { return e.message + ' | ' + String(e.stack).split('\\n').slice(1, 3).join(' | '); }
+  })()`, ctx, { timeout: 120000 });
+  if (chk) errores.push('opVariantesData (alternativas): ' + chk);
+  else console.log('✔ opVariantesData: 9 alternativas simuladas sobre datos sintéticos, margen 3x < 2x, ventanas emparejadas');
+} catch (e) { errores.push('opVariantesData (smoke): ' + e.message); }
 console.log(errores.length ? '✘ HALLAZGOS:\n' + errores.map(e => '  - ' + e).join('\n') : '✔ sin referencias huérfanas detectadas');
 process.exit(errores.length ? 1 : 0);
