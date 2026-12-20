@@ -134,19 +134,32 @@ async function opRun() {
     try {
       const alt = opVariantesData(d.H, d.F, mn, (diarioCfg.comisionMaker || 0.018) / 100, (diarioCfg.comisionTaker || 0.045) / 100);
       if (alt && alt.variantes.length >= 5) {
-        html += `<div class="card"><h3>Alternativas a la recomendación — resultados probables en ${sym} (últimos ${Math.round(alt.dias)} días)</h3>
-        <table><thead><tr><th>Alternativa</th><th>Grids</th><th>Lev</th><th>Salida</th><th>Media/op</th><th>% margen</th><th>p10</th><th>Peor</th><th>Liq·SL</th><th>Evidencia global</th></tr></thead><tbody>` +
-          alt.variantes.map((v, ix) => `<tr${ix === 0 ? ' style="font-weight:600"' : ''}>
-            <td style="text-align:left">${v.nombre}${ix === 0 ? ' ←' : ''}</td>
+        const peorPct = v => v.peor / (v.margen || 1) * 100;
+        const clase = v => v.liq > 0 ? ['MUY ALTO', 'badge-liq'] : (peorPct(v) >= -30 ? ['BAJO', 'badge-lo'] : (peorPct(v) >= -60 ? ['MEDIO', 'badge-md'] : ['ALTO', 'badge-hi']));
+        const filas = [...alt.variantes].sort((a, b) => b.media - a.media);
+        const mejorMedia = filas[0], mejorPeor = [...alt.variantes].sort((a, b) => peorPct(b) - peorPct(a))[0], masRiesgo = [...alt.variantes].sort((a, b) => peorPct(a) - peorPct(b))[0];
+        html += `<div class="card"><h3>Alternativas a la recomendación — clasificadas por resultado y riesgo (simuladas en ${sym}, últimos ${Math.round(alt.dias)} días)</h3>
+        <div class="chips">
+          <div class="chip">📈 <b>Mejor resultado</b>: ${mejorMedia.nombre} · <span class="${mejorMedia.media >= 0 ? 'pos' : 'neg'}">${mejorMedia.media >= 0 ? '+' : ''}${nf(mejorMedia.media, 2)} USDT/op</span> (${nf(mejorMedia.pct, 2)}% del margen)</div>
+          <div class="chip">🛡️ <b>Mejor peor-caso</b>: ${mejorPeor.nombre} · peor operación ${nf(peorPct(mejorPeor), 0)}% del margen</div>
+          <div class="chip">⚠️ <b>Mayor riesgo</b>: ${masRiesgo.nombre} · peor operación ${nf(peorPct(masRiesgo), 0)}%${masRiesgo.liq ? ' · <span class="neg">con liquidación</span>' : ''}</div>
+        </div>
+        <table><thead><tr><th>Alternativa</th><th>Riesgo</th><th>Grids</th><th>Lev</th><th>Salida</th><th>Media/op</th><th>% margen</th><th>p10</th><th>Peor (% margen)</th><th>Liq·SL</th><th>Evidencia global</th></tr></thead><tbody>` +
+          filas.map(v => {
+            const [ctxt, ccls] = clase(v);
+            return `<tr${v.id === 'base' ? ' class="base-row"' : ''}>
+            <td style="text-align:left">${v.nombre}${v.id === 'base' ? ' <b style="color:var(--grn)">← recomendada</b>' : ''}</td>
+            <td><span class="badge ${ccls}">${ctxt}</span></td>
             <td>${v.N ?? '—'}</td><td>${v.lev}x</td><td>${v.exC === 1 ? 'inmediata' : '2 cierres'}</td>
             <td class="${v.media >= 0 ? 'pos' : 'neg'}">${v.media >= 0 ? '+' : ''}${nf(v.media, 2)}</td>
             <td class="${v.pct >= 0 ? 'pos' : 'neg'}">${v.pct === null ? '—' : (v.pct >= 0 ? '+' : '') + nf(v.pct, 2) + '%'}</td>
             <td class="${v.p10 >= 0 ? 'pos' : 'neg'}">${nf(v.p10, 2)}</td>
-            <td class="neg">${nf(v.peor, 2)}</td>
+            <td class="neg">${nf(v.peor, 2)} (${nf(peorPct(v), 0)}%)</td>
             <td>${v.liq || v.sl ? `<span class="neg">${v.liq}·${v.sl}</span>` : '0·0'}</td>
-            <td class="small" style="text-align:left">${v.ref}</td></tr>`).join('') +
+            <td class="small" style="text-align:left">${v.ref}</td></tr>`;
+          }).join('') +
           `</tbody></table>
-        <div class="small" style="margin-top:8px"><b>Cómo leerla:</b> las mismas entradas (apertura de cada día con 180d de historial) se simulan para TODAS las variantes — la comparación entre filas aísla el efecto del parámetro. Las medias <b>incluyen entradas fuera del contexto validado</b> (sin puerta): compara entre filas, no contra el veredicto con puerta. Media/op en USDT sobre margen mínimo viable; % sobre el margen de la fila. «Evidencia global» = batería v2 sobre todas las monedas, dos mitades.</div>
+        <div class="small" style="margin-top:8px"><b>Cómo leerla:</b> las mismas entradas (apertura de cada día con 180d de historial) se simulan para TODAS las variantes — la comparación entre filas aísla el efecto del parámetro. Filas ordenadas por resultado medio. <b>Riesgo</b> = peor operación como % del margen (BAJO ≥ −30% · MEDIO −30 a −60% · ALTO < −60% · MUY ALTO: alguna liquidación). Grids N se recalculan en cada entrada; la columna muestra el de la última. Las medias <b>incluyen entradas fuera del contexto validado</b> (sin puerta): compara entre filas, no contra el veredicto con puerta. «Evidencia global» = batería v2 sobre todas las monedas, dos mitades.</div>
         <div class="small" style="margin-top:4px">⚠ La recomendación congelada del protocolo walk-forward <b>no</b> cambia con esta tabla: retocar parámetros a mitad de ventana invalidaría la prueba. Las variantes «no está en el barrido» son candidato a pre-registro aparte, no a operación.</div>
         </div>`;
       }
